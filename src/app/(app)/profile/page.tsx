@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Card, PageHeader } from "@/components/ui";
 import { t } from "@/lib/t";
 import { LangSwitch } from "@/lib/i18n";
+import Reminders from "@/components/Reminders";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -55,6 +56,7 @@ export default function ProfilePage() {
         <span className="font-semibold">{t("Language")}</span>
         <LangSwitch />
       </Card>
+      <Reminders />
       <Card className="mb-4">
         <form onSubmit={saveName} className="flex flex-col gap-3">
           <p className="text-sm text-muted">{t("Signed in as")} <span className="font-semibold text-ink">{email}</span></p>

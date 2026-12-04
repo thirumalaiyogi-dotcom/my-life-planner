@@ -11,6 +11,7 @@ import TaskRow from "@/components/TaskRow";
 import HabitCheck from "@/components/HabitCheck";
 import { Card, ProgressBar } from "@/components/ui";
 import Onboarding from "@/components/Onboarding";
+import { ReminderNudge } from "@/components/Reminders";
 import { t } from "@/lib/t";
 
 const ONBOARD_KEY = "mlp-onboarded";
@@ -89,6 +90,8 @@ export default function TodayPage() {
           {!loading && total === 0 && <span className="text-xs opacity-85">{t("Add a task or a habit to get started")}</span>}
         </div>
       </section>
+
+      {!showOnboarding && !loading && total > 0 && <ReminderNudge />}
 
       <div className="grid grid-cols-3 gap-2.5 mt-3.5">
         <Card><p className="text-[22px] font-extrabold text-good">{doneTasks}</p><p className="text-xs text-muted font-medium">{t("Completed")}</p></Card>

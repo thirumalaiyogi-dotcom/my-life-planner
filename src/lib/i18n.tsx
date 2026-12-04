@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { _setCurrent, getLang, LANG_KEY, onLangChange, setLang, t, type Lang } from "./t";
 
 /** Holds the chosen language and remounts the tree when it changes, so every t() call re-runs. */
@@ -19,12 +20,18 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   return <div key={lang} className="contents">{children}</div>;
 }
 
+function changeLang(l: Lang) {
+  setLang(l);
+  // Keep reminder notifications in the same language (no-op when signed out).
+  createClient().from("reminder_settings").update({ lang: l }).neq("lang", l).then(() => {}, () => {});
+}
+
 export function LangSwitch({ className = "" }: { className?: string }) {
   const l = getLang();
   return (
     <div role="group" aria-label={t("Language")} className={`inline-grid grid-cols-2 bg-[#eae8f6] rounded-xl p-1 ${className}`}>
       {(["en", "ta"] as Lang[]).map((x) => (
-        <button key={x} type="button" onClick={() => setLang(x)} aria-pressed={l === x}
+        <button key={x} type="button" onClick={() => changeLang(x)} aria-pressed={l === x}
           className={`h-9 px-3 rounded-lg text-sm ${l === x ? "bg-white font-bold text-ink" : "text-muted font-semibold"}`}>
           {x === "en" ? "English" : "தமிழ்"}
         </button>

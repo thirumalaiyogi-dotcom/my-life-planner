@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Tamil, Plus_Jakarta_Sans } from "next/font/google";
 import { LangProvider } from "@/lib/i18n";
+import SWRegister from "@/components/SWRegister";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
@@ -18,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#4f46e5" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${jakarta.variable} ${tamil.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans"><LangProvider>{children}</LangProvider></body>
+      <body className="min-h-full font-sans"><LangProvider>{children}</LangProvider><SWRegister /></body>
     </html>
   );
 }

@@ -124,6 +124,17 @@ const TA: Record<string, string> = {
   "glasses water / day": "டம்ளர் தண்ணீர் / நாள்", "steps / day": "அடிகள் / நாள்", "sleep / night": "தூக்கம் / இரவு", "workout total": "மொத்த உடற்பயிற்சி",
   "meditation total": "மொத்த தியானம்", "pages read": "வாசித்த பக்கங்கள்", "learning + skills": "கற்றல் + திறன்", "gratitude entries": "நன்றிப் பதிவுகள்",
   "Averages over {n} logged days.": "பதிவான {n} நாட்களின் சராசரி.", "Spending": "செலவு", "No expenses in this period.": "இந்தக் காலத்தில் செலவுகள் இல்லை.",
+  // Reminders
+  "Reminders": "நினைவூட்டல்கள்", "Get a gentle nudge to plan your day and finish your habits.": "நாளைத் திட்டமிடவும் பழக்கங்களை முடிக்கவும் ஒரு சிறிய நினைவூட்டல்.",
+  "Turn on reminders": "நினைவூட்டல்களை இயக்கு", "Morning: plan your day": "காலை: நாளைத் திட்டமிடுங்கள்", "Evening: habit check-in": "மாலை: பழக்கச் சரிபார்ப்பு",
+  "Send a test": "சோதனை அனுப்பு", "Test sent. It should arrive in a few seconds.": "சோதனை அனுப்பப்பட்டது. சில விநாடிகளில் வரும்.",
+  "Turn off on this device": "இந்தச் சாதனத்தில் நிறுத்து", "Reminders are on for this device.": "இந்தச் சாதனத்தில் நினைவூட்டல்கள் இயங்குகின்றன.",
+  "Notifications are blocked. Allow them for this site in your browser settings, then try again.": "அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. Browser settings-ல் இந்தத் தளத்துக்கு அனுமதி கொடுத்து மீண்டும் முயலுங்கள்.",
+  "On iPhone, first add this app to your Home Screen (Share → Add to Home Screen), then open it from there to turn on reminders.": "iPhone-ல் முதலில் இந்த ஆப்பை Home Screen-ல் சேர்க்கவும் (Share → Add to Home Screen). பிறகு அங்கிருந்து திறந்து நினைவூட்டல்களை இயக்கவும்.",
+  "This browser does not support reminders. Try Chrome on Android or a computer.": "இந்த browser நினைவூட்டல்களை ஆதரிக்கவில்லை. Android அல்லது கணினியில் Chrome பயன்படுத்துங்கள்.",
+  "Could not turn on reminders. Please try again.": "நினைவூட்டல்களை இயக்க முடியவில்லை. மீண்டும் முயலுங்கள்.",
+  "Never miss a day": "ஒரு நாளையும் தவறவிடாதீர்கள்", "Get a reminder each morning and evening.": "ஒவ்வொரு காலையும் மாலையும் நினைவூட்டல் பெறுங்கள்.",
+  "Turn on": "இயக்கு", "Not now": "இப்போது வேண்டாம்",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",
