@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 2027 – My Life Planner
 
-## Getting Started
+Plan Your Life. Build Better Habits. Achieve More.
 
-First, run the development server:
+A mobile-first, installable web app (PWA) for daily planning, habits, goals, health, personal growth and finance.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Row Level Security) · Razorpay (coming)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Status
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Area | State |
+| --- | --- |
+| Sign up / log in / reset password / profile | Done |
+| Today dashboard (tasks, habits, streaks, goal progress, productivity ring) | Done |
+| Daily planner (tasks, priorities, time, notes) | Done |
+| Habit tracker (unlimited habits, check-ins, monthly calendar, streaks, % complete) | Done |
+| Goals (yearly / monthly / weekly / daily, progress, completion) | Done |
+| Health, personal development, finance trackers | Next phase |
+| Reports, admin dashboard | Next phase |
+| ₹99 Razorpay payment + access gate | Later (price/GST and refund policy are placeholders) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run it
 
-## Learn More
+1. Create a Supabase project (region: Mumbai `ap-south-1`).
+2. In the Supabase SQL editor, run `supabase/migrations/0001_init.sql`.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
+4. `npm install` then `npm run dev`, and open http://localhost:3000.
 
-To learn more about Next.js, take a look at the following resources:
+## Privacy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Every table has Row Level Security: a user can only read and write their own rows. Users cannot change their own `has_access` or `is_admin` flags (database trigger).
