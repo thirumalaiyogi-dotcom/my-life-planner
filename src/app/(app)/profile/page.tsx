@@ -45,6 +45,8 @@ export default function ProfilePage() {
 
   async function signOut() {
     await createClient().auth.signOut();
+    // Remove this account's saved offline copy from the device.
+    navigator.serviceWorker?.controller?.postMessage("clear-data");
     router.replace("/login");
     router.refresh();
   }
