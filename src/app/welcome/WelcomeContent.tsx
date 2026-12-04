@@ -28,18 +28,18 @@ function PhonePreview() {
         <p className="text-[10px] text-muted font-medium">{new Date(2027, 0, 5).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</p>
         <p className="text-[15px] font-extrabold -mt-2">{t("Good morning")}, Priya</p>
         <div className="rounded-2xl bg-brand text-white p-3 flex items-center gap-3">
-          <svg width="52" height="52" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="#7c74f0" strokeWidth="11" /><circle cx="48" cy="48" r="40" fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeDasharray="180 251" transform="rotate(-90 48 48)" /><text x="48" y="56" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">72%</text></svg>
+          <svg width="52" height="52" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="11" /><circle cx="48" cy="48" r="40" fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeDasharray="180 251" transform="rotate(-90 48 48)" /><text x="48" y="56" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">72%</text></svg>
           <p className="text-[11px] font-bold leading-snug">{t("{a} of {b} tasks done", { a: 5, b: 7 })}<br />{t("{a} of {b} habits checked", { a: 4, b: 5 })}</p>
         </div>
         {([["Drink 8 glasses of water", 21, true], ["Read 10 pages", 12, true], ["Meditate 10 minutes", 3, false]] as const).map(([n, s, d]) => (
-          <div key={n} className="rounded-2xl bg-white p-2.5 flex items-center gap-2">
+          <div key={n} className="rounded-2xl bg-surface p-2.5 flex items-center gap-2">
             <div className="flex-1"><p className="text-[11px] font-bold">{t(n)}</p><p className="text-[9px] text-muted">{t("{n}-day streak", { n: s })}</p></div>
-            <span className={`size-7 rounded-lg grid place-items-center ${d ? "bg-brand text-white" : "border-2 border-[#c9c6f5]"}`}>
+            <span className={`size-7 rounded-lg grid place-items-center ${d ? "bg-brand text-white" : "border-2 border-check"}`}>
               {d && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>}
             </span>
           </div>
         ))}
-        <div className="rounded-2xl bg-white p-2.5">
+        <div className="rounded-2xl bg-surface p-2.5">
           <div className="flex justify-between text-[10px]"><span className="font-semibold">{t("Save ₹1,00,000")}</span><span className="text-muted">38%</span></div>
           <div className="h-1.5 rounded bg-line mt-1.5"><div className="h-1.5 rounded bg-streak w-[38%]" /></div>
         </div>
@@ -63,7 +63,7 @@ export default function WelcomeContent() {
               {t("Your day, your habits, your goals, your health and your money, together in one simple app.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Link href="/login?mode=signup" className="h-14 px-7 rounded-2xl bg-white text-brand font-extrabold text-lg grid place-items-center">
+              <Link href="/login?mode=signup" className="h-14 px-7 rounded-2xl bg-surface text-brand font-extrabold text-lg grid place-items-center">
                 {t("Get started")}
               </Link>
               <Link href="/login" className="h-14 px-7 rounded-2xl border-2 border-white/30 font-bold grid place-items-center">
@@ -82,7 +82,7 @@ export default function WelcomeContent() {
           <p className="text-muted text-center mt-2 mb-8">{t("Six simple trackers that work together on one Today screen.")}</p>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {FEATURES.map((f) => (
-              <li key={f.title} className="bg-white rounded-3xl p-5 flex gap-4">
+              <li key={f.title} className="bg-surface rounded-3xl p-5 flex gap-4">
                 <Icon>{f.icon}</Icon>
                 <div><h3 className="font-bold">{t(f.title)}</h3><p className="text-sm text-muted mt-1 leading-relaxed">{t(f.text)}</p></div>
               </li>
@@ -98,7 +98,7 @@ export default function WelcomeContent() {
             ["See your progress", "Streaks, weekly and monthly reports show how far you have come."],
             ["Install like an app", "Add it to your home screen. No app store needed."],
           ].map(([h, d]) => (
-            <div key={h} className="rounded-3xl border border-line bg-white/60 p-5">
+            <div key={h} className="rounded-3xl border border-line bg-surface/60 p-5">
               <h3 className="font-bold">{t(h)}</h3>
               <p className="text-sm text-muted mt-1 leading-relaxed">{t(d)}</p>
             </div>
@@ -107,7 +107,7 @@ export default function WelcomeContent() {
       </section>
 
       <section className="px-5 pb-16">
-        <div className="mx-auto max-w-md bg-white rounded-3xl p-7 text-center flex flex-col gap-3 shadow-[0_8px_24px_rgba(30,27,75,0.08)]">
+        <div className="mx-auto max-w-md bg-surface rounded-3xl p-7 text-center flex flex-col gap-3 shadow-[0_8px_24px_rgba(30,27,75,0.08)]">
           <p className="text-sm font-bold text-brand tracking-wide">{t("ONE SIMPLE PRICE")}</p>
           <p className="text-5xl font-extrabold tracking-tight">₹99</p>
           <p className="text-muted">{t("One-time payment. Lifetime access. No subscription.")}</p>

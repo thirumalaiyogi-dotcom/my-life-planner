@@ -1,7 +1,7 @@
 import { t } from "@/lib/t";
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`bg-white rounded-3xl p-4 ${className}`}>{children}</div>;
+  return <div className={`bg-surface rounded-3xl p-4 ${className}`}>{children}</div>;
 }
 
 export function ProgressBar({ value, color = "bg-brand", label }: { value: number; color?: string; label: string }) {
@@ -26,8 +26,8 @@ export function PageHeader({ title, sub, action }: { title: string; sub?: string
 }
 
 const priorityStyle = {
-  high: "text-bad bg-red-50",
-  medium: "text-warn bg-amber-50",
+  high: "text-bad bg-bad-soft",
+  medium: "text-warn bg-warn-soft",
   low: "text-muted bg-line",
 } as const;
 

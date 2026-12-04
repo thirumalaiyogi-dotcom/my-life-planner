@@ -130,7 +130,7 @@ export default function FinanceTab() {
             <input required type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className={input} />
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("Category")}
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${input} bg-white`}>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${input} bg-surface`}>
               {CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
             </select>
           </label>
@@ -144,7 +144,7 @@ export default function FinanceTab() {
         </form>
       </Card>
 
-      <div className="flex items-center justify-between bg-white rounded-2xl px-2">
+      <div className="flex items-center justify-between bg-surface rounded-2xl px-2">
         <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="size-11 text-brand font-bold text-xl">‹</button>
         <span className="font-bold">{label}</span>
         <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="size-11 text-brand font-bold text-xl">›</button>

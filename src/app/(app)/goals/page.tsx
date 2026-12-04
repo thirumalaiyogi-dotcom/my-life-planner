@@ -23,10 +23,10 @@ export default function GoalsPage() {
   return (
     <>
       <PageHeader title={t("Goals")} />
-      <div role="tablist" className="grid grid-cols-4 bg-[#eae8f6] rounded-2xl p-1 mb-4">
+      <div role="tablist" className="grid grid-cols-4 bg-segment rounded-2xl p-1 mb-4">
         {PERIODS.map((p) => (
           <button key={p.key} role="tab" aria-selected={period === p.key} onClick={() => setPeriod(p.key)}
-            className={`h-10 rounded-xl text-sm ${period === p.key ? "bg-white font-bold" : "text-muted font-semibold"}`}>
+            className={`h-10 rounded-xl text-sm ${period === p.key ? "bg-surface font-bold" : "text-muted font-semibold"}`}>
             {t(p.label)}
           </button>
         ))}

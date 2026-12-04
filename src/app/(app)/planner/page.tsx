@@ -47,7 +47,7 @@ export default function PlannerPage() {
     <>
       <PageHeader title={t("Daily planner")} sub={isToday ? t("Today") : undefined} />
 
-      <div className="flex items-center justify-between bg-white rounded-2xl px-2 mb-4">
+      <div className="flex items-center justify-between bg-surface rounded-2xl px-2 mb-4">
         <button onClick={() => setDate((d) => addDays(d, -1))} aria-label={t("Previous day")} className="size-11 text-brand font-bold text-xl">‹</button>
         <div className="text-center">
           <p className="font-bold">{formatLong(date)}</p>

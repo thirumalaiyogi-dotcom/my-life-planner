@@ -126,7 +126,7 @@ export default function HabitsPage() {
                 <p className="text-xs text-muted font-semibold tracking-wide">{t("HABIT CALENDAR")}</p>
                 <h2 className="text-lg font-bold">{selected.name}</h2>
               </div>
-              <span className="text-xs font-bold text-warn bg-amber-50 px-2.5 py-1.5 rounded-xl">{t("{n} days", { n: sel.current })}</span>
+              <span className="text-xs font-bold text-warn bg-warn-soft px-2.5 py-1.5 rounded-xl">{t("{n} days", { n: sel.current })}</span>
             </div>
             <div className="flex items-center justify-between">
               <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="size-11 rounded-xl text-brand font-bold">‹</button>
@@ -147,7 +147,7 @@ export default function HabitsPage() {
                     onClick={() => setValue(selected.id, c.iso, done ? 0 : selected.target)}
                     aria-label={`${c.iso}: ${t(done ? "done" : "not done")}`}
                     className={`h-10 rounded-xl text-xs font-bold
-                      ${done ? "bg-brand text-white" : future ? "text-[#9e9db0]" : "bg-line text-muted"}
+                      ${done ? "bg-brand text-white" : future ? "text-faint" : "bg-line text-muted"}
                       ${isToday ? "ring-2 ring-streak" : ""}`}>
                     {c.day}
                   </button>

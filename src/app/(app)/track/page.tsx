@@ -23,17 +23,17 @@ export default function TrackPage() {
   return (
     <>
       <PageHeader title={t("Track")} />
-      <div role="tablist" className="grid grid-cols-3 bg-[#eae8f6] rounded-2xl p-1 mb-4">
+      <div role="tablist" className="grid grid-cols-3 bg-segment rounded-2xl p-1 mb-4">
         {TABS.map((x) => (
           <button key={x.key} role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
-            className={`h-10 rounded-xl text-sm ${tab === x.key ? "bg-white font-bold" : "text-muted font-semibold"}`}>
+            className={`h-10 rounded-xl text-sm ${tab === x.key ? "bg-surface font-bold" : "text-muted font-semibold"}`}>
             {t(x.label)}
           </button>
         ))}
       </div>
 
       {tab !== "finance" && (
-        <div className="flex items-center justify-between bg-white rounded-2xl px-2 mb-3">
+        <div className="flex items-center justify-between bg-surface rounded-2xl px-2 mb-3">
           <button onClick={() => setDate((d) => addDays(d, -1))} aria-label={t("Previous day")} className="size-11 text-brand font-bold text-xl">‹</button>
           <div className="text-center">
             <p className="font-bold">{isToday ? t("Today") : formatLong(date)}</p>

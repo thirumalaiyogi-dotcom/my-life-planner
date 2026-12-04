@@ -10,7 +10,7 @@ export function Counter({ label, value, onChange, step = 1, max, suffix }: {
       <span className="font-semibold">{t(label)}</span>
       <div className="flex items-center gap-1">
         <button type="button" onClick={() => onChange(Math.max(0, value - step))} disabled={value <= 0} aria-label={t("Decrease {x}", { x: t(label) })}
-          className="size-11 rounded-2xl border-2 border-[#c9c6f5] bg-white text-brand font-bold text-lg disabled:opacity-40">−</button>
+          className="size-11 rounded-2xl border-2 border-check bg-surface text-brand font-bold text-lg disabled:opacity-40">−</button>
         <span className="min-w-16 text-center font-bold">{value}{suffix ? ` ${t(suffix)}` : ""}</span>
         <button type="button" onClick={() => onChange(max ? Math.min(max, value + step) : value + step)} aria-label={t("Increase {x}", { x: t(label) })}
           className="size-11 rounded-2xl bg-brand text-white font-bold text-lg">+</button>

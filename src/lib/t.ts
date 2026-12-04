@@ -136,6 +136,7 @@ const TA: Record<string, string> = {
   "Never miss a day": "ஒரு நாளையும் தவறவிடாதீர்கள்", "Get a reminder each morning and evening.": "ஒவ்வொரு காலையும் மாலையும் நினைவூட்டல் பெறுங்கள்.",
   "Turn on": "இயக்கு", "Not now": "இப்போது வேண்டாம்",
   "You're offline. Showing your last saved data. Changes will not save until you reconnect.": "இணைய இணைப்பு இல்லை. கடைசியாகச் சேமித்த தரவு காட்டப்படுகிறது. இணைப்பு வந்ததும்தான் மாற்றங்கள் சேமிக்கப்படும்.",
+  "Appearance": "தோற்றம்", "Auto": "தானியங்கி", "Light": "வெளிர்", "Dark": "இருள்",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",

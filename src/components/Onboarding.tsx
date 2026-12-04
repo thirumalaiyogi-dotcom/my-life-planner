@@ -52,12 +52,12 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
 
   const dots = (
     <div className="flex gap-1.5" aria-label={t("Step {n} of 3", { n: step + 1 })}>
-      {[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-brand" : "w-1.5 bg-[#c9c6f5]"}`} />)}
+      {[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-brand" : "w-1.5 bg-check"}`} />)}
     </div>
   );
 
   return (
-    <section className="fade-up bg-white rounded-3xl p-5 flex flex-col gap-4 shadow-[0_8px_24px_rgba(30,27,75,0.08)]">
+    <section className="fade-up bg-surface rounded-3xl p-5 flex flex-col gap-4 shadow-[0_8px_24px_rgba(30,27,75,0.08)]">
       <div className="flex items-center justify-between">
         {dots}
         <button onClick={onDone} className="text-sm text-muted min-h-11 px-2">{t("Skip")}</button>

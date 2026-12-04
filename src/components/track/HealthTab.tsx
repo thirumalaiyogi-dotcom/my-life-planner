@@ -22,7 +22,7 @@ export default function HealthTab({ date }: { date: string }) {
       <div className="flex justify-end"><SaveStatus status={status} /></div>
       <Card>
         <Counter label="Water (glasses)" value={r.water_glasses} max={50} onChange={(v) => change({ water_glasses: v })} />
-        <div className="h-2 rounded bg-[#e3f1fb] mt-2" role="progressbar" aria-label={t("Water goal")} aria-valuenow={r.water_glasses} aria-valuemax={WATER_GOAL}>
+        <div className="h-2 rounded bg-water-soft mt-2" role="progressbar" aria-label={t("Water goal")} aria-valuenow={r.water_glasses} aria-valuemax={WATER_GOAL}>
           <div className="h-2 rounded bg-[#2b8bd6]" style={{ width: `${Math.min(100, (r.water_glasses / WATER_GOAL) * 100)}%` }} />
         </div>
         <p className="text-xs text-muted mt-1">{t("Goal: {n} glasses a day", { n: WATER_GOAL })}</p>

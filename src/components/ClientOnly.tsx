@@ -11,9 +11,9 @@ export function Skeleton() {
     <div className="animate-pulse flex flex-col gap-3.5" aria-busy="true" aria-label={t("Loading…")}>
       <div className="h-4 w-32 rounded bg-line" />
       <div className="h-7 w-56 rounded-lg bg-line" />
-      <div className="h-32 rounded-3xl bg-[#e3e1f7]" />
-      <div className="grid grid-cols-3 gap-2.5"><div className="h-20 rounded-3xl bg-white" /><div className="h-20 rounded-3xl bg-white" /><div className="h-20 rounded-3xl bg-white" /></div>
-      <div className="h-44 rounded-3xl bg-white" />
+      <div className="h-32 rounded-3xl bg-brand-soft" />
+      <div className="grid grid-cols-3 gap-2.5"><div className="h-20 rounded-3xl bg-surface" /><div className="h-20 rounded-3xl bg-surface" /><div className="h-20 rounded-3xl bg-surface" /></div>
+      <div className="h-44 rounded-3xl bg-surface" />
     </div>
   );
 }

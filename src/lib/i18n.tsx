@@ -29,10 +29,10 @@ function changeLang(l: Lang) {
 export function LangSwitch({ className = "" }: { className?: string }) {
   const l = getLang();
   return (
-    <div role="group" aria-label={t("Language")} className={`inline-grid grid-cols-2 bg-[#eae8f6] rounded-xl p-1 ${className}`}>
+    <div role="group" aria-label={t("Language")} className={`inline-grid grid-cols-2 bg-segment rounded-xl p-1 ${className}`}>
       {(["en", "ta"] as Lang[]).map((x) => (
         <button key={x} type="button" onClick={() => changeLang(x)} aria-pressed={l === x}
-          className={`h-9 px-3 rounded-lg text-sm ${l === x ? "bg-white font-bold text-ink" : "text-muted font-semibold"}`}>
+          className={`h-9 px-3 rounded-lg text-sm ${l === x ? "bg-surface font-bold text-ink" : "text-muted font-semibold"}`}>
           {x === "en" ? "English" : "தமிழ்"}
         </button>
       ))}

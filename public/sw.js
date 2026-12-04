@@ -1,5 +1,5 @@
 /* My Life Planner service worker: offline support, faster repeat loads, and reminders. */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC = `mlp-static-${VERSION}`; // hashed build files, fonts, icons: never change
 const PAGES = `mlp-pages-${VERSION}`;   // app pages, so the app opens offline
 const DATA = "mlp-data";                // last copy of the user's data (cleared on log out)
@@ -96,8 +96,8 @@ self.addEventListener("push", (event) => {
   const title = data.title || "My Life Planner";
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || "",
-    icon: "/icon.svg",
-    badge: "/icon.svg",
+    icon: "/icon-192.png",
+    badge: "/badge-96.png",
     tag: data.tag || "mlp",
     renotify: true,
     data: { url: data.url || "/" },

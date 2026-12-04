@@ -77,7 +77,7 @@ export default function LoginPage() {
       </section>
 
       <div className="mx-auto w-full max-w-md px-5 -mt-6">
-        <form onSubmit={submit} className="bg-white rounded-3xl p-6 shadow-[0_8px_24px_rgba(30,27,75,0.10)] flex flex-col gap-4">
+        <form onSubmit={submit} className="bg-surface rounded-3xl p-6 shadow-[0_8px_24px_rgba(30,27,75,0.10)] flex flex-col gap-4">
           <h2 className="text-xl font-bold">{title}</h2>
 
           {mode === "signup" && (
@@ -101,8 +101,8 @@ export default function LoginPage() {
             </label>
           )}
 
-          {error && <p role="alert" className="text-sm text-bad bg-red-50 rounded-xl px-3 py-2">{error}</p>}
-          {info && <p className="text-sm text-good bg-emerald-50 rounded-xl px-3 py-2">{info}</p>}
+          {error && <p role="alert" className="text-sm text-bad bg-bad-soft rounded-xl px-3 py-2">{error}</p>}
+          {info && <p className="text-sm text-good bg-good-soft rounded-xl px-3 py-2">{info}</p>}
 
           <button disabled={busy} className="h-13 min-h-12 rounded-2xl bg-brand text-white font-extrabold text-base disabled:opacity-60">
             {t(busy ? "Please wait…" : mode === "login" ? "Log in" : mode === "signup" ? "Create account" : "Send reset link")}

@@ -23,7 +23,7 @@ function Ring({ pct }: { pct: number }) {
   const c = 2 * Math.PI * 40;
   return (
     <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label={`${pct}%`} className="shrink-0">
-      <circle cx="48" cy="48" r="40" fill="none" stroke="#7c74f0" strokeWidth="10" />
+      <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="10" />
       <circle cx="48" cy="48" r="40" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round"
         strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 48 48)" />
       <text x="48" y="54" textAnchor="middle" fontSize="20" fontWeight="800" fill="#fff">{pct}%</text>

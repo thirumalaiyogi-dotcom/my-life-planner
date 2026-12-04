@@ -155,8 +155,8 @@ export function ReminderNudge() {
     setShow(false);
   }
   return (
-    <div className="fade-up mt-3.5 bg-white rounded-3xl p-4 flex items-center gap-3">
-      <span className="size-11 rounded-2xl bg-amber-50 text-streak grid place-items-center shrink-0" aria-hidden="true">
+    <div className="fade-up mt-3.5 bg-surface rounded-3xl p-4 flex items-center gap-3">
+      <span className="size-11 rounded-2xl bg-warn-soft text-streak grid place-items-center shrink-0" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
       </span>
       <div className="flex-1 min-w-0">

@@ -7,6 +7,7 @@ import { addDays, todayISO, toISODate } from "@/lib/dates";
 import { CATEGORY_COLORS, inr } from "@/lib/money";
 import { Card, PageHeader, ProgressBar } from "@/components/ui";
 import { locale, t } from "@/lib/t";
+import { cssVar } from "@/lib/theme";
 
 type Mode = "week" | "month";
 
@@ -107,15 +108,15 @@ export default function ReportsPage() {
   return (
     <>
       <PageHeader title={t("Reports")} />
-      <div role="tablist" className="grid grid-cols-2 bg-[#eae8f6] rounded-2xl p-1 mb-3">
+      <div role="tablist" className="grid grid-cols-2 bg-segment rounded-2xl p-1 mb-3">
         {(["week", "month"] as Mode[]).map((m) => (
           <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setOffset(0); }}
-            className={`h-10 rounded-xl text-sm ${mode === m ? "bg-white font-bold" : "text-muted font-semibold"}`}>
+            className={`h-10 rounded-xl text-sm ${mode === m ? "bg-surface font-bold" : "text-muted font-semibold"}`}>
             {t(m === "week" ? "Weekly" : "Monthly")}
           </button>
         ))}
       </div>
-      <div className="flex items-center justify-between bg-white rounded-2xl px-2 mb-4">
+      <div className="flex items-center justify-between bg-surface rounded-2xl px-2 mb-4">
         <button onClick={() => setOffset((o) => o - 1)} aria-label={t("Previous period")} className="size-11 text-brand font-bold text-xl">‹</button>
         <span className="font-bold">{label}</span>
         <button onClick={() => setOffset((o) => o + 1)} disabled={offset >= 0} aria-label={t("Next period")} className="size-11 text-brand font-bold text-xl disabled:opacity-30">›</button>
@@ -133,12 +134,12 @@ export default function ReportsPage() {
             <div className="h-48" role="img" aria-label={`${t("Tasks completed")}: ${t("{a} of {b}", { a: r.doneTasks, b: r.totalTasks })}`}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={r.chart} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke="#eeedf4" />
-                  <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={11} interval={mode === "month" ? 4 : 0} />
-                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} />
-                  <Tooltip cursor={{ fill: "#f6f5fb" }} />
-                  <Bar dataKey="Done" name={t("Done")} stackId="a" fill="#4f46e5" />
-                  <Bar dataKey="Pending" name={t("Pending")} stackId="a" fill="#c9c6f5" radius={[6, 6, 0, 0]} />
+                  <CartesianGrid vertical={false} stroke={cssVar("--line", "#eeedf4")} />
+                  <XAxis dataKey="day" tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} interval={mode === "month" ? 4 : 0} />
+                  <YAxis allowDecimals={false} tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} />
+                  <Tooltip cursor={{ fill: cssVar("--segment", "#f6f5fb") }} contentStyle={{ background: cssVar("--surface", "#fff"), border: "none", borderRadius: 12, color: cssVar("--ink", "#1b1a2e") }} />
+                  <Bar dataKey="Done" name={t("Done")} stackId="a" fill={cssVar("--brand", "#4f46e5")} />
+                  <Bar dataKey="Pending" name={t("Pending")} stackId="a" fill={cssVar("--check", "#c9c6f5")} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

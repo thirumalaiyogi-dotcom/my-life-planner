@@ -17,7 +17,7 @@ export default function Nav() {
   const path = usePathname();
   return (
     <nav aria-label={t("Main")}
-      className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-line pb-[env(safe-area-inset-bottom)]
+      className="fixed bottom-0 inset-x-0 z-20 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]
                  md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:pt-8 md:pb-0">
       <div className="hidden md:block px-6 pb-6">
         <p className="text-[11px] font-bold tracking-[0.15em] text-brand">2027</p>

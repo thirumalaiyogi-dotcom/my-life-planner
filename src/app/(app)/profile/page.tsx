@@ -8,6 +8,7 @@ import { Card, PageHeader } from "@/components/ui";
 import { t } from "@/lib/t";
 import { LangSwitch } from "@/lib/i18n";
 import Reminders from "@/components/Reminders";
+import { ThemeSwitch } from "@/lib/theme";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -58,6 +59,10 @@ export default function ProfilePage() {
         <span className="font-semibold">{t("Language")}</span>
         <LangSwitch />
       </Card>
+      <Card className="mb-4 flex items-center justify-between gap-3">
+        <span className="font-semibold">{t("Appearance")}</span>
+        <ThemeSwitch />
+      </Card>
       <Reminders />
       <Card className="mb-4">
         <form onSubmit={saveName} className="flex flex-col gap-3">
@@ -82,7 +87,7 @@ export default function ProfilePage() {
       <Card className="mb-4 flex flex-col gap-2">
         <Link href="/reports" className="min-h-11 flex items-center font-semibold text-brand">{t("Reports")}</Link>
       </Card>
-      <button onClick={signOut} className="w-full h-12 rounded-2xl bg-white text-bad font-bold">{t("Log out")}</button>
+      <button onClick={signOut} className="w-full h-12 rounded-2xl bg-surface text-bad font-bold">{t("Log out")}</button>
     </>
   );
 }
