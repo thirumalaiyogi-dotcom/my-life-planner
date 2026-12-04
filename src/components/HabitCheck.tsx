@@ -9,7 +9,7 @@ export default function HabitCheck({ habit, value, onChange }: { habit: Habit; v
     return (
       <button onClick={() => onChange(done ? 0 : 1)} aria-pressed={done}
         aria-label={done ? `Mark ${habit.name} not done` : `Mark ${habit.name} done`}
-        className={`size-11 shrink-0 rounded-2xl grid place-items-center border-2 ${done ? "bg-brand border-brand text-white" : "bg-white border-[#c9c6f5]"}`}>
+        className={`size-11 shrink-0 rounded-2xl grid place-items-center border-2 transition-colors ${done ? "pop bg-brand border-brand text-white" : "bg-white border-[#c9c6f5]"}`}>
         {done && (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
         )}

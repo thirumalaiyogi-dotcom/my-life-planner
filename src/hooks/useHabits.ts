@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, currentStreak, longestStreak, todayISO } from "@/lib/dates";
 import type { Habit, HabitLog } from "@/lib/types";
+import { useToast } from "@/components/Toast";
 
 const HISTORY_DAYS = 400;
 
@@ -13,6 +14,7 @@ export function useHabits() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const today = todayISO();
+  const toast = useToast();
 
   const load = useCallback(async () => {
     const supabase = createClient();
@@ -49,6 +51,16 @@ export function useHabits() {
   /** Set a habit's value for a date (0 removes the check-in). */
   const setValue = useCallback(async (habitId: string, date: string, value: number) => {
     const v = Math.max(0, value);
+    const habit = habits.find((h) => h.id === habitId);
+    if (habit && date === todayISO() && v >= habit.target) {
+      const before = logs.find((l) => l.habit_id === habitId && l.log_date === date)?.value ?? 0;
+      if (before < habit.target) {
+        const done = new Set(logs.filter((l) => l.habit_id === habitId && l.value >= habit.target).map((l) => l.log_date));
+        done.add(date);
+        const streak = currentStreak(done, date);
+        toast(streak > 1 ? `${habit.name} done · ${streak}-day streak!` : `${habit.name} done. Great start!`);
+      }
+    }
     setLogs((prev) => {
       const rest = prev.filter((l) => !(l.habit_id === habitId && l.log_date === date));
       return v > 0 ? [...rest, { habit_id: habitId, log_date: date, value: v }] : rest;
@@ -61,7 +73,7 @@ export function useHabits() {
       setError(res.error.message);
       load();
     }
-  }, [load]);
+  }, [load, habits, logs, toast]);
 
   return { habits, logs, loading, error, today, valueOn, stats, setValue, reload: load };
 }

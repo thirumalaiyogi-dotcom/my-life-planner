@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Priority, Task } from "@/lib/types";
+import { useToast } from "@/components/Toast";
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
 
@@ -17,6 +18,7 @@ export function useTasks(date: string) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   const load = useCallback(async () => {
     const { data, error } = await createClient()
@@ -32,10 +34,13 @@ export function useTasks(date: string) {
   }, [load]);
 
   const update = useCallback(async (id: string, patch: Partial<Task>) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+    const next = tasks.map((t) => (t.id === id ? { ...t, ...patch } : t));
+    if (patch.done === true && next.length > 1 && next.every((t) => t.done)) toast("All tasks done for the day. Well done!");
+    else if (patch.done === true) toast("Task completed");
+    setTasks(next);
     const { error } = await createClient().from("tasks").update(patch).eq("id", id);
     if (error) { setError(error.message); load(); }
-  }, [load]);
+  }, [load, tasks, toast]);
 
   const add = useCallback(async (t: { title: string; priority: Priority; start_time: string | null }) => {
     const { error } = await createClient().from("tasks").insert({ ...t, task_date: date });

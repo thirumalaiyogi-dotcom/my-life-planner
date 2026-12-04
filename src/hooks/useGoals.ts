@@ -39,5 +39,5 @@ export function useGoals() {
     await createClient().from("goals").delete().eq("id", id);
   }, []);
 
-  return { goals, loading, error, add, setProgress, remove };
+  return { goals, loading, error, add, setProgress, remove, reload: load };
 }

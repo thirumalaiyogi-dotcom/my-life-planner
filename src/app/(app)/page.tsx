@@ -10,6 +10,12 @@ import { formatLong, greeting, todayISO } from "@/lib/dates";
 import TaskRow from "@/components/TaskRow";
 import HabitCheck from "@/components/HabitCheck";
 import { Card, ProgressBar } from "@/components/ui";
+import Onboarding from "@/components/Onboarding";
+
+const ONBOARD_KEY = "mlp-onboarded";
+function readFlag() {
+  try { return localStorage.getItem(ONBOARD_KEY) === "1"; } catch { return false; }
+}
 
 function Ring({ pct }: { pct: number }) {
   const c = 2 * Math.PI * 40;
@@ -26,8 +32,9 @@ function Ring({ pct }: { pct: number }) {
 export default function TodayPage() {
   const today = todayISO();
   const { tasks, loading: tLoading, update } = useTasks(today);
-  const { habits, stats, valueOn, setValue, loading: hLoading } = useHabits();
-  const { goals } = useGoals();
+  const { habits, stats, valueOn, setValue, loading: hLoading, reload: reloadHabits } = useHabits();
+  const { goals, loading: gLoading, reload: reloadGoals } = useGoals();
+  const [onboarded, setOnboarded] = useState(readFlag);
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -46,7 +53,15 @@ export default function TodayPage() {
   const pct = total ? Math.round(((doneTasks + doneHabits) / total) * 100) : 0;
   const bestStreak = habits.reduce((m, h) => Math.max(m, stats[h.id]?.current ?? 0), 0);
   const topGoals = [...goals].sort((a, b) => ["year", "month", "week", "day"].indexOf(a.period) - ["year", "month", "week", "day"].indexOf(b.period)).slice(0, 3);
-  const loading = tLoading || hLoading;
+  const loading = tLoading || hLoading || gLoading;
+  const showOnboarding = !loading && !onboarded && habits.length === 0 && goals.length === 0 && tasks.length === 0;
+
+  function finishOnboarding() {
+    try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {}
+    setOnboarded(true);
+    reloadHabits();
+    reloadGoals();
+  }
 
   return (
     <>
@@ -60,6 +75,8 @@ export default function TodayPage() {
           {name.slice(0, 1) || "•"}
         </Link>
       </header>
+
+      {showOnboarding && <div className="mb-4"><Onboarding name={name} onDone={finishOnboarding} /></div>}
 
       <section className="bg-brand text-white rounded-3xl p-5 flex items-center gap-5">
         <Ring pct={pct} />
