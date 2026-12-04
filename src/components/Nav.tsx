@@ -9,6 +9,7 @@ const items = [
   { href: "/habits", label: "Habits", icon: <><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></> },
   { href: "/goals", label: "Goals", icon: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></> },
   { href: "/track", label: "Track", icon: <path d="M3 12h4l3-8 4 16 3-8h4" /> },
+  { href: "/reports", label: "Reports", icon: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
 ];
 
 export default function Nav() {
@@ -21,7 +22,7 @@ export default function Nav() {
         <p className="text-[11px] font-bold tracking-[0.15em] text-brand">2027</p>
         <p className="text-lg font-extrabold">My Life Planner</p>
       </div>
-      <ul className="grid grid-cols-5 px-2 pt-2 pb-3 md:flex md:flex-col md:gap-1 md:px-3">
+      <ul className="grid grid-cols-6 px-1 pt-2 pb-3 md:flex md:flex-col md:gap-1 md:px-3">
         {items.map((it) => {
           const active = it.href === "/" ? path === "/" : path.startsWith(it.href);
           return (

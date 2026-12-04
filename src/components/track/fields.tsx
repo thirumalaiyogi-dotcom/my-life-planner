@@ -1,0 +1,55 @@
+"use client";
+
+export function Counter({ label, value, onChange, step = 1, max, suffix }: {
+  label: string; value: number; onChange: (v: number) => void; step?: number; max?: number; suffix?: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 min-h-12">
+      <span className="font-semibold">{label}</span>
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={() => onChange(Math.max(0, value - step))} disabled={value <= 0} aria-label={`Decrease ${label}`}
+          className="size-11 rounded-2xl border-2 border-[#c9c6f5] bg-white text-brand font-bold text-lg disabled:opacity-40">−</button>
+        <span className="min-w-16 text-center font-bold">{value}{suffix ? ` ${suffix}` : ""}</span>
+        <button type="button" onClick={() => onChange(max ? Math.min(max, value + step) : value + step)} aria-label={`Increase ${label}`}
+          className="size-11 rounded-2xl bg-brand text-white font-bold text-lg">+</button>
+      </div>
+    </div>
+  );
+}
+
+export function NumberField({ label, value, onChange, onCommit, suffix, step = 1, max }: {
+  label: string; value: number; onChange: (v: number) => void; onCommit: () => void; suffix?: string; step?: number; max?: number;
+}) {
+  return (
+    <label className="flex items-center justify-between gap-3 min-h-12">
+      <span className="font-semibold">{label}</span>
+      <span className="flex items-center gap-2">
+        <input type="number" inputMode="decimal" min={0} max={max} step={step} value={value || ""} placeholder="0"
+          onChange={(e) => onChange(Number(e.target.value) || 0)} onBlur={onCommit}
+          className="w-24 h-11 rounded-xl border border-line px-3 text-right font-bold" />
+        {suffix && <span className="text-sm text-muted w-10">{suffix}</span>}
+      </span>
+    </label>
+  );
+}
+
+export function TextField({ label, value, onChange, onCommit, placeholder, multiline }: {
+  label: string; value: string; onChange: (v: string) => void; onCommit: () => void; placeholder?: string; multiline?: boolean;
+}) {
+  const cls = "w-full rounded-xl border border-line px-3 py-2.5 font-normal";
+  return (
+    <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      {label}
+      {multiline ? (
+        <textarea rows={3} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} onBlur={onCommit} className={`${cls} resize-y text-base`} />
+      ) : (
+        <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} onBlur={onCommit} className={`${cls} h-11 text-base`} />
+      )}
+    </label>
+  );
+}
+
+export function SaveStatus({ status }: { status: "idle" | "saving" | "saved" | "error" }) {
+  const text = { idle: "", saving: "Saving…", saved: "Saved", error: "Could not save. Check your connection." }[status];
+  return <span className={`text-xs ${status === "error" ? "text-bad" : "text-muted"}`} aria-live="polite">{text}</span>;
+}
