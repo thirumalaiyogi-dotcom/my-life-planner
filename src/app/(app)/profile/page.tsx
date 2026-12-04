@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Card, PageHeader } from "@/components/ui";
+import { t } from "@/lib/t";
+import { LangSwitch } from "@/lib/i18n";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -36,7 +38,7 @@ export default function ProfilePage() {
   async function changePassword(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await createClient().auth.updateUser({ password });
-    setPwMsg(error ? error.message : "Password updated.");
+    setPwMsg(error ? error.message : t("Password updated."));
     setPassword("");
   }
 
@@ -48,31 +50,35 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Profile" />
+      <PageHeader title={t("Profile")} />
+      <Card className="mb-4 flex items-center justify-between gap-3">
+        <span className="font-semibold">{t("Language")}</span>
+        <LangSwitch />
+      </Card>
       <Card className="mb-4">
         <form onSubmit={saveName} className="flex flex-col gap-3">
-          <p className="text-sm text-muted">Signed in as <span className="font-semibold text-ink">{email}</span></p>
-          <label className="flex flex-col gap-1 text-sm font-semibold">Your name
+          <p className="text-sm text-muted">{t("Signed in as")} <span className="font-semibold text-ink">{email}</span></p>
+          <label className="flex flex-col gap-1 text-sm font-semibold">{t("Your name")}
             <input value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} maxLength={80}
               className="h-11 rounded-xl border border-line px-3 font-normal" />
           </label>
-          <button className="h-11 rounded-xl bg-brand text-white font-bold">{saved ? "Saved ✓" : "Save"}</button>
+          <button className="h-11 rounded-xl bg-brand text-white font-bold">{t(saved ? "Saved ✓" : "Save")}</button>
         </form>
       </Card>
       <Card className="mb-4">
         <form onSubmit={changePassword} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-sm font-semibold">New password
+          <label className="flex flex-col gap-1 text-sm font-semibold">{t("New password")}
             <input type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password" className="h-11 rounded-xl border border-line px-3 font-normal" />
           </label>
           {pwMsg && <p className="text-sm text-muted">{pwMsg}</p>}
-          <button className="h-11 rounded-xl border border-line font-bold">Change password</button>
+          <button className="h-11 rounded-xl border border-line font-bold">{t("Change password")}</button>
         </form>
       </Card>
       <Card className="mb-4 flex flex-col gap-2">
-        <Link href="/reports" className="min-h-11 flex items-center font-semibold text-brand">Reports</Link>
+        <Link href="/reports" className="min-h-11 flex items-center font-semibold text-brand">{t("Reports")}</Link>
       </Card>
-      <button onClick={signOut} className="w-full h-12 rounded-2xl bg-white text-bad font-bold">Log out</button>
+      <button onClick={signOut} className="w-full h-12 rounded-2xl bg-white text-bad font-bold">{t("Log out")}</button>
     </>
   );
 }

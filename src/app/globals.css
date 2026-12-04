@@ -13,7 +13,7 @@
   --color-good: #0f7b5f;
   --color-warn: #b45309;
   --color-bad: #b42318;
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-jakarta), var(--font-tamil), sans-serif;
 }
 
 body {
@@ -35,3 +35,7 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .toast-in, .pop, .fade-up { animation: none; }
 }
+
+/* Tamil words are long: smaller hero headings, no letter-spacing. */
+html[lang="ta"] h1.text-3xl, html[lang="ta"] h1.text-4xl { font-size: 1.75rem; line-height: 1.35; }
+html[lang="ta"] [class*="tracking-"] { letter-spacing: 0; }

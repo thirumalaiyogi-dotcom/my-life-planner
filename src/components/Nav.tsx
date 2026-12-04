@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { t } from "@/lib/t";
 
 const items = [
   { href: "/", label: "Today", icon: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /> },
@@ -15,7 +16,7 @@ const items = [
 export default function Nav() {
   const path = usePathname();
   return (
-    <nav aria-label="Main"
+    <nav aria-label={t("Main")}
       className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-line pb-[env(safe-area-inset-bottom)]
                  md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:pt-8 md:pb-0">
       <div className="hidden md:block px-6 pb-6">
@@ -33,7 +34,7 @@ export default function Nav() {
                             ${active ? "text-brand font-bold md:bg-brand-soft" : "text-muted font-semibold hover:text-ink"}`}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{it.icon}</svg>
-                {it.label}
+                {t(it.label)}
               </Link>
             </li>
           );

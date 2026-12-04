@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Priority, Task } from "@/lib/types";
 import { useToast } from "@/components/Toast";
+import { t as tr } from "@/lib/t";
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
 
@@ -35,8 +36,8 @@ export function useTasks(date: string) {
 
   const update = useCallback(async (id: string, patch: Partial<Task>) => {
     const next = tasks.map((t) => (t.id === id ? { ...t, ...patch } : t));
-    if (patch.done === true && next.length > 1 && next.every((t) => t.done)) toast("All tasks done for the day. Well done!");
-    else if (patch.done === true) toast("Task completed");
+    if (patch.done === true && next.length > 1 && next.every((t) => t.done)) toast(tr("All tasks done for the day. Well done!"));
+    else if (patch.done === true) toast(tr("Task completed"));
     setTasks(next);
     const { error } = await createClient().from("tasks").update(patch).eq("id", id);
     if (error) { setError(error.message); load(); }

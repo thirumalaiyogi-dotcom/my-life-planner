@@ -1,0 +1,149 @@
+export type Lang = "en" | "ta";
+export const LANG_KEY = "mlp-lang";
+
+let current: Lang = "en";
+const listeners = new Set<(l: Lang) => void>();
+
+export function getLang(): Lang {
+  return current;
+}
+
+/** Used by LangProvider while rendering. */
+export function _setCurrent(l: Lang) {
+  current = l;
+}
+
+export function onLangChange(fn: (l: Lang) => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
+export function setLang(l: Lang) {
+  current = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch {}
+  listeners.forEach((fn) => fn(l));
+}
+
+/** Translate an English UI string. Unknown strings fall back to English. `{name}` placeholders are filled from vars. */
+export function t(en: string, vars?: Record<string, string | number>): string {
+  let s = current === "ta" ? (TA[en] ?? en) : en;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+  return s;
+}
+
+/** Locale for dates and numbers. */
+export function locale(): string {
+  return current === "ta" ? "ta-IN" : "en-IN";
+}
+
+const TA: Record<string, string> = {
+  // Navigation
+  "Today": "இன்று", "Planner": "திட்டம்", "Habits": "பழக்கங்கள்", "Goals": "இலக்குகள்", "Track": "கண்காணிப்பு", "Reports": "அறிக்கைகள்",
+  "Main": "முதன்மை", "Profile": "சுயவிவரம்", "Language": "மொழி",
+  // Common
+  "Loading…": "ஏற்றுகிறது…", "Save": "சேமி", "Saved": "சேமிக்கப்பட்டது", "Saved ✓": "சேமிக்கப்பட்டது ✓", "Saving…": "சேமிக்கிறது…",
+  "Add": "சேர்", "Delete": "நீக்கு", "Cancel": "ரத்து", "Back": "பின்", "Continue": "தொடர்க", "Skip": "தவிர்", "Optional": "விருப்பம்",
+  "Could not save. Check your connection.": "சேமிக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.",
+  "Previous day": "முந்தைய நாள்", "Next day": "அடுத்த நாள்", "Previous month": "முந்தைய மாதம்", "Next month": "அடுத்த மாதம்",
+  "Previous period": "முந்தைய காலம்", "Next period": "அடுத்த காலம்", "Back to today": "இன்றைக்குத் திரும்பு",
+  "Good morning": "காலை வணக்கம்", "Good afternoon": "மதிய வணக்கம்", "Good evening": "மாலை வணக்கம்",
+  "high": "அதிகம்", "medium": "நடுத்தரம்", "low": "குறைவு", "Priority": "முன்னுரிமை",
+  "day": "நாள்", "days": "நாட்கள்", "done": "முடிந்தது", "not done": "முடியவில்லை",
+  // Login
+  "Welcome back": "மீண்டும் வருக", "Create your account": "உங்கள் கணக்கை உருவாக்குங்கள்", "Reset your password": "கடவுச்சொல்லை மீட்டமைக்கவும்",
+  "Your name": "உங்கள் பெயர்", "Email": "மின்னஞ்சல்", "Password": "கடவுச்சொல்",
+  "Please wait…": "காத்திருக்கவும்…", "Log in": "உள்நுழை", "Create account": "கணக்கை உருவாக்கு", "Send reset link": "மீட்டமைப்பு இணைப்பை அனுப்பு",
+  "New here? Create an account": "புதியவரா? கணக்கை உருவாக்குங்கள்", "Forgot password?": "கடவுச்சொல் மறந்துவிட்டதா?",
+  "Already have an account? Log in": "ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையுங்கள்",
+  "Check your email to confirm your account, then log in.": "உங்கள் மின்னஞ்சலில் கணக்கை உறுதிசெய்து, பிறகு உள்நுழையுங்கள்.",
+  "We sent a password reset link to your email.": "கடவுச்சொல் மீட்டமைப்பு இணைப்பை உங்கள் மின்னஞ்சலுக்கு அனுப்பியுள்ளோம்.",
+  "Something went wrong. Please try again.": "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.",
+  "One-time ₹99 for lifetime access · Payment coming soon": "ஒருமுறை ₹99 · வாழ்நாள் அணுகல் · கட்டணம் விரைவில்",
+  "Plan your life. Build better habits. Achieve more.": "வாழ்க்கையைத் திட்டமிடுங்கள். நல்ல பழக்கங்களை வளருங்கள். அதிகம் சாதியுங்கள்.",
+  // Today
+  "Today's productivity": "இன்றைய செயல்திறன்", "{a} of {b} tasks done": "{b}-ல் {a} பணிகள் முடிந்தன", "{a} of {b} habits checked": "{b}-ல் {a} பழக்கங்கள் முடிந்தன",
+  "Add a task or a habit to get started": "தொடங்க ஒரு பணி அல்லது பழக்கத்தைச் சேர்க்கவும்",
+  "Completed": "முடிந்தவை", "Pending": "நிலுவையில்", "Best streak": "சிறந்த தொடர்", "Today's tasks": "இன்றைய பணிகள்", "See all": "அனைத்தும்",
+  "No tasks yet.": "இன்னும் பணிகள் இல்லை.", "Plan your day": "நாளைத் திட்டமிடுங்கள்", "Daily habits": "தினசரி பழக்கங்கள்", "Manage": "நிர்வகி",
+  "No habits yet.": "இன்னும் பழக்கங்கள் இல்லை.", "Create one": "ஒன்றை உருவாக்குங்கள்", "Goal progress": "இலக்கு முன்னேற்றம்", "All goals": "அனைத்து இலக்குகள்",
+  "No goals yet.": "இன்னும் இலக்குகள் இல்லை.", "Set your first goal": "முதல் இலக்கை அமையுங்கள்", "{n}-day streak": "{n} நாள் தொடர்",
+  // Onboarding
+  "Welcome! Pick your first habits": "வருக! உங்கள் முதல் பழக்கங்களைத் தேர்வு செய்யுங்கள்", "Welcome, {name}! Pick your first habits": "வருக, {name}! உங்கள் முதல் பழக்கங்களைத் தேர்வு செய்யுங்கள்",
+  "Start small. You can add, change or remove habits any time.": "சிறிதாகத் தொடங்குங்கள். பழக்கங்களை எப்போது வேண்டுமானாலும் சேர்க்கலாம், மாற்றலாம், நீக்கலாம்.",
+  "Continue with {n} habits": "{n} பழக்கங்களுடன் தொடர்க", "Continue with 1 habit": "1 பழக்கத்துடன் தொடர்க",
+  "What is one big goal for this year?": "இந்த ஆண்டுக்கான உங்கள் ஒரு பெரிய இலக்கு என்ன?", "We'll track your progress on the Today screen.": "உங்கள் முன்னேற்றத்தை இன்று திரையில் காட்டுவோம்.",
+  "Type your goal…": "உங்கள் இலக்கை எழுதுங்கள்…", "Yearly goal": "ஆண்டு இலக்கு",
+  "Set a monthly spending budget": "மாதச் செலவு வரம்பை அமையுங்கள்", "Optional. It helps the Finance tracker show how much is left.": "விருப்பம். எவ்வளவு மீதம் உள்ளது என்று நிதிப் பகுதி காட்ட இது உதவும்.",
+  "Monthly budget in rupees": "மாத வரம்பு (ரூபாய்)", "Setting up…": "அமைக்கிறது…", "Start planning": "திட்டமிடத் தொடங்குங்கள்", "Step {n} of 3": "படி {n} / 3",
+  "Drink 8 glasses of water": "8 டம்ளர் தண்ணீர் குடி", "Walk 30 minutes": "30 நிமிடம் நடை", "Read 10 pages": "10 பக்கங்கள் வாசி",
+  "Meditate 10 minutes": "10 நிமிடம் தியானம்", "Exercise": "உடற்பயிற்சி", "Sleep before 10:30 pm": "இரவு 10:30-க்கு முன் தூக்கம்",
+  "Write 3 things I'm grateful for": "நன்றி சொல்ல 3 விஷயங்கள் எழுது", "No sugar after 7 pm": "இரவு 7-க்கு பின் இனிப்பு இல்லை",
+  "Read 24 books in 2027": "2027-ல் 24 புத்தகங்கள் வாசிக்க", "Walk 2 million steps": "20 லட்சம் அடிகள் நடக்க", "Save ₹1,00,000": "₹1,00,000 சேமிக்க", "Learn a new skill": "புதிய திறன் கற்க",
+  "glasses": "டம்ளர்",
+  // Planner
+  "Daily planner": "தினசரி திட்டம்", "New task": "புதிய பணி", "Add a task…": "பணியைச் சேர்க்கவும்…", "Time": "நேரம்", "Tasks": "பணிகள்",
+  "{a} of {b} done": "{b}-ல் {a} முடிந்தது", "No tasks for this day.": "இந்த நாளுக்குப் பணிகள் இல்லை.", "Notes": "குறிப்புகள்",
+  "Personal notes for this day…": "இந்த நாளுக்கான தனிப்பட்ட குறிப்புகள்…", "Task title": "பணியின் பெயர்", "Done: {x}": "முடிந்தது: {x}", "Delete {x}": "{x} நீக்கு",
+  "Task completed": "பணி முடிந்தது", "All tasks done for the day. Well done!": "இன்றைய எல்லாப் பணிகளும் முடிந்தன. அருமை!",
+  // Habits
+  "+ New habit": "+ புதிய பழக்கம்", "Habit name": "பழக்கத்தின் பெயர்", "e.g. Read 20 pages": "எ.கா. 20 பக்கங்கள் வாசி", "Daily target": "தினசரி இலக்கு",
+  "Unit (optional)": "அலகு (விருப்பம்)", "glasses, pages…": "டம்ளர், பக்கங்கள்…", "Save habit": "பழக்கத்தைச் சேமி",
+  "No habits yet. Tap “New habit” to create your first one.": "இன்னும் பழக்கங்கள் இல்லை. முதல் பழக்கத்தை உருவாக்க “புதிய பழக்கம்” அழுத்துங்கள்.",
+  "{n}-day streak · target {x}": "{n} நாள் தொடர் · இலக்கு {x}", "HABIT CALENDAR": "பழக்க நாட்காட்டி", "{n} days": "{n} நாட்கள்",
+  "Tap a past day to fix a missed check-in.": "தவறிய நாளைச் சரிசெய்ய அந்த நாளைத் தொடுங்கள்.",
+  "Current streak": "தற்போதைய தொடர்", "Longest streak": "நீண்ட தொடர்", "This month": "இந்த மாதம்", "Remove “{x}”": "“{x}” நீக்கு",
+  "Mark {x} done": "{x} முடிந்தது", "Mark {x} not done": "{x} முடியவில்லை", "Decrease {x}": "{x} குறை", "Increase {x}": "{x} கூட்டு",
+  "{x} done · {n}-day streak!": "{x} முடிந்தது · {n} நாள் தொடர்!", "{x} done. Great start!": "{x} முடிந்தது. நல்ல தொடக்கம்!",
+  // Goals
+  "Yearly": "ஆண்டு", "Monthly": "மாதம்", "Weekly": "வாரம்", "Daily": "தினம்",
+  "Add a yearly goal…": "ஆண்டு இலக்கைச் சேர்க்கவும்…", "Add a monthly goal…": "மாத இலக்கைச் சேர்க்கவும்…", "Add a weekly goal…": "வார இலக்கைச் சேர்க்கவும்…", "Add a daily goal…": "தினசரி இலக்கைச் சேர்க்கவும்…",
+  "New goal": "புதிய இலக்கு", "{a} of {b} completed": "{b}-ல் {a} முடிந்தன", "No goals here yet.": "இங்கு இன்னும் இலக்குகள் இல்லை.",
+  "Done ✓": "முடிந்தது ✓", "Mark done": "முடிந்ததாகக் குறி", "year": "ஆண்டு", "month": "மாதம்", "week": "வாரம்",
+  // Track
+  "Health": "ஆரோக்கியம்", "Growth": "வளர்ச்சி", "Finance": "நிதி",
+  "Water (glasses)": "தண்ணீர் (டம்ளர்)", "Water goal": "தண்ணீர் இலக்கு", "Goal: {n} glasses a day": "இலக்கு: நாளொன்றுக்கு {n} டம்ளர்",
+  "Walking": "நடை", "steps": "அடிகள்", "Workout": "உடற்பயிற்சி", "min": "நிமி", "Workout type": "பயிற்சி வகை", "Yoga, gym, cycling…": "யோகா, ஜிம், சைக்கிள்…",
+  "Sleep": "தூக்கம்", "hours": "மணி", "Meditation": "தியானம்", "Healthy meals": "ஆரோக்கிய உணவுகள்", "What did you eat?": "என்ன சாப்பிட்டீர்கள்?",
+  "e.g. idli, fruits, salad": "எ.கா. இட்லி, பழங்கள், சாலட்",
+  "Reading": "வாசிப்பு", "Pages read": "வாசித்த பக்கங்கள்", "pages": "பக்கங்கள்", "Book": "புத்தகம்", "Book title": "புத்தகத்தின் பெயர்",
+  "Learning": "கற்றல்", "Time spent": "செலவிட்ட நேரம்", "Topic": "தலைப்பு", "What did you learn?": "என்ன கற்றீர்கள்?",
+  "Skill practice": "திறன் பயிற்சி", "Practice time": "பயிற்சி நேரம்", "Skill": "திறன்", "Guitar, coding, speaking…": "கிட்டார், கோடிங், பேச்சு…",
+  "Gratitude journal": "நன்றி நாட்குறிப்பு", "3 things I'm grateful for today…": "இன்று நன்றி சொல்ல 3 விஷயங்கள்…",
+  "Daily reflection": "தினசரி சிந்தனை", "What went well? What can I improve tomorrow?": "எது நன்றாக நடந்தது? நாளை எதை மேம்படுத்தலாம்?",
+  "Add expense": "செலவைச் சேர்", "Amount (₹)": "தொகை (₹)", "Category": "வகை", "Date": "தேதி", "Note": "குறிப்பு",
+  "Monthly summary": "மாதச் சுருக்கம்", "Budget used": "பயன்படுத்திய வரம்பு", "{x} over budget": "வரம்பை விட {x} அதிகம்", "{x} left this month": "இந்த மாதம் {x} மீதம்",
+  "Monthly budget (₹)": "மாத வரம்பு (₹)", "e.g. 20000": "எ.கா. 20000", "Expenses": "செலவுகள்", "No expenses this month.": "இந்த மாதம் செலவுகள் இல்லை.",
+  "Savings goals": "சேமிப்பு இலக்குகள்", "Add ₹": "₹ சேர்", "New goal, e.g. Emergency fund": "புதிய இலக்கு, எ.கா. அவசர நிதி", "Target ₹": "இலக்கு ₹",
+  "Savings goal name": "சேமிப்பு இலக்கின் பெயர்", "Target amount": "இலக்குத் தொகை", "{a} of {b}": "{b}-ல் {a}",
+  "Food": "உணவு", "Groceries": "மளிகை", "Bills": "கட்டணங்கள்", "Transport": "போக்குவரத்து", "Shopping": "ஷாப்பிங்", "Education": "கல்வி",
+  "Entertainment": "பொழுதுபோக்கு", "Family": "குடும்பம்", "Other": "மற்றவை",
+  // Reports
+  "Tasks completed": "முடிந்த பணிகள்", "Done": "முடிந்தது", "Habit completion": "பழக்க நிறைவு", "Goal achievement": "இலக்கு சாதனை",
+  "achieved · avg {n}%": "அடைந்தவை · சராசரி {n}%", "Goals show their current progress.": "இலக்குகள் தற்போதைய முன்னேற்றத்தைக் காட்டுகின்றன.",
+  "Health & growth": "ஆரோக்கியம் & வளர்ச்சி", "Nothing tracked in this period yet.": "இந்தக் காலத்தில் இன்னும் எதுவும் பதிவு இல்லை.",
+  "glasses water / day": "டம்ளர் தண்ணீர் / நாள்", "steps / day": "அடிகள் / நாள்", "sleep / night": "தூக்கம் / இரவு", "workout total": "மொத்த உடற்பயிற்சி",
+  "meditation total": "மொத்த தியானம்", "pages read": "வாசித்த பக்கங்கள்", "learning + skills": "கற்றல் + திறன்", "gratitude entries": "நன்றிப் பதிவுகள்",
+  "Averages over {n} logged days.": "பதிவான {n} நாட்களின் சராசரி.", "Spending": "செலவு", "No expenses in this period.": "இந்தக் காலத்தில் செலவுகள் இல்லை.",
+  // Profile
+  "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
+  "Log out": "வெளியேறு",
+  // Welcome
+  "2027 – MY LIFE PLANNER": "2027 – என் வாழ்க்கைத் திட்டம்",
+  "Your day, your habits, your goals, your health and your money, together in one simple app.": "உங்கள் நாள், பழக்கங்கள், இலக்குகள், ஆரோக்கியம், பணம் எல்லாம் ஒரே எளிய ஆப்பில்.",
+  "Get started": "தொடங்குங்கள்", "I already have an account": "எனக்கு ஏற்கனவே கணக்கு உள்ளது",
+  "₹99 once · lifetime access · works on phone and computer": "ஒருமுறை ₹99 · வாழ்நாள் அணுகல் · போனிலும் கணினியிலும்",
+  "Everything you need, nothing you don't": "தேவையானது எல்லாம், தேவையற்றது எதுவும் இல்லை",
+  "Six simple trackers that work together on one Today screen.": "ஒரே இன்று திரையில் இணைந்து செயல்படும் 6 எளிய பகுதிகள்.",
+  "Habit tracker": "பழக்கக் கண்காணிப்பு", "Health & fitness": "ஆரோக்கியம் & உடற்தகுதி", "Personal growth": "தனிப்பட்ட வளர்ச்சி", "Money": "பணம்",
+  "To-dos with priorities, a time for each task and notes for the day.": "முன்னுரிமையுடன் பணிகள், ஒவ்வொன்றுக்கும் நேரம், அன்றைய குறிப்புகள்.",
+  "Unlimited habits, one-tap check-ins, streaks and a monthly calendar.": "வரம்பற்ற பழக்கங்கள், ஒரே தொடுதலில் பதிவு, தொடர்கள், மாத நாட்காட்டி.",
+  "Yearly, monthly, weekly and daily goals with progress you can see.": "ஆண்டு, மாத, வார, தினசரி இலக்குகள் மற்றும் தெளிவான முன்னேற்றம்.",
+  "Water, walking, workouts, sleep, meditation and healthy food.": "தண்ணீர், நடை, உடற்பயிற்சி, தூக்கம், தியானம், ஆரோக்கிய உணவு.",
+  "Reading, learning, skills, a gratitude journal and daily reflection.": "வாசிப்பு, கற்றல், திறன்கள், நன்றி நாட்குறிப்பு, தினசரி சிந்தனை.",
+  "Daily expenses, a monthly budget, savings goals and a clear summary.": "தினசரி செலவுகள், மாத வரம்பு, சேமிப்பு இலக்குகள், தெளிவான சுருக்கம்.",
+  "Private by design": "முழுமையான தனியுரிமை", "Only you can see your data. It is protected in the database itself.": "உங்கள் தரவை நீங்கள் மட்டுமே பார்க்க முடியும். அது database-லேயே பாதுகாக்கப்படுகிறது.",
+  "See your progress": "முன்னேற்றத்தைப் பாருங்கள்", "Streaks, weekly and monthly reports show how far you have come.": "தொடர்கள், வார & மாத அறிக்கைகள் நீங்கள் எவ்வளவு முன்னேறியுள்ளீர்கள் என்று காட்டும்.",
+  "Install like an app": "ஆப் போல நிறுவுங்கள்", "Add it to your home screen. No app store needed.": "முகப்புத் திரையில் சேர்க்கலாம். App store தேவையில்லை.",
+  "ONE SIMPLE PRICE": "ஒரே எளிய விலை", "One-time payment. Lifetime access. No subscription.": "ஒருமுறை கட்டணம். வாழ்நாள் அணுகல். மாதச் சந்தா இல்லை.",
+  "7-day money-back guarantee": "7 நாள் பணம் திருப்பி உத்தரவாதம்",
+};

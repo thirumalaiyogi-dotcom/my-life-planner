@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui";
 import HealthTab from "@/components/track/HealthTab";
 import GrowthTab from "@/components/track/GrowthTab";
 import FinanceTab from "@/components/track/FinanceTab";
+import { t } from "@/lib/t";
 
 const TABS = [
   { key: "health", label: "Health" },
@@ -21,24 +22,24 @@ export default function TrackPage() {
 
   return (
     <>
-      <PageHeader title="Track" />
+      <PageHeader title={t("Track")} />
       <div role="tablist" className="grid grid-cols-3 bg-[#eae8f6] rounded-2xl p-1 mb-4">
-        {TABS.map((t) => (
-          <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-            className={`h-10 rounded-xl text-sm ${tab === t.key ? "bg-white font-bold" : "text-muted font-semibold"}`}>
-            {t.label}
+        {TABS.map((x) => (
+          <button key={x.key} role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
+            className={`h-10 rounded-xl text-sm ${tab === x.key ? "bg-white font-bold" : "text-muted font-semibold"}`}>
+            {t(x.label)}
           </button>
         ))}
       </div>
 
       {tab !== "finance" && (
         <div className="flex items-center justify-between bg-white rounded-2xl px-2 mb-3">
-          <button onClick={() => setDate((d) => addDays(d, -1))} aria-label="Previous day" className="size-11 text-brand font-bold text-xl">‹</button>
+          <button onClick={() => setDate((d) => addDays(d, -1))} aria-label={t("Previous day")} className="size-11 text-brand font-bold text-xl">‹</button>
           <div className="text-center">
-            <p className="font-bold">{isToday ? "Today" : formatLong(date)}</p>
-            {!isToday && <button onClick={() => setDate(todayISO())} className="text-xs text-brand font-semibold">Back to today</button>}
+            <p className="font-bold">{isToday ? t("Today") : formatLong(date)}</p>
+            {!isToday && <button onClick={() => setDate(todayISO())} className="text-xs text-brand font-semibold">{t("Back to today")}</button>}
           </div>
-          <button onClick={() => setDate((d) => addDays(d, 1))} disabled={isToday} aria-label="Next day" className="size-11 text-brand font-bold text-xl disabled:opacity-30">›</button>
+          <button onClick={() => setDate((d) => addDays(d, 1))} disabled={isToday} aria-label={t("Next day")} className="size-11 text-brand font-bold text-xl disabled:opacity-30">›</button>
         </div>
       )}
 

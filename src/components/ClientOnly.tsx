@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { t } from "@/lib/t";
 
 const subscribe = () => () => {};
 
@@ -10,6 +11,6 @@ const subscribe = () => () => {};
  */
 export default function ClientOnly({ children }: { children: React.ReactNode }) {
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-  if (!mounted) return <p className="text-muted py-10 text-center">Loading…</p>;
+  if (!mounted) return <p className="text-muted py-10 text-center">{t("Loading…")}</p>;
   return <>{children}</>;
 }

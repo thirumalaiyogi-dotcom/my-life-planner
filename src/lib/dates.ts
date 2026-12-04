@@ -1,3 +1,5 @@
+import { locale, t } from "./t";
+
 /** Local calendar date as YYYY-MM-DD (not UTC, so "today" matches the user's clock). */
 export function toISODate(d: Date): string {
   const y = d.getFullYear();
@@ -17,7 +19,7 @@ export function addDays(iso: string, n: number): string {
 
 export function formatLong(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  return new Date(y, m - 1, d).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
 }
 
 /** Consecutive done days ending today, or ending yesterday if today is not done yet. */
@@ -48,7 +50,7 @@ export function longestStreak(doneDates: Set<string>): number {
 
 export function greeting(): string {
   const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
+  if (h < 12) return t("Good morning");
+  if (h < 17) return t("Good afternoon");
+  return t("Good evening");
 }

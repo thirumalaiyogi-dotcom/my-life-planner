@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { addDays, currentStreak, longestStreak, todayISO } from "@/lib/dates";
 import type { Habit, HabitLog } from "@/lib/types";
 import { useToast } from "@/components/Toast";
+import { t } from "@/lib/t";
 
 const HISTORY_DAYS = 400;
 
@@ -58,7 +59,7 @@ export function useHabits() {
         const done = new Set(logs.filter((l) => l.habit_id === habitId && l.value >= habit.target).map((l) => l.log_date));
         done.add(date);
         const streak = currentStreak(done, date);
-        toast(streak > 1 ? `${habit.name} done · ${streak}-day streak!` : `${habit.name} done. Great start!`);
+        toast(streak > 1 ? t("{x} done · {n}-day streak!", { x: habit.name, n: streak }) : t("{x} done. Great start!", { x: habit.name }));
       }
     }
     setLogs((prev) => {

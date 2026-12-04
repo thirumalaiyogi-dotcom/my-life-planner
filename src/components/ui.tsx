@@ -1,3 +1,5 @@
+import { t } from "@/lib/t";
+
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`bg-white rounded-3xl p-4 ${className}`}>{children}</div>;
 }
@@ -31,7 +33,7 @@ const priorityStyle = {
 
 export function PriorityChip({ p }: { p: keyof typeof priorityStyle }) {
   return (
-    <span className={`text-[11px] font-bold px-2 py-1 rounded-lg capitalize ${priorityStyle[p]}`}>{p}</span>
+    <span className={`text-[11px] font-bold px-2 py-1 rounded-lg capitalize ${priorityStyle[p]}`}>{t(p)}</span>
   );
 }
 

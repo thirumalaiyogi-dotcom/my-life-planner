@@ -3,6 +3,7 @@
 import { useDailyLog } from "@/hooks/useDailyLog";
 import { Card } from "@/components/ui";
 import { Counter, NumberField, SaveStatus, TextField } from "./fields";
+import { t } from "@/lib/t";
 
 const EMPTY = {
   water_glasses: 0, steps: 0, workout_min: 0, workout_type: "", sleep_hours: 0,
@@ -13,7 +14,7 @@ export const WATER_GOAL = 8;
 
 export default function HealthTab({ date }: { date: string }) {
   const { row, loading, status, change, persist } = useDailyLog("health_logs", date, EMPTY);
-  if (loading) return <p className="text-muted">Loading…</p>;
+  if (loading) return <p className="text-muted">{t("Loading…")}</p>;
   const r = { ...row, workout_type: row.workout_type ?? "", food_note: row.food_note ?? "", sleep_hours: Number(row.sleep_hours) };
 
   return (
@@ -21,10 +22,10 @@ export default function HealthTab({ date }: { date: string }) {
       <div className="flex justify-end"><SaveStatus status={status} /></div>
       <Card>
         <Counter label="Water (glasses)" value={r.water_glasses} max={50} onChange={(v) => change({ water_glasses: v })} />
-        <div className="h-2 rounded bg-[#e3f1fb] mt-2" role="progressbar" aria-label="Water goal" aria-valuenow={r.water_glasses} aria-valuemax={WATER_GOAL}>
+        <div className="h-2 rounded bg-[#e3f1fb] mt-2" role="progressbar" aria-label={t("Water goal")} aria-valuenow={r.water_glasses} aria-valuemax={WATER_GOAL}>
           <div className="h-2 rounded bg-[#2b8bd6]" style={{ width: `${Math.min(100, (r.water_glasses / WATER_GOAL) * 100)}%` }} />
         </div>
-        <p className="text-xs text-muted mt-1">Goal: {WATER_GOAL} glasses a day</p>
+        <p className="text-xs text-muted mt-1">{t("Goal: {n} glasses a day", { n: WATER_GOAL })}</p>
       </Card>
       <Card className="flex flex-col">
         <NumberField label="Walking" suffix="steps" step={100} max={200000} value={r.steps} onChange={(v) => change({ steps: v }, false)} onCommit={persist} />

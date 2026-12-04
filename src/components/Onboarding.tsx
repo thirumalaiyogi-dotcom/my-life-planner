@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { t } from "@/lib/t";
 
 const STARTERS = [
   { name: "Drink 8 glasses of water", target: 8, unit: "glasses" },
@@ -32,7 +33,7 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
     setBusy(true);
     setError(null);
     const s = createClient();
-    const habits = STARTERS.filter((h) => picked.includes(h.name));
+    const habits = STARTERS.filter((h) => picked.includes(h.name)).map((h) => ({ ...h, name: t(h.name), unit: h.unit && t(h.unit) }));
     const jobs = [];
     if (habits.length) jobs.push(s.from("habits").insert(habits));
     if (goal.trim()) jobs.push(s.from("goals").insert({ title: goal.trim(), period: "year" }));
@@ -50,7 +51,7 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
   }
 
   const dots = (
-    <div className="flex gap-1.5" aria-label={`Step ${step + 1} of 3`}>
+    <div className="flex gap-1.5" aria-label={t("Step {n} of 3", { n: step + 1 })}>
       {[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-brand" : "w-1.5 bg-[#c9c6f5]"}`} />)}
     </div>
   );
@@ -59,14 +60,14 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
     <section className="fade-up bg-white rounded-3xl p-5 flex flex-col gap-4 shadow-[0_8px_24px_rgba(30,27,75,0.08)]">
       <div className="flex items-center justify-between">
         {dots}
-        <button onClick={onDone} className="text-sm text-muted min-h-11 px-2">Skip</button>
+        <button onClick={onDone} className="text-sm text-muted min-h-11 px-2">{t("Skip")}</button>
       </div>
 
       {step === 0 && (
         <>
           <div>
-            <h2 className="text-xl font-extrabold">Welcome{name ? `, ${name}` : ""}! Pick your first habits</h2>
-            <p className="text-sm text-muted mt-1">Start small. You can add, change or remove habits any time.</p>
+            <h2 className="text-xl font-extrabold">{name ? t("Welcome, {name}! Pick your first habits", { name }) : t("Welcome! Pick your first habits")}</h2>
+            <p className="text-sm text-muted mt-1">{t("Start small. You can add, change or remove habits any time.")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {STARTERS.map((h) => {
@@ -74,13 +75,13 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
               return (
                 <button key={h.name} onClick={() => toggle(h.name)} aria-pressed={on}
                   className={`min-h-11 px-3.5 rounded-2xl text-sm font-semibold border-2 transition-colors ${on ? "bg-brand border-brand text-white" : "border-line text-ink"}`}>
-                  {on ? "✓ " : ""}{h.name}
+                  {on ? "✓ " : ""}{t(h.name)}
                 </button>
               );
             })}
           </div>
           <button onClick={() => setStep(1)} className="h-12 rounded-2xl bg-brand text-white font-bold">
-            Continue{picked.length ? ` with ${picked.length} ${picked.length === 1 ? "habit" : "habits"}` : ""}
+            {picked.length === 0 ? t("Continue") : picked.length === 1 ? t("Continue with 1 habit") : t("Continue with {n} habits", { n: picked.length })}
           </button>
         </>
       )}
@@ -88,19 +89,19 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
       {step === 1 && (
         <>
           <div>
-            <h2 className="text-xl font-extrabold">What is one big goal for this year?</h2>
-            <p className="text-sm text-muted mt-1">We&apos;ll track your progress on the Today screen.</p>
+            <h2 className="text-xl font-extrabold">{t("What is one big goal for this year?")}</h2>
+            <p className="text-sm text-muted mt-1">{t("We'll track your progress on the Today screen.")}</p>
           </div>
-          <input value={goal} onChange={(e) => setGoal(e.target.value)} maxLength={200} placeholder="Type your goal…" aria-label="Yearly goal"
+          <input value={goal} onChange={(e) => setGoal(e.target.value)} maxLength={200} placeholder={t("Type your goal…")} aria-label={t("Yearly goal")}
             className="h-12 rounded-xl border border-line px-4" />
           <div className="flex flex-wrap gap-2">
             {GOAL_IDEAS.map((g) => (
-              <button key={g} onClick={() => setGoal(g)} className="min-h-10 px-3 rounded-xl bg-brand-soft text-brand text-sm font-semibold">{g}</button>
+              <button key={g} onClick={() => setGoal(t(g))} className="min-h-10 px-3 rounded-xl bg-brand-soft text-brand text-sm font-semibold">{t(g)}</button>
             ))}
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setStep(0)} className="h-12 px-5 rounded-2xl border border-line font-bold">Back</button>
-            <button onClick={() => setStep(2)} className="flex-1 h-12 rounded-2xl bg-brand text-white font-bold">Continue</button>
+            <button onClick={() => setStep(0)} className="h-12 px-5 rounded-2xl border border-line font-bold">{t("Back")}</button>
+            <button onClick={() => setStep(2)} className="flex-1 h-12 rounded-2xl bg-brand text-white font-bold">{t("Continue")}</button>
           </div>
         </>
       )}
@@ -108,19 +109,19 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
       {step === 2 && (
         <>
           <div>
-            <h2 className="text-xl font-extrabold">Set a monthly spending budget</h2>
-            <p className="text-sm text-muted mt-1">Optional. It helps the Finance tracker show how much is left.</p>
+            <h2 className="text-xl font-extrabold">{t("Set a monthly spending budget")}</h2>
+            <p className="text-sm text-muted mt-1">{t("Optional. It helps the Finance tracker show how much is left.")}</p>
           </div>
           <label className="flex items-center gap-2 h-12 rounded-xl border border-line px-4">
             <span className="font-bold text-muted">₹</span>
-            <input type="number" inputMode="decimal" min="0" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="e.g. 20000"
-              aria-label="Monthly budget in rupees" className="flex-1 h-full outline-none" />
+            <input type="number" inputMode="decimal" min="0" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={t("e.g. 20000")}
+              aria-label={t("Monthly budget in rupees")} className="flex-1 h-full outline-none" />
           </label>
           {error && <p role="alert" className="text-sm text-bad">{error}</p>}
           <div className="flex gap-2">
-            <button onClick={() => setStep(1)} className="h-12 px-5 rounded-2xl border border-line font-bold">Back</button>
+            <button onClick={() => setStep(1)} className="h-12 px-5 rounded-2xl border border-line font-bold">{t("Back")}</button>
             <button onClick={finish} disabled={busy} className="flex-1 h-12 rounded-2xl bg-brand text-white font-bold disabled:opacity-60">
-              {busy ? "Setting up…" : "Start planning"}
+              {busy ? t("Setting up…") : t("Start planning")}
             </button>
           </div>
         </>
