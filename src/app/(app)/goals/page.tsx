@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useGoals } from "@/hooks/useGoals";
 import type { GoalPeriod } from "@/lib/types";
-import { Card, PageHeader, ProgressBar } from "@/components/ui";
+import { Card, PageHeader } from "@/components/ui";
 import { t } from "@/lib/t";
 
 const PERIODS: { key: GoalPeriod; label: string }[] = [
@@ -12,6 +12,19 @@ const PERIODS: { key: GoalPeriod; label: string }[] = [
   { key: "week", label: "Weekly" },
   { key: "day", label: "Daily" },
 ];
+
+/** Drag to set progress; saves when the finger is lifted. */
+function GoalSlider({ value, label, onCommit }: { value: number; label: string; onCommit: (v: number) => void }) {
+  const [v, setV] = useState(value);
+  const [prev, setPrev] = useState(value);
+  if (value !== prev) { setPrev(value); setV(value); }
+  const commit = () => { if (v !== value) onCommit(v); };
+  return (
+    <input type="range" min={0} max={100} step={5} value={v} aria-label={label}
+      onChange={(e) => setV(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} onBlur={commit}
+      className="w-full h-8 accent-brand cursor-pointer" style={{ accentColor: v >= 100 ? "var(--good)" : "var(--brand)" }} />
+  );
+}
 
 export default function GoalsPage() {
   const { goals, loading, error, add, setProgress, remove } = useGoals();
@@ -55,12 +68,10 @@ export default function GoalsPage() {
                 <p className={`font-bold ${g.progress >= 100 ? "text-good" : ""}`}>{g.title}</p>
                 <span className="text-sm font-bold shrink-0">{g.progress >= 100 ? t("Done ✓") : `${g.progress}%`}</span>
               </div>
-              <ProgressBar value={g.progress} label={g.title} color={g.progress >= 100 ? "bg-good" : "bg-brand"} />
+              <GoalSlider value={g.progress} label={g.title} onCommit={(v) => setProgress(g.id, v)} />
               <div className="flex items-center gap-2">
-                <button onClick={() => setProgress(g.id, g.progress - 10)} className="h-10 px-3 rounded-xl border border-line text-sm font-semibold">−10%</button>
-                <button onClick={() => setProgress(g.id, g.progress + 10)} className="h-10 px-3 rounded-xl border border-line text-sm font-semibold">+10%</button>
-                <button onClick={() => setProgress(g.id, 100)} className="h-10 px-3 rounded-xl bg-brand-soft text-brand text-sm font-bold">{t("Mark done")}</button>
-                <button onClick={() => remove(g.id)} className="h-10 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
+                {g.progress < 100 && <button onClick={() => setProgress(g.id, 100)} className="h-11 px-4 rounded-xl bg-brand-soft text-brand text-sm font-bold">{t("Mark done")}</button>}
+                <button onClick={() => remove(g.id)} className="h-11 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
               </div>
             </Card>
           ))}

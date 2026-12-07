@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { todayISO, toISODate } from "@/lib/dates";
-import { CATEGORIES, CATEGORY_COLORS, inr } from "@/lib/money";
+import { CATEGORIES, CATEGORY_COLORS, CATEGORY_EMOJI, inr } from "@/lib/money";
+import { useToast } from "@/components/Toast";
 import { Card, ProgressBar } from "@/components/ui";
 import { locale, t } from "@/lib/t";
 
@@ -24,7 +25,8 @@ export default function FinanceTab() {
   const [error, setError] = useState<string | null>(null);
 
   const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState<string>("Food");
+  const [details, setDetails] = useState(false);
+  const toast = useToast();
   const [note, setNote] = useState("");
   const [spentOn, setSpentOn] = useState(todayISO);
 
@@ -62,12 +64,12 @@ export default function FinanceTab() {
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [expenses]);
 
-  async function addExpense(ev: React.FormEvent) {
-    ev.preventDefault();
+  async function addExpense(category: string) {
     const amt = Number(amount);
     if (!(amt > 0)) return;
     const { error } = await createClient().from("expenses").insert({ amount: amt, category, note: note.trim() || null, spent_on: spentOn });
     if (error) return setError(error.message);
+    toast(t("Added {x} · {c}", { x: inr(amt), c: t(category) }));
     setAmount("");
     setNote("");
     if (spentOn.slice(0, 7) !== month) setMonth(spentOn.slice(0, 7));
@@ -124,23 +126,34 @@ export default function FinanceTab() {
       {error && <p role="alert" className="text-sm text-bad">{error}</p>}
 
       <Card>
-        <h2 className="font-bold mb-3">{t("Add expense")}</h2>
-        <form onSubmit={addExpense} className="grid grid-cols-2 gap-2.5">
-          <label className="flex flex-col gap-1 text-sm font-semibold">{t("Amount (₹)")}
-            <input required type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className={input} />
+        <h2 className="font-bold mb-1">{t("Add expense")}</h2>
+        <p className="text-sm text-muted mb-3">{t("Type the amount, then tap a category.")}</p>
+        <form onSubmit={(e) => { e.preventDefault(); }} className="flex flex-col gap-3">
+          <label className="flex items-center gap-2 h-16 rounded-2xl border-2 border-line focus-within:border-brand px-4">
+            <span className="text-2xl font-extrabold text-muted">₹</span>
+            <input type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)}
+              placeholder="0" aria-label={t("Amount (₹)")} className="flex-1 h-full bg-transparent outline-none text-2xl font-extrabold" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">{t("Category")}
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${input} bg-surface`}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">{t("Date")}
-            <input type="date" value={spentOn} onChange={(e) => setSpentOn(e.target.value || todayISO())} className={input} />
-          </label>
-          <label className="flex flex-col gap-1 text-sm font-semibold">{t("Note")}
-            <input value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} placeholder={t("Optional")} className={input} />
-          </label>
-          <button className="col-span-2 h-12 rounded-2xl bg-brand text-white font-bold">{t("Add expense")}</button>
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2" role="group" aria-label={t("Category")}>
+            {CATEGORIES.map((c) => (
+              <button key={c} type="button" disabled={!(Number(amount) > 0)} onClick={() => addExpense(c)}
+                className="min-h-[4.5rem] rounded-2xl bg-canvas flex flex-col items-center justify-center gap-0.5 px-1 text-[0.68rem] leading-tight text-center font-semibold [overflow-wrap:anywhere] disabled:opacity-45 active:scale-95 transition-transform">
+                <span className="text-xl" aria-hidden="true">{CATEGORY_EMOJI[c]}</span>{t(c)}
+              </button>
+            ))}
+          </div>
+          {details ? (
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="flex flex-col gap-1 text-sm font-semibold">{t("Date")}
+                <input type="date" value={spentOn} onChange={(e) => setSpentOn(e.target.value || todayISO())} className={input} />
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-semibold">{t("Note")}
+                <input value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} placeholder={t("Optional")} className={input} />
+              </label>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setDetails(true)} className="text-sm text-brand font-semibold self-start min-h-10">{t("+ Add note or change date")}</button>
+          )}
         </form>
       </Card>
 

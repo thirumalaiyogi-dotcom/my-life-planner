@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Card, PageHeader } from "@/components/ui";
 import { t } from "@/lib/t";
@@ -54,7 +53,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader title={t("Profile")} />
+      <PageHeader title={t("Settings")} />
       <Card className="mb-4 flex items-center justify-between gap-3">
         <span className="font-semibold">{t("Language")}</span>
         <LangSwitch />
@@ -83,9 +82,6 @@ export default function ProfilePage() {
           {pwMsg && <p className="text-sm text-muted">{pwMsg}</p>}
           <button className="h-11 rounded-xl border border-line font-bold">{t("Change password")}</button>
         </form>
-      </Card>
-      <Card className="mb-4 flex flex-col gap-2">
-        <Link href="/reports" className="min-h-11 flex items-center font-semibold text-brand">{t("Reports")}</Link>
       </Card>
       <button onClick={signOut} className="w-full h-12 rounded-2xl bg-surface text-bad font-bold">{t("Log out")}</button>
     </>

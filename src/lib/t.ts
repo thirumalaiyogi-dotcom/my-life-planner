@@ -137,6 +137,18 @@ const TA: Record<string, string> = {
   "Turn on": "இயக்கு", "Not now": "இப்போது வேண்டாம்",
   "You're offline. Showing your last saved data. Changes will not save until you reconnect.": "இணைய இணைப்பு இல்லை. கடைசியாகச் சேமித்த தரவு காட்டப்படுகிறது. இணைப்பு வந்ததும்தான் மாற்றங்கள் சேமிக்கப்படும்.",
   "Appearance": "தோற்றம்", "Auto": "தானியங்கி", "Light": "வெளிர்", "Dark": "இருள்",
+  // Simpler app
+  "More": "மேலும்", "Settings": "அமைப்புகள்", "Yearly, monthly, weekly and daily goals": "ஆண்டு, மாத, வார, தினசரி இலக்குகள்",
+  "Plan other days and write notes": "மற்ற நாட்களைத் திட்டமிடுங்கள், குறிப்புகள் எழுதுங்கள்", "See your week and month at a glance": "உங்கள் வாரம், மாதம் ஒரே பார்வையில்",
+  "Language, dark mode, reminders, account": "மொழி, இருள் தோற்றம், நினைவூட்டல்கள், கணக்கு",
+  "Add a task for today…": "இன்றைக்கு ஒரு பணியைச் சேர்க்கவும்…", "Today's checklist": "இன்றைய பட்டியல்", "Daily habit": "தினசரி பழக்கம்",
+  "Nothing here yet. Type a task above, or add a daily habit.": "இங்கு இன்னும் எதுவும் இல்லை. மேலே ஒரு பணியை எழுதுங்கள், அல்லது ஒரு தினசரி பழக்கத்தைச் சேர்க்கவும்.",
+  "+ Add more": "+ மேலும் சேர்", "Show less": "குறைவாகக் காட்டு", "Workout, meditation, food": "உடற்பயிற்சி, தியானம், உணவு",
+  "Book, learning, skills, reflection": "புத்தகம், கற்றல், திறன்கள், சிந்தனை",
+  "Type the amount, then tap a category.": "தொகையை எழுதி, ஒரு வகையைத் தொடுங்கள்.", "+ Add note or change date": "+ குறிப்பு சேர் அல்லது தேதியை மாற்று",
+  "Added {x} · {c}": "சேர்க்கப்பட்டது {x} · {c}", "Step {n} of 2": "படி {n} / 2",
+  "Continue with Google": "Google மூலம் தொடர்க", "or use email": "அல்லது மின்னஞ்சல்",
+  "Google sign-in is not available yet. Please use email for now.": "Google உள்நுழைவு இன்னும் தயாராகவில்லை. இப்போதைக்கு மின்னஞ்சல் பயன்படுத்துங்கள்.",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",

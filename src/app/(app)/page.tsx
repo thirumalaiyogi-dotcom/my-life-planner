@@ -8,6 +8,7 @@ import { useHabits } from "@/hooks/useHabits";
 import { useGoals } from "@/hooks/useGoals";
 import { formatLong, greeting, todayISO } from "@/lib/dates";
 import TaskRow from "@/components/TaskRow";
+import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
 import { Card, ProgressBar } from "@/components/ui";
 import Onboarding from "@/components/Onboarding";
@@ -33,7 +34,8 @@ function Ring({ pct }: { pct: number }) {
 
 export default function TodayPage() {
   const today = todayISO();
-  const { tasks, loading: tLoading, update } = useTasks(today);
+  const { tasks, loading: tLoading, update, add, remove } = useTasks(today);
+  const [draft, setDraft] = useState("");
   const { habits, stats, valueOn, setValue, loading: hLoading, reload: reloadHabits } = useHabits();
   const { goals, loading: gLoading, reload: reloadGoals } = useGoals();
   const [onboarded, setOnboarded] = useState(readFlag);
@@ -49,7 +51,6 @@ export default function TodayPage() {
   }, []);
 
   const doneTasks = tasks.filter((t) => t.done).length;
-  const pending = tasks.length - doneTasks;
   const doneHabits = habits.filter((h) => valueOn(h.id, today) >= h.target).length;
   const total = tasks.length + habits.length;
   const pct = total ? Math.round(((doneTasks + doneHabits) / total) * 100) : 0;
@@ -65,15 +66,23 @@ export default function TodayPage() {
     reloadGoals();
   }
 
+  async function quickAdd(e: React.FormEvent) {
+    e.preventDefault();
+    const title = draft.trim();
+    if (!title) return;
+    setDraft("");
+    await add({ title, priority: "medium", start_time: null });
+  }
+
   return (
     <>
       <header className="flex items-center justify-between mb-4">
         <div>
-          <p className="text-[13px] text-muted font-medium">{formatLong(today)}</p>
-          <h1 className="text-2xl font-extrabold tracking-tight">{greeting()}{name ? `, ${name}` : ""}</h1>
+          <p className="text-sm text-muted font-medium">{formatLong(today)}</p>
+          <h1 className="text-[26px] font-extrabold tracking-tight">{greeting()}{name ? `, ${name}` : ""}</h1>
         </div>
-        <Link href="/profile" aria-label={t("Profile")}
-          className="size-11 rounded-full bg-brand-soft text-brand font-bold grid place-items-center uppercase">
+        <Link href="/profile" aria-label={t("Settings")}
+          className="size-12 rounded-full bg-brand-soft text-brand font-bold text-lg grid place-items-center uppercase">
           {name.slice(0, 1) || "•"}
         </Link>
       </header>
@@ -83,71 +92,68 @@ export default function TodayPage() {
       <section className="bg-brand text-white rounded-3xl p-5 flex items-center gap-5">
         <Ring pct={pct} />
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] opacity-85 font-medium">{t("Today's productivity")}</span>
+          <span className="text-sm opacity-85 font-medium">{t("Today's productivity")}</span>
           <span className="text-lg font-bold leading-snug">
-            {t("{a} of {b} tasks done", { a: doneTasks, b: tasks.length })}<br />{t("{a} of {b} habits checked", { a: doneHabits, b: habits.length })}
+            {total === 0 ? t("Add a task or a habit to get started") : t("{a} of {b} done", { a: doneTasks + doneHabits, b: total })}
           </span>
-          {!loading && total === 0 && <span className="text-xs opacity-85">{t("Add a task or a habit to get started")}</span>}
+          {bestStreak > 0 && <span className="text-sm font-semibold">🔥 {t("{n}-day streak", { n: bestStreak })}</span>}
         </div>
       </section>
 
       {!showOnboarding && !loading && total > 0 && <ReminderNudge />}
 
-      <div className="grid grid-cols-3 gap-2.5 mt-3.5">
-        <Card><p className="text-[22px] font-extrabold text-good">{doneTasks}</p><p className="text-xs text-muted font-medium">{t("Completed")}</p></Card>
-        <Card><p className="text-[22px] font-extrabold text-warn">{pending}</p><p className="text-xs text-muted font-medium">{t("Pending")}</p></Card>
-        <Card><p className="text-[22px] font-extrabold">{bestStreak} {t(bestStreak === 1 ? "day" : "days")}</p><p className="text-xs text-muted font-medium">{t("Best streak")}</p></Card>
-      </div>
+      <form onSubmit={quickAdd} className="mt-4 flex gap-2">
+        <label className="sr-only" htmlFor="quick-task">{t("New task")}</label>
+        <input id="quick-task" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={200} placeholder={t("Add a task for today…")}
+          className="flex-1 h-14 rounded-2xl bg-surface border border-line px-4 text-base" />
+        <button aria-label={t("Add")} className="size-14 rounded-2xl bg-brand text-white text-2xl font-bold shrink-0">+</button>
+      </form>
 
       <div className="flex justify-between items-baseline mt-6 mb-2.5">
-        <h2 className="text-[17px] font-bold">{t("Today's tasks")}</h2>
-        <Link href="/planner" className="text-[13px] font-semibold text-brand">{t("See all")}</Link>
+        <h2 className="text-lg font-bold flex items-center gap-2"><Icon name="check" size={20} className="text-brand" />{t("Today's checklist")}</h2>
+        {habits.length === 0 && !loading && <Link href="/habits" className="text-sm font-semibold text-brand">{t("+ New habit")}</Link>}
       </div>
-      <Card className="py-1.5">
-        {tasks.length === 0 ? (
-          <p className="text-muted py-3">{t("No tasks yet.")} <Link href="/planner" className="text-brand font-semibold">{t("Plan your day")}</Link></p>
-        ) : (
-          <ul>{tasks.slice(0, 5).map((t) => <TaskRow key={t.id} task={t} onToggle={() => update(t.id, { done: !t.done })} />)}</ul>
-        )}
-      </Card>
-
-      <div className="flex justify-between items-baseline mt-6 mb-2.5">
-        <h2 className="text-[17px] font-bold">{t("Daily habits")}</h2>
-        <Link href="/habits" className="text-[13px] font-semibold text-brand">{t("Manage")}</Link>
-      </div>
-      {habits.length === 0 ? (
-        <Card><p className="text-muted">{t("No habits yet.")} <Link href="/habits" className="text-brand font-semibold">{t("Create one")}</Link></p></Card>
+      {loading ? null : total === 0 ? (
+        <Card><p className="text-muted">{t("Nothing here yet. Type a task above, or add a daily habit.")}</p></Card>
       ) : (
-        <div className="grid sm:grid-cols-2 gap-2.5">
-          {habits.map((h) => (
-            <Card key={h.id} className="flex items-center gap-3">
-              <div className="flex-1 min-w-0">
-                <p className="font-bold truncate">{h.name}</p>
-                <p className="text-xs text-muted">{t("{n}-day streak", { n: stats[h.id]?.current ?? 0 })}</p>
-              </div>
-              <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
-            </Card>
-          ))}
-        </div>
+        <Card className="py-1.5">
+          <ul>
+            {habits.map((h) => (
+              <li key={h.id} className="flex items-center gap-3 min-h-16 py-2 border-b border-line last:border-b-0">
+                <span className="flex-1 min-w-0">
+                  <span className={`block font-bold truncate ${valueOn(h.id, today) >= h.target ? "text-faint line-through" : ""}`}>{h.name}</span>
+                  <span className="block text-xs text-muted">{t("Daily habit")}{(stats[h.id]?.current ?? 0) > 0 ? ` · 🔥 ${t("{n}-day streak", { n: stats[h.id].current })}` : ""}</span>
+                </span>
+                <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
+              </li>
+            ))}
+            {tasks.map((task) => (
+              <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
+                onRename={(title) => update(task.id, { title })} onDelete={() => remove(task.id)} />
+            ))}
+          </ul>
+        </Card>
       )}
 
-      <div className="flex justify-between items-baseline mt-6 mb-2.5">
-        <h2 className="text-[17px] font-bold">{t("Goal progress")}</h2>
-        <Link href="/goals" className="text-[13px] font-semibold text-brand">{t("All goals")}</Link>
-      </div>
-      <Card className="flex flex-col gap-3.5">
-        {topGoals.length === 0 ? (
-          <p className="text-muted">{t("No goals yet.")} <Link href="/goals" className="text-brand font-semibold">{t("Set your first goal")}</Link></p>
-        ) : topGoals.map((g) => (
-          <div key={g.id} className="flex flex-col gap-1.5">
-            <div className="flex justify-between text-sm gap-2">
-              <span className="font-semibold">{g.title}</span>
-              <span className="text-muted capitalize shrink-0">{t(g.period)} · {g.progress}%</span>
-            </div>
-            <ProgressBar value={g.progress} label={g.title} />
+      {topGoals.length > 0 && (
+        <>
+          <div className="flex justify-between items-baseline mt-6 mb-2.5">
+            <h2 className="text-lg font-bold flex items-center gap-2"><Icon name="goals" size={20} className="text-streak" />{t("Goal progress")}</h2>
+            <Link href="/goals" className="text-sm font-semibold text-brand">{t("All goals")}</Link>
           </div>
-        ))}
-      </Card>
+          <Card className="flex flex-col gap-3.5">
+            {topGoals.map((g) => (
+              <div key={g.id} className="flex flex-col gap-1.5">
+                <div className="flex justify-between text-sm gap-2">
+                  <span className="font-semibold">{g.title}</span>
+                  <span className="text-muted shrink-0">{g.progress}%</span>
+                </div>
+                <ProgressBar value={g.progress} label={g.title} />
+              </div>
+            ))}
+          </Card>
+        </>
+      )}
     </>
   );
 }

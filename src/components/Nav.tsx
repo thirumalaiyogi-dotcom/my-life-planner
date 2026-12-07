@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { t } from "@/lib/t";
+import Icon, { type IconName } from "./Icon";
 
-const items = [
-  { href: "/", label: "Today", icon: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /> },
-  { href: "/planner", label: "Planner", icon: <><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></> },
-  { href: "/habits", label: "Habits", icon: <><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></> },
-  { href: "/goals", label: "Goals", icon: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></> },
-  { href: "/track", label: "Track", icon: <path d="M3 12h4l3-8 4 16 3-8h4" /> },
-  { href: "/reports", label: "Reports", icon: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
+/** Four simple tabs. Planner, Goals, Reports and Settings live under "More". */
+const items: { href: string; label: string; icon: IconName; also?: string[] }[] = [
+  { href: "/", label: "Today", icon: "today" },
+  { href: "/habits", label: "Habits", icon: "habits" },
+  { href: "/track", label: "Track", icon: "track" },
+  { href: "/more", label: "More", icon: "more", also: ["/planner", "/goals", "/reports", "/profile"] },
 ];
 
 export default function Nav() {
@@ -23,17 +23,19 @@ export default function Nav() {
         <p className="text-[11px] font-bold tracking-[0.15em] text-brand">2027</p>
         <p className="text-lg font-extrabold">My Life Planner</p>
       </div>
-      <ul className="grid grid-cols-6 px-1 pt-2 pb-3 md:flex md:flex-col md:gap-1 md:px-3">
+      <ul className="grid grid-cols-4 px-2 pt-2 pb-2 md:flex md:flex-col md:gap-1 md:px-3">
         {items.map((it) => {
-          const active = it.href === "/" ? path === "/" : path.startsWith(it.href);
+          const match = (h: string) => (h === "/" ? path === "/" : path === h || path.startsWith(h + "/"));
+          const active = match(it.href) || (it.also ?? []).some(match);
           return (
             <li key={it.href}>
               <Link href={it.href} aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-1 min-h-12 text-[11px] rounded-xl
-                            md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm
-                            ${active ? "text-brand font-bold md:bg-brand-soft" : "text-muted font-semibold hover:text-ink"}`}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{it.icon}</svg>
+                className={`flex flex-col items-center justify-center gap-1 min-h-14 text-xs rounded-2xl
+                            md:flex-row md:justify-start md:gap-3 md:px-3 md:min-h-12 md:text-sm
+                            ${active ? "text-brand font-bold" : "text-muted font-semibold hover:text-ink"}`}>
+                <span className={`grid place-items-center h-8 w-14 rounded-full transition-colors md:w-auto md:h-auto ${active ? "bg-brand-soft md:bg-transparent" : ""}`}>
+                  <Icon name={it.icon} size={24} />
+                </span>
                 {t(it.label)}
               </Link>
             </li>

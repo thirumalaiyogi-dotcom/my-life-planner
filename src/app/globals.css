@@ -50,6 +50,9 @@ body {
   transition: background-color 200ms ease;
 }
 
+/* Slightly larger text everywhere (all sizes are in rem), easier to read on a phone. */
+html { font-size: 106.25%; }
+
 button, input, select, textarea { font: inherit; }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
@@ -66,5 +69,11 @@ button, input, select, textarea { font: inherit; }
 }
 
 /* Tamil words are long: smaller hero headings, no letter-spacing. */
-html[lang="ta"] h1.text-3xl, html[lang="ta"] h1.text-4xl { font-size: 1.75rem; line-height: 1.35; }
+html[lang="ta"] h1.text-3xl, html[lang="ta"] h1.text-4xl { font-size: 1.5rem; line-height: 1.35; }
 html[lang="ta"] [class*="tracking-"] { letter-spacing: 0; }
+html[lang="ta"] nav[aria-label] a { font-size: 0.66rem; letter-spacing: 0; }
+html[lang="ta"] nav[aria-label] a span + * { overflow-wrap: anywhere; }
+
+/* No tiny spinner arrows on number boxes. */
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/t";
+import { LangSwitch } from "@/lib/i18n";
 
 const STARTERS = [
   { name: "Drink 8 glasses of water", target: 8, unit: "glasses" },
@@ -21,7 +22,6 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<string[]>([STARTERS[0].name, STARTERS[1].name, STARTERS[2].name]);
   const [goal, setGoal] = useState("");
-  const [budget, setBudget] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,12 +37,6 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
     const jobs = [];
     if (habits.length) jobs.push(s.from("habits").insert(habits));
     if (goal.trim()) jobs.push(s.from("goals").insert({ title: goal.trim(), period: "year" }));
-    const amt = Number(budget);
-    if (amt > 0) {
-      const d = new Date();
-      const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
-      jobs.push(s.from("budgets").upsert({ month, amount: amt }, { onConflict: "user_id,month" }));
-    }
     const results = await Promise.all(jobs);
     const failed = results.find((r) => r.error);
     setBusy(false);
@@ -51,8 +45,8 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
   }
 
   const dots = (
-    <div className="flex gap-1.5" aria-label={t("Step {n} of 3", { n: step + 1 })}>
-      {[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-brand" : "w-1.5 bg-check"}`} />)}
+    <div className="flex gap-1.5" aria-label={t("Step {n} of 2", { n: step + 1 })}>
+      {[0, 1].map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-brand" : "w-1.5 bg-check"}`} />)}
     </div>
   );
 
@@ -65,6 +59,10 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
 
       {step === 0 && (
         <>
+          <div className="flex items-center justify-between gap-3 bg-canvas rounded-2xl p-2 pl-3">
+            <span className="text-sm font-semibold">{t("Language")}</span>
+            <LangSwitch />
+          </div>
           <div>
             <h2 className="text-xl font-extrabold">{name ? t("Welcome, {name}! Pick your first habits", { name }) : t("Welcome! Pick your first habits")}</h2>
             <p className="text-sm text-muted mt-1">{t("Start small. You can add, change or remove habits any time.")}</p>
@@ -99,33 +97,16 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
               <button key={g} onClick={() => setGoal(t(g))} className="min-h-10 px-3 rounded-xl bg-brand-soft text-brand text-sm font-semibold">{t(g)}</button>
             ))}
           </div>
-          <div className="flex gap-2">
-            <button onClick={() => setStep(0)} className="h-12 px-5 rounded-2xl border border-line font-bold">{t("Back")}</button>
-            <button onClick={() => setStep(2)} className="flex-1 h-12 rounded-2xl bg-brand text-white font-bold">{t("Continue")}</button>
-          </div>
-        </>
-      )}
-
-      {step === 2 && (
-        <>
-          <div>
-            <h2 className="text-xl font-extrabold">{t("Set a monthly spending budget")}</h2>
-            <p className="text-sm text-muted mt-1">{t("Optional. It helps the Finance tracker show how much is left.")}</p>
-          </div>
-          <label className="flex items-center gap-2 h-12 rounded-xl border border-line px-4">
-            <span className="font-bold text-muted">₹</span>
-            <input type="number" inputMode="decimal" min="0" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder={t("e.g. 20000")}
-              aria-label={t("Monthly budget in rupees")} className="flex-1 h-full outline-none" />
-          </label>
           {error && <p role="alert" className="text-sm text-bad">{error}</p>}
           <div className="flex gap-2">
-            <button onClick={() => setStep(1)} className="h-12 px-5 rounded-2xl border border-line font-bold">{t("Back")}</button>
+            <button onClick={() => setStep(0)} className="h-12 px-5 rounded-2xl border border-line font-bold">{t("Back")}</button>
             <button onClick={finish} disabled={busy} className="flex-1 h-12 rounded-2xl bg-brand text-white font-bold disabled:opacity-60">
               {busy ? t("Setting up…") : t("Start planning")}
             </button>
           </div>
         </>
       )}
+
     </section>
   );
 }
