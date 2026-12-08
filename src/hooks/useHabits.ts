@@ -21,7 +21,7 @@ export function useHabits() {
     const supabase = createClient();
     const since = addDays(todayISO(), -HISTORY_DAYS);
     const [h, l] = await Promise.all([
-      supabase.from("habits").select("id,name,target,unit,archived,days,sort,time_of_day,cue").eq("archived", false).order("sort").order("created_at"),
+      supabase.from("habits").select("id,name,target,unit,archived,days,sort,time_of_day,cue,color,emoji").eq("archived", false).order("sort").order("created_at"),
       supabase.from("habit_logs").select("habit_id,log_date,value").gte("log_date", since),
     ]);
     if (h.error || l.error) setError((h.error ?? l.error)!.message);

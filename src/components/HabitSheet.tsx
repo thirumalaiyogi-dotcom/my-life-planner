@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { Habit, TimeOfDay } from "@/lib/types";
+import type { Habit, HabitColor, TimeOfDay } from "@/lib/types";
+import { HABIT_COLORS, HABIT_EMOJIS, habitLook } from "@/lib/habitLook";
 import Sheet, { Pills, field, labelCls } from "./Sheet";
 import { weekdayNames } from "@/lib/dates";
 import { t } from "@/lib/t";
 
-export type HabitDraft = { name: string; target: number; unit: string | null; days: number[] | null; time_of_day: TimeOfDay; cue: string | null };
+export type HabitDraft = { name: string; target: number; unit: string | null; days: number[] | null; time_of_day: TimeOfDay; cue: string | null; color: HabitColor; emoji: string };
 export const TIMES: [TimeOfDay, string][] = [["any", "Any time"], ["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"]];
 
 /** Create or edit a habit: name, daily target, unit and which weekdays. */
@@ -23,6 +24,10 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
   const [days, setDays] = useState<number[]>(habit?.days?.length ? habit.days : [0, 1, 2, 3, 4, 5, 6]);
   const [time, setTime] = useState<TimeOfDay>(habit?.time_of_day ?? "any");
   const [cue, setCue] = useState(habit?.cue ?? "");
+  const look = habitLook({ color: habit?.color, emoji: habit?.emoji, name: habit?.name ?? "" });
+  const [color, setColor] = useState<HabitColor>(habit?.color ?? "violet");
+  const [emoji, setEmoji] = useState(habit ? look.emoji : "✨");
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const names = weekdayNames();
   const order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 
@@ -33,16 +38,37 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    onSave({ name: name.trim(), target: Math.max(1, target), unit: unit.trim() || null, days: days.length === 7 ? null : days, time_of_day: time, cue: cue.trim() || null });
+    onSave({ name: name.trim(), target: Math.max(1, target), unit: unit.trim() || null, days: days.length === 7 ? null : days, time_of_day: time, cue: cue.trim() || null, color, emoji });
     onClose();
   }
 
   return (
     <Sheet open title={habit ? t("Edit habit") : t("New habit")} onClose={onClose}>
       <form onSubmit={save} className="flex flex-col gap-4">
-        <label className={labelCls}>{t("Habit name")}
-          <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder={t("e.g. Read 20 pages")} className={field} />
-        </label>
+        <div className="flex items-end gap-3">
+          <button type="button" onClick={() => setEmojiOpen((o) => !o)} aria-label={t("Icon")} aria-expanded={emojiOpen}
+            className="tap size-12 shrink-0 rounded-2xl text-2xl grid place-items-center" style={{ background: `var(--hc-${color})` }}>{emoji}</button>
+          <label className={`${labelCls} flex-1`}>{t("Habit name")}
+            <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder={t("e.g. Read 20 pages")} className={field} />
+          </label>
+        </div>
+        {emojiOpen && (
+          <div className="grid grid-cols-8 gap-1.5" role="radiogroup" aria-label={t("Icon")}>
+            {HABIT_EMOJIS.map((x) => (
+              <button key={x} type="button" role="radio" aria-checked={emoji === x} onClick={() => { setEmoji(x); setEmojiOpen(false); }}
+                className={`tap h-10 rounded-xl text-xl ${emoji === x ? "ring-2 ring-brand bg-brand-soft" : "bg-segment"}`}>{x}</button>
+            ))}
+          </div>
+        )}
+        <div className="flex gap-2" role="radiogroup" aria-label={t("Colour")}>
+          {HABIT_COLORS.map((c) => (
+            <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => setColor(c)}
+              className={`tap size-10 rounded-full grid place-items-center ${color === c ? "ring-2 ring-offset-2 ring-offset-surface" : ""}`}
+              style={{ background: `var(--hc-${c}-s)`, ["--tw-ring-color" as string]: `var(--hc-${c}-s)` }}>
+              {color === c && <span className="text-white text-sm font-bold">✓</span>}
+            </button>
+          ))}
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <label className={labelCls}>{t("Daily target")}
             <input type="number" min={1} max={100000} value={target} onChange={(e) => setTarget(Number(e.target.value) || 1)} className={field} />

@@ -28,6 +28,15 @@ export type Habit = {
   time_of_day?: TimeOfDay;
   /** Habit stacking: "after I …". */
   cue?: string | null;
+  color?: HabitColor | null;
+  emoji?: string | null;
+};
+
+export type HabitColor = "violet" | "green" | "blue" | "pink" | "amber" | "teal";
+
+export type ImportantDate = {
+  id: string; title: string; kind: "birthday" | "anniversary" | "trip" | "exam" | "event" | "other";
+  start_date: string; end_date: string | null; yearly: boolean; remind: boolean;
 };
 
 export type TimeOfDay = "any" | "morning" | "afternoon" | "evening";

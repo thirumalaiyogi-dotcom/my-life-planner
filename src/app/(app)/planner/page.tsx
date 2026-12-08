@@ -9,6 +9,8 @@ import { Pills } from "@/components/Sheet";
 import { REMINDS, REPEATS } from "@/components/TaskSheet";
 import TaskSearch from "@/components/TaskSearch";
 import Timeline from "@/components/Timeline";
+import ImportantDates, { KIND_COLOR, datesOn } from "@/components/ImportantDates";
+import type { ImportantDate } from "@/lib/types";
 import { DURATIONS } from "@/components/TaskSheet";
 import TaskRow from "@/components/TaskRow";
 import { Card, DayStepper, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
@@ -36,6 +38,14 @@ export default function PlannerPage() {
   const [duration, setDuration] = useState(0);
   const [layout, setLayout] = useState<"list" | "timeline">(() => { try { return localStorage.getItem("mlp-plan-layout") === "timeline" ? "timeline" : "list"; } catch { return "list"; } });
   const [searching, setSearching] = useState(false);
+  const [tab, setTab] = useState<"tasks" | "dates">(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "dates" ? "dates" : "tasks"));
+  const [dates, setDates] = useState<ImportantDate[]>([]);
+  const [datesVer, setDatesVer] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    createClient().from("important_dates").select("id,title,kind,start_date,end_date,yearly,remind").then(({ data }) => { if (alive) setDates((data ?? []) as ImportantDate[]); });
+    return () => { alive = false; };
+  }, [datesVer]);
   const [note, setNote] = useState("");
   const [noteState, setNoteState] = useState<"idle" | "saving" | "saved">("idle");
   const [view, setView] = useState<"week" | "month">("week");
@@ -126,19 +136,36 @@ export default function PlannerPage() {
             if (!d) return <span key={i} />;
             const c = counts[d];
             const sel = d === date;
+            const marks = datesOn(dates, d);
             return (
               <button key={d} onClick={() => setDate(d)} aria-pressed={sel}
                 aria-label={`${formatLong(d)}${c ? ` · ${t("{a} of {b} done", { a: c.done, b: c.all })}` : ""}`}
                 className={`tap flex flex-col items-center justify-center gap-1 rounded-2xl font-bold ${view === "week" ? "h-16" : "h-12"}
                   ${sel ? "bg-brand text-white" : d === today ? "bg-brand-soft text-brand" : "hover:bg-segment"}`}>
                 <span className="text-sm">{Number(d.slice(8))}</span>
-                <span className={`size-1.5 rounded-full ${!c ? "bg-transparent" : sel ? "bg-white" : c.done === c.all ? "bg-good" : "bg-accent"}`} />
+                <span className="flex items-center gap-0.5 h-1.5">
+                  {marks.slice(0, 2).map((m) => <span key={m.id} className="h-1.5 w-3 rounded-full" style={{ background: `var(--hc-${KIND_COLOR[m.kind]}-s)` }} />)}
+                  {!marks.length && <span className={`size-1.5 rounded-full ${!c ? "bg-transparent" : sel ? "bg-white" : c.done === c.all ? "bg-good" : "bg-accent"}`} />}
+                </span>
               </button>
             );
           })}
         </div>
       </Card>
 
+      {datesOn(dates, date).length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-3">
+          {datesOn(dates, date).map((m) => (
+            <span key={m.id} className="rounded-full px-3 py-1.5 text-sm font-bold" style={{ background: `var(--hc-${KIND_COLOR[m.kind]})`, color: `var(--hc-${KIND_COLOR[m.kind]}-s)` }}>{m.title}</span>
+          ))}
+        </div>
+      )}
+
+      <div className="mb-4">
+        <Segmented label={t("Plan")} value={tab} onChange={setTab} options={[["tasks", t("Daily tasks")], ["dates", t("Important dates")]]} />
+      </div>
+
+      {tab === "dates" ? <ImportantDates list={dates} onChange={() => setDatesVer((v) => v + 1)} /> : (<>
       <Card className="mb-4">
         <form onSubmit={submit} className="flex flex-col gap-3">
           <div className="flex gap-2">
@@ -226,6 +253,7 @@ export default function PlannerPage() {
         <textarea id="day-note" value={note} onChange={(e) => { setNote(e.target.value); setNoteState("idle"); }} onBlur={saveNote}
           rows={4} placeholder={t("Personal notes for this day…")} className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
       </Card>
+      </>)}
     </>
   );
 }

@@ -8,7 +8,9 @@ import { useHabits } from "@/hooks/useHabits";
 import { useGoals } from "@/hooks/useGoals";
 import { formatLong, greeting, isDue, missedLast, todayISO, weekdayNames } from "@/lib/dates";
 import type { TimeOfDay } from "@/lib/types";
+import { habitLook } from "@/lib/habitLook";
 import CarryOver from "@/components/CarryOver";
+import { Celebrate, HealthCards, QuickActions, UpcomingDates, WATER_GOAL, WeekStrip, useTodayHealth } from "@/components/HomeCards";
 import TaskRow from "@/components/TaskRow";
 import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
@@ -106,6 +108,27 @@ export default function TodayPage() {
   }
 
   const allDone = total > 0 && doneTasks + doneHabits === total;
+
+  // Day score: tasks, planned habits and health (water + sleep) together.
+  const health = useTodayHealth(today);
+  const parts: [number, number][] = [];
+  if (tasks.length) parts.push([doneTasks / tasks.length, 4]);
+  if (habits.length) parts.push([doneHabits / habits.length, 4]);
+  parts.push([Math.min(1, health.water / WATER_GOAL) * 0.6 + (health.sleep > 0 ? 0.4 : 0), 2]);
+  const score = Math.round((parts.reduce((s, [v, w]) => s + v * w, 0) / parts.reduce((s, [, w]) => s + w, 0)) * 100);
+  const focusToday = tasks.reduce((s, x) => s + (x.focus_min ?? 0), 0);
+
+  // Celebrate once when the last item of the day gets ticked.
+  const [prevAll, setPrevAll] = useState<boolean | null>(null);
+  const [party, setParty] = useState(false);
+  if (!loading && allDone !== prevAll) {
+    if (prevAll === false && allDone) setParty(true);
+    setPrevAll(allDone);
+  }
+  const perfect = (iso: string) => {
+    const due = allHabits.filter((h) => isDue(h.days, iso));
+    return due.length > 0 && due.every((h) => stats[h.id]?.done.has(iso));
+  };
   const section = "flex justify-between items-center mb-2.5";
 
   return (
@@ -115,11 +138,11 @@ export default function TodayPage() {
           <p className="text-sm text-muted font-medium">{formatLong(today)}</p>
           <h1 className="text-[1.65rem] leading-tight font-extrabold tracking-tight">{greeting()}{name ? `, ${name}` : ""} 👋</h1>
         </div>
-        <Link href="/profile" aria-label={t("Profile")}
-          className="tap size-12 rounded-full bg-gradient-to-br from-hero-a to-hero-b text-white font-extrabold text-lg grid place-items-center uppercase shrink-0">
-          {name.slice(0, 1) || "•"}
-        </Link>
+        <QuickActions onAdd={() => document.getElementById("quick-task")?.focus()} />
       </header>
+
+      <WeekStrip today={today} perfect={perfect} />
+      {party && <Celebrate onDone={() => setParty(false)} />}
 
       {showOnboarding && <div className="mb-4"><Onboarding name={name} onDone={finishOnboarding} /></div>}
 
@@ -131,10 +154,17 @@ export default function TodayPage() {
             {total === 0 ? t("Add a task or a habit to get started") : allDone ? t("All done! 🎉") : t("{a} of {b} done", { a: doneTasks + doneHabits, b: total })}
           </span>
           {bestStreak > 0 && <span className="text-sm font-semibold text-white/95">🔥 {t("{n}-day streak", { n: bestStreak })}</span>}
+          <span className="mt-1 self-start rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs font-bold flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-[#5eead4]" aria-hidden="true" />{t("Day score")}: {score}
+          </span>
         </div>
       </section>
 
-      <p className="mt-3 px-1 text-sm text-muted italic">“{t(quoteOfDay(today))}”</p>
+      <UpcomingDates today={today} />
+
+      <HealthCards water={health.water} sleep={health.sleep} setWater={health.setWater} focusMin={focusToday} />
+
+      <p className="mt-4 px-1 text-sm text-muted italic">“{t(quoteOfDay(today))}”</p>
 
       {!showOnboarding && !loading && total > 0 && <ReminderNudge />}
 
@@ -197,6 +227,7 @@ export default function TodayPage() {
                           const slip = st && missedLast(st.done, today, h.days);
                           return (
                             <li key={h.id} className="flex items-center gap-3 min-h-16 py-2 border-b border-line last:border-b-0">
+                              <span className="size-11 shrink-0 rounded-2xl grid place-items-center text-xl" style={{ background: habitLook(h, allHabits.indexOf(h)).bg }} aria-hidden="true">{habitLook(h, allHabits.indexOf(h)).emoji}</span>
                               <span className="flex-1 min-w-0">
                                 <span className={`block font-bold truncate ${done ? "text-faint line-through" : ""}`}>{h.name}</span>
                                 {h.cue && <span className="block text-xs text-brand font-semibold truncate">↪ {t("after {x}", { x: h.cue })}</span>}

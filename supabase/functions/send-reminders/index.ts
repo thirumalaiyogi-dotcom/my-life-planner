@@ -15,6 +15,8 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 type Msg = { title: string; body: string; url: string; tag: string };
+type DateDue = { user_id: string; lang: string; title: string; kind: string; is_today: boolean };
+const KIND_EMOJI: Record<string, string> = { birthday: "🎂", anniversary: "💍", trip: "✈️", exam: "📝", event: "📅", other: "⭐" };
 type TaskDue = { user_id: string; lang: string; title: string; start_time: string };
 type Due = { user_id: string; kind: "morning" | "evening"; lang: string; tasks_today: number; habits_total: number; habits_done: number };
 
@@ -66,6 +68,17 @@ Deno.serve(async (req) => {
         title: `⏰ ${d.title}`,
         body: d.lang === "ta" ? `${at} மணிக்கு` : `At ${at}`,
         url: "/planner", tag: `mlp-task-${d.title}-${at}`,
+      } });
+    }
+    // Important dates (today / tomorrow).
+    const { data: dates, error: dErr } = await admin.rpc("mlp_claim_due_date_reminders");
+    if (dErr) return json({ error: dErr.message }, 500);
+    for (const d of (dates ?? []) as DateDue[]) {
+      const ta = d.lang === "ta";
+      jobs.push({ user_id: d.user_id, msg: {
+        title: `${KIND_EMOJI[d.kind] ?? "📅"} ${d.title}`,
+        body: d.is_today ? (ta ? "இன்று!" : "Today!") : (ta ? "நாளை" : "Tomorrow"),
+        url: "/planner", tag: `mlp-date-${d.title}`,
       } });
     }
   } else if (body?.test === true) {

@@ -234,6 +234,15 @@ const TA: Record<string, string> = {
   "Today's top 3": "இன்றைய முக்கிய 3", "Top 3: {x}": "முக்கிய 3: {x}", "View": "பார்வை", "Wake up by 6 am": "காலை 6 மணிக்குள் எழு",
   "Walk 20 minutes": "20 நிமிடம் நட", "When?": "எப்போது?", "Write a short journal": "சிறு நாட்குறிப்பு எழுது", "after {x}": "{x} பிறகு",
   "dinner": "இரவு உணவுக்குப்", "e.g. brush my teeth": "உதா. பல் துலக்கிய", "now": "இப்போது",
+  // Look & important dates
+  "A bit short": "கொஞ்சம் குறைவு", "Add a glass of water": "ஒரு டம்ளர் தண்ணீர் சேர்", "Add birthdays, anniversaries, trips and exams. We'll remind you.": "பிறந்தநாள், திருமணநாள், பயணம், தேர்வுகளைச் சேர்க்கவும். நாங்கள் நினைவூட்டுவோம்.",
+  "Add important date": "முக்கிய நாள் சேர்", "Amazing! Everything done today.": "அருமை! இன்றைய எல்லாம் முடிந்தது.", "Anniversary": "திருமணநாள்", "Birthday": "பிறந்தநாள்",
+  "Colour": "நிறம்", "DONE": "முடிந்தது", "Daily tasks": "தினசரி பணிகள்", "Date deleted": "நாள் நீக்கப்பட்டது", "Day score": "இன்றைய மதிப்பெண்",
+  "Edit date": "நாளைத் திருத்து", "Event": "நிகழ்ச்சி", "Every year": "ஒவ்வொரு வருடமும்", "Exam": "தேர்வு", "Good": "நன்று", "Hydrated": "போதுமான நீர்",
+  "Important dates": "முக்கிய நாட்கள்", "Last {n} weeks": "கடந்த {n} வாரங்கள்", "MARK DONE": "முடிந்தது என குறி", "No important dates yet.": "இன்னும் முக்கிய நாட்கள் இல்லை.",
+  "Remind me the day before and on the day": "முந்தைய நாளும் அன்றும் நினைவூட்டு", "TAP +1": "+1 தட்டு", "Tap to log": "பதிவு செய்ய தட்டு", "Title": "தலைப்பு",
+  "To (optional)": "வரை (விருப்பம்)", "Today!": "இன்று!", "Trip": "பயணம்", "Water": "தண்ணீர்", "What is it?": "என்ன நாள்?",
+  "e.g. Amma's birthday, Trip to Ooty": "உதா. அம்மா பிறந்தநாள், ஊட்டி பயணம்", "in {n} days": "{n} நாளில்", "this week": "இந்த வாரம்",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",

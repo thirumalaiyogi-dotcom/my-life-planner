@@ -42,7 +42,7 @@ export default function HabitPacks({ onClose, onAdded }: { onClose: () => void; 
   async function add() {
     if (pick === null) return;
     setBusy(true);
-    const rows = PACKS[pick].habits.filter((_, k) => chosen.has(k)).map((x) => ({ ...x, name: t(x.name), cue: x.cue ? t(x.cue) : null }));
+    const rows = PACKS[pick].habits.filter((_, k) => chosen.has(k)).map((x, k) => ({ ...x, name: t(x.name), cue: x.cue ? t(x.cue) : null, color: ["violet", "green", "blue", "pink", "amber", "teal"][(pick + k) % 6] }));
     if (rows.length) await createClient().from("habits").insert(rows);
     setBusy(false);
     onAdded();

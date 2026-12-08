@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useHabits } from "@/hooks/useHabits";
-import { addDays, isDue, toISODate, weekdayNames } from "@/lib/dates";
+import { isDue, toISODate } from "@/lib/dates";
 import HabitSheet, { type HabitDraft } from "@/components/HabitSheet";
 import HabitPacks from "@/components/HabitPacks";
+import HabitCard from "@/components/HabitCard";
 import { useToast } from "@/components/Toast";
 import type { Habit } from "@/lib/types";
-import HabitCheck from "@/components/HabitCheck";
 import { Card, EmptyState, LoadingRows, PageHeader, ProgressBar } from "@/components/ui";
 import { useConfirm } from "@/components/Confirm";
 import Icon from "@/components/Icon";
@@ -88,8 +88,6 @@ export default function HabitsPage() {
 
   const dueToday = habits.filter((h) => isDue(h.days, today));
   const doneToday = dueToday.filter((h) => valueOn(h.id, today) >= h.target).length;
-  const names = weekdayNames();
-  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
 
   return (
     <>
@@ -121,31 +119,13 @@ export default function HabitsPage() {
             </div>
             <div className="w-32"><ProgressBar value={dueToday.length ? (doneToday / dueToday.length) * 100 : 0} label={t("Today")} color="bg-good" /></div>
           </Card>
-          <ul className="grid sm:grid-cols-2 gap-2.5">
-            {habits.map((h) => {
-              const s = stats[h.id];
-              return (
-                <li key={h.id}>
-                  <Card className={`flex items-center gap-3 h-full transition-shadow ${selected?.id === h.id ? "ring-2 ring-brand" : ""}`}>
-                    <button onClick={() => setSelectedId(h.id)} aria-pressed={selected?.id === h.id} className="flex-1 min-w-0 text-left min-h-11">
-                      <span className="block font-bold break-words">{h.name}</span>
-                      {h.cue && <span className="block text-xs text-brand font-semibold">↪ {t("after {x}", { x: h.cue })}</span>}
-                      <span className="block text-xs text-muted mt-0.5">
-                        {s.current > 0 ? `🔥 ${t("{n}-day streak", { n: s.current })}` : h.days?.length ? h.days.map((d) => names[d]).join(" · ") : t("Daily habit")}{h.target > 1 ? ` · ${h.target}${h.unit ? ` ${h.unit}` : ""}` : ""}
-                      </span>
-                      <span className="flex gap-1 mt-2" aria-hidden="true">
-                        {week.map((d) => <span key={d} className={`h-1.5 flex-1 max-w-6 rounded-full ${s.done.has(d) ? "bg-good" : isDue(h.days, d) ? "bg-line" : "bg-line/40"}`} />)}
-                      </span>
-                    </button>
-                    <button onClick={() => setEditing(h)} aria-label={t("Edit {x}", { x: h.name })} className="tap size-10 shrink-0 rounded-full grid place-items-center text-faint hover:text-brand hover:bg-brand-soft">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
-                    </button>
-                    {isDue(h.days, today) ? <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
-                      : <span className="text-[11px] leading-tight text-muted font-semibold w-12 text-center">{t("Rest day")}</span>}
-                  </Card>
-                </li>
-              );
-            })}
+          <ul className="grid lg:grid-cols-2 gap-3 items-start">
+            {habits.map((h, i) => (
+              <li key={h.id}>
+                <HabitCard habit={h} index={i} done={stats[h.id].done} today={today} value={valueOn(h.id, today)} current={stats[h.id].current}
+                  onChange={(v) => setValue(h.id, today, v)} onEdit={() => setEditing(h)} selected={selected?.id === h.id} onSelect={() => setSelectedId(h.id)} />
+              </li>
+            ))}
           </ul>
         </>
       )}
