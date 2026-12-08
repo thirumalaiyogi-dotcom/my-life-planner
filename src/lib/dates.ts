@@ -71,28 +71,42 @@ export function isDue(days: number[] | null | undefined, iso: string): boolean {
   return !days || days.length === 0 || days.includes(weekday(iso));
 }
 
-/** Streak that skips days the habit is not planned for. */
+/**
+ * Streak with "never miss twice": days the habit is not planned for are skipped, one missed
+ * planned day is forgiven, two missed planned days in a row end the streak. Today counts as
+ * soon as it is done and never breaks it while the day is still going.
+ */
 export function currentStreakOn(doneDates: Set<string>, today: string, days?: number[] | null): number {
-  if (!days || days.length === 0 || days.length === 7) return currentStreak(doneDates, today);
-  let day = doneDates.has(today) || !isDue(days, today) ? today : addDays(today, -1);
+  let day = today;
   let streak = 0;
-  for (let i = 0; i < 800; i++) {
-    if (doneDates.has(day)) streak++;
-    else if (isDue(days, day)) break;
-    day = addDays(day, -1);
+  let missed = 0;
+  for (let i = 0; i < 800; i++, day = addDays(day, -1)) {
+    if (doneDates.has(day)) { streak++; missed = 0; continue; }
+    if (day === today || !isDue(days, day)) continue;
+    if (++missed >= 2) break;
   }
   return streak;
 }
 
 export function longestStreakOn(doneDates: Set<string>, days?: number[] | null): number {
-  if (!days || days.length === 0 || days.length === 7) return longestStreak(doneDates);
   const sorted = [...doneDates].sort();
   if (!sorted.length) return 0;
-  let best = 0, run = 0;
+  let best = 0, run = 0, missed = 0;
   for (let d = sorted[0]; d <= sorted[sorted.length - 1]; d = addDays(d, 1)) {
-    if (doneDates.has(d)) run++;
-    else if (isDue(days, d)) run = 0;
+    if (doneDates.has(d)) { run++; missed = 0; }
+    else if (isDue(days, d) && ++missed >= 2) { run = 0; missed = 0; }
     best = Math.max(best, run);
   }
   return best;
+}
+
+/** True when the last planned day before today was missed (and today is not done yet). */
+export function missedLast(doneDates: Set<string>, today: string, days?: number[] | null): boolean {
+  if (doneDates.has(today)) return false;
+  let d = addDays(today, -1);
+  for (let i = 0; i < 7 && !isDue(days, d); i++) d = addDays(d, -1);
+  // Only nudge habits that were going (done the planned day before that).
+  let e = addDays(d, -1);
+  for (let i = 0; i < 7 && !isDue(days, e); i++) e = addDays(e, -1);
+  return !doneDates.has(d) && doneDates.has(e);
 }

@@ -8,6 +8,8 @@ import type { Priority, Repeat } from "@/lib/types";
 import { Pills } from "@/components/Sheet";
 import { REMINDS, REPEATS } from "@/components/TaskSheet";
 import TaskSearch from "@/components/TaskSearch";
+import Timeline from "@/components/Timeline";
+import { DURATIONS } from "@/components/TaskSheet";
 import TaskRow from "@/components/TaskRow";
 import { Card, DayStepper, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
 import Icon from "@/components/Icon";
@@ -31,6 +33,8 @@ export default function PlannerPage() {
   const [repeat, setRepeat] = useState<Repeat>("none");
   const [remind, setRemind] = useState(-1);
   const [more, setMore] = useState(false);
+  const [duration, setDuration] = useState(0);
+  const [layout, setLayout] = useState<"list" | "timeline">(() => { try { return localStorage.getItem("mlp-plan-layout") === "timeline" ? "timeline" : "list"; } catch { return "list"; } });
   const [searching, setSearching] = useState(false);
   const [note, setNote] = useState("");
   const [noteState, setNoteState] = useState<"idle" | "saving" | "saved">("idle");
@@ -82,10 +86,11 @@ export default function PlannerPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    await add({ title: title.trim(), priority, start_time: time || null, repeat, remind_before: time && remind >= 0 ? remind : null });
+    await add({ title: title.trim(), priority, start_time: time || null, repeat, remind_before: time && remind >= 0 ? remind : null, duration_min: duration || null });
     setTitle("");
     setTime("");
     setRepeat("none");
+    setDuration(0);
     setRemind(-1);
   }
 
@@ -155,10 +160,13 @@ export default function PlannerPage() {
             <label className="flex items-center gap-2 text-sm text-muted">{t("Time")}
               <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-10 rounded-xl border border-line bg-surface px-2 text-ink" />
             </label>
-            {!more && <button type="button" onClick={() => setMore(true)} className="text-sm text-brand font-semibold min-h-10">{t("+ Repeat / reminder")}</button>}
+            {!more && <button type="button" onClick={() => setMore(true)} className="text-sm text-brand font-semibold min-h-10">{t("+ Duration / repeat / reminder")}</button>}
           </div>
           {more && (
             <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5 text-sm font-semibold">{t("How long?")}
+                <Pills value={duration} onChange={setDuration} label={t("How long?")} options={DURATIONS} />
+              </div>
               <div className="flex flex-col gap-1.5 text-sm font-semibold">{t("Repeat")}
                 <Pills value={repeat} onChange={setRepeat} label={t("Repeat")} options={REPEATS.map(([k, l]) => [k, t(l)])} />
               </div>
@@ -174,11 +182,31 @@ export default function PlannerPage() {
       {error && <p role="alert" className="text-sm text-bad mb-3">{error}</p>}
 
       <Card className="mb-4">
-        <div className="flex justify-between items-baseline mb-1">
-          <h2 className="font-bold">{isToday ? t("Today's tasks") : t("Tasks")}</h2>
-          <span className="text-sm text-muted">{t("{a} of {b} done", { a: done, b: tasks.length })}</span>
+        <div className="flex flex-col gap-2.5 mb-2">
+          <div className="flex justify-between items-baseline gap-2">
+            <h2 className="font-bold">{isToday ? t("Today's tasks") : t("Tasks")}</h2>
+            <span className="text-sm text-muted">{t("{a} of {b} done", { a: done, b: tasks.length })}</span>
+          </div>
+          <div>
+            <Segmented label={t("View")} value={layout} onChange={(v) => { setLayout(v); try { localStorage.setItem("mlp-plan-layout", v); } catch {} }}
+              options={[["list", t("List")], ["timeline", t("Timeline")]]} />
+          </div>
         </div>
-        {loading ? <LoadingRows rows={2} /> : tasks.length === 0 ? (
+        {!loading && layout === "timeline" && (
+          <>
+            <Timeline tasks={tasks} isToday={isToday} onEdit={update} onDelete={remove}
+              onPickHour={(tm) => { setTime(tm); setMore(true); document.getElementById("new-task")?.focus(); }} />
+            {tasks.some((x) => !x.start_time) && <p className="text-sm font-bold mt-4 mb-1">{t("No time set")}</p>}
+          </>
+        )}
+        {loading ? <LoadingRows rows={2} /> : layout === "timeline" ? (
+          <ul>
+            {tasks.filter((x) => !x.start_time).map((task) => (
+              <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
+                onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
+            ))}
+          </ul>
+        ) : tasks.length === 0 ? (
           <EmptyState emoji="🗓️" title={t("No tasks for this day.")} text={t("Add one above. Tap a day on the calendar to plan ahead.")} />
         ) : (
           <ul>

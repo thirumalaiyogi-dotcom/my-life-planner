@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { Habit } from "@/lib/types";
-import Sheet, { field, labelCls } from "./Sheet";
+import type { Habit, TimeOfDay } from "@/lib/types";
+import Sheet, { Pills, field, labelCls } from "./Sheet";
 import { weekdayNames } from "@/lib/dates";
 import { t } from "@/lib/t";
 
-export type HabitDraft = { name: string; target: number; unit: string | null; days: number[] | null };
+export type HabitDraft = { name: string; target: number; unit: string | null; days: number[] | null; time_of_day: TimeOfDay; cue: string | null };
+export const TIMES: [TimeOfDay, string][] = [["any", "Any time"], ["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"]];
 
 /** Create or edit a habit: name, daily target, unit and which weekdays. */
 export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }: {
@@ -20,6 +21,8 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
   const [target, setTarget] = useState(habit?.target ?? 1);
   const [unit, setUnit] = useState(habit?.unit ?? "");
   const [days, setDays] = useState<number[]>(habit?.days?.length ? habit.days : [0, 1, 2, 3, 4, 5, 6]);
+  const [time, setTime] = useState<TimeOfDay>(habit?.time_of_day ?? "any");
+  const [cue, setCue] = useState(habit?.cue ?? "");
   const names = weekdayNames();
   const order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 
@@ -30,7 +33,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    onSave({ name: name.trim(), target: Math.max(1, target), unit: unit.trim() || null, days: days.length === 7 ? null : days });
+    onSave({ name: name.trim(), target: Math.max(1, target), unit: unit.trim() || null, days: days.length === 7 ? null : days, time_of_day: time, cue: cue.trim() || null });
     onClose();
   }
 
@@ -59,6 +62,13 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
             ))}
           </div>
         </div>
+        <div className={labelCls}>{t("When?")}
+          <Pills value={time} onChange={setTime} label={t("When?")} options={TIMES.map(([k, l]) => [k, t(l)])} />
+        </div>
+        <label className={labelCls}>{t("After I… (optional)")}
+          <input value={cue} onChange={(e) => setCue(e.target.value)} maxLength={120} placeholder={t("e.g. brush my teeth")} className={field} />
+          <span className="text-xs text-muted font-normal">{t("Tie the new habit to something you already do every day.")}</span>
+        </label>
         {onMove && (
           <div className="flex gap-2">
             <button type="button" onClick={() => onMove(-1)} className="tap flex-1 h-11 rounded-xl bg-segment font-semibold text-sm">↑ {t("Move up")}</button>

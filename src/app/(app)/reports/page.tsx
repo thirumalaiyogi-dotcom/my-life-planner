@@ -31,7 +31,7 @@ function days(start: string, end: string) {
 }
 
 type Data = {
-  tasks: { task_date: string; done: boolean }[];
+  tasks: { task_date: string; done: boolean; focus_min: number }[];
   habits: { id: string; name: string; target: number; days: number[] | null }[];
   logs: { habit_id: string; log_date: string; value: number }[];
   goals: { period: string; progress: number }[];
@@ -50,7 +50,7 @@ export default function ReportsPage() {
   const load = useCallback(async () => {
     const s = createClient();
     const [tk, h, l, g, he, gr, ex] = await Promise.all([
-      s.from("tasks").select("task_date,done").gte("task_date", start).lte("task_date", end),
+      s.from("tasks").select("task_date,done,focus_min").gte("task_date", start).lte("task_date", end),
       s.from("habits").select("id,name,target,days").eq("archived", false).order("sort"),
       s.from("habit_logs").select("habit_id,log_date,value").gte("log_date", start).lte("log_date", end),
       s.from("goals").select("period,progress"),
@@ -99,7 +99,7 @@ export default function ReportsPage() {
     data.expenses.forEach((e) => spend.set(e.category, (spend.get(e.category) ?? 0) + e.amount));
     const spendTotal = data.expenses.reduce((s, e) => s + e.amount, 0);
     return {
-      chart, doneTasks, totalTasks: data.tasks.length, habitRows, goalPeriods,
+      chart, doneTasks, totalTasks: data.tasks.length, focus: data.tasks.reduce((s, x) => s + (x.focus_min ?? 0), 0), habitRows, goalPeriods,
       health: { days: hl.length, water: avg((x) => x.water_glasses), steps: avg((x) => x.steps), sleep: avg((x) => x.sleep_hours), workout: hl.reduce((s, x) => s + x.workout_min, 0), meditation: hl.reduce((s, x) => s + x.meditation_min, 0) },
       growth: { pages: data.growth.reduce((s, x) => s + x.reading_pages, 0), learning: data.growth.reduce((s, x) => s + x.learning_min + x.skill_min, 0), gratitude: data.growth.filter((x) => x.gratitude?.trim()).length },
       spend: [...spend.entries()].sort((a, b) => b[1] - a[1]), spendTotal,
@@ -133,6 +133,7 @@ export default function ReportsPage() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            {r.focus > 0 && <p className="text-sm font-semibold mt-3">⏱ {t("Focus time")}: {r.focus >= 60 ? `${Math.floor(r.focus / 60)}h ${r.focus % 60}m` : `${r.focus}m`}</p>}
           </Card>
 
           <Card className="flex flex-col gap-3">

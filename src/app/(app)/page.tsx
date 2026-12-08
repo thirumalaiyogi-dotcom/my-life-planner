@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { useTasks } from "@/hooks/useTasks";
 import { useHabits } from "@/hooks/useHabits";
 import { useGoals } from "@/hooks/useGoals";
-import { formatLong, greeting, isDue, todayISO, weekdayNames } from "@/lib/dates";
+import { formatLong, greeting, isDue, missedLast, todayISO, weekdayNames } from "@/lib/dates";
+import type { TimeOfDay } from "@/lib/types";
 import CarryOver from "@/components/CarryOver";
 import TaskRow from "@/components/TaskRow";
 import Icon from "@/components/Icon";
@@ -32,6 +33,8 @@ function Ring({ pct }: { pct: number }) {
     </svg>
   );
 }
+
+const TIME_LABEL: Record<TimeOfDay, string> = { morning: "Morning", afternoon: "Afternoon", evening: "Evening", any: "Any time" };
 
 /** A short line of encouragement that changes every day. */
 const QUOTES = [
@@ -59,6 +62,10 @@ export default function TodayPage() {
   const { habits: allHabits, stats, valueOn, setValue, loading: hLoading, reload: reloadHabits } = useHabits();
   const habits = allHabits.filter((h) => isDue(h.days, today));
   const notToday = allHabits.length - habits.length;
+  const hour = new Date().getHours();
+  const nowPart: TimeOfDay = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  const order: TimeOfDay[] = [nowPart, ...(["morning", "afternoon", "evening"] as TimeOfDay[]).filter((x) => x !== nowPart), "any"];
+  const groups = order.map((k) => [k, habits.filter((h) => (h.time_of_day ?? "any") === k)] as const).filter(([, l]) => l.length > 0);
   const { goals, loading: gLoading, reload: reloadGoals } = useGoals();
   const [onboarded, setOnboarded] = useState(readFlag);
   const [name, setName] = useState("");
@@ -73,6 +80,8 @@ export default function TodayPage() {
   }, []);
 
   const doneTasks = tasks.filter((t) => t.done).length;
+  const top = tasks.filter((x) => x.starred);
+  const rest = tasks.filter((x) => !x.starred);
   const doneHabits = habits.filter((h) => valueOn(h.id, today) >= h.target).length;
   const total = tasks.length + habits.length;
   const pct = total ? Math.round(((doneTasks + doneHabits) / total) * 100) : 0;
@@ -140,6 +149,24 @@ export default function TodayPage() {
 
       <CarryOver today={today} onMoved={reloadTasks} />
 
+      {!loading && tasks.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-lg font-bold mb-2.5">⭐ {t("Today's top 3")}</h2>
+          <Card className="py-1.5">
+            {top.length === 0 ? (
+              <p className="text-sm text-muted py-3">{t("Tap ☆ on up to 3 tasks that matter most today. Do the hardest one first.")}</p>
+            ) : (
+              <ul>
+                {top.map((task) => (
+                  <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
+                    onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
+                ))}
+              </ul>
+            )}
+          </Card>
+        </section>
+      )}
+
       {loading ? <div className="mt-6"><LoadingRows rows={4} /></div> : (
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start [&>section]:min-w-0">
           <section>
@@ -154,21 +181,36 @@ export default function TodayPage() {
                 <EmptyState emoji="🌱" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
                   action={<Link href="/habits" className="tap mt-1 h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold grid place-items-center">{t("Create one")}</Link>} />
               ) : (
-                <ul>
-                  {habits.map((h) => {
-                    const done = valueOn(h.id, today) >= h.target;
-                    const streak = stats[h.id]?.current ?? 0;
-                    return (
-                      <li key={h.id} className="flex items-center gap-3 min-h-16 py-2 border-b border-line last:border-b-0">
-                        <span className="flex-1 min-w-0">
-                          <span className={`block font-bold truncate ${done ? "text-faint line-through" : ""}`}>{h.name}</span>
-                          <span className="block text-xs text-muted">{streak > 0 ? `🔥 ${t("{n}-day streak", { n: streak })}` : h.days?.length ? h.days.map((d) => weekdayNames()[d]).join(" · ") : t("Daily habit")}</span>
-                        </span>
-                        <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
-                      </li>
-                    );
-                  })}
-                </ul>
+                <div>
+                  {groups.map(([key, list]) => (
+                    <div key={key}>
+                      {groups.length > 1 && (
+                        <p className={`text-xs font-bold uppercase tracking-wide pt-3 pb-1 ${key === nowPart ? "text-brand" : "text-faint"}`}>
+                          {t(TIME_LABEL[key])}{key === nowPart ? ` · ${t("now")}` : ""}
+                        </p>
+                      )}
+                      <ul>
+                        {list.map((h) => {
+                          const done = valueOn(h.id, today) >= h.target;
+                          const st = stats[h.id];
+                          const streak = st?.current ?? 0;
+                          const slip = st && missedLast(st.done, today, h.days);
+                          return (
+                            <li key={h.id} className="flex items-center gap-3 min-h-16 py-2 border-b border-line last:border-b-0">
+                              <span className="flex-1 min-w-0">
+                                <span className={`block font-bold truncate ${done ? "text-faint line-through" : ""}`}>{h.name}</span>
+                                {h.cue && <span className="block text-xs text-brand font-semibold truncate">↪ {t("after {x}", { x: h.cue })}</span>}
+                                {slip && !done ? <span className="block text-xs font-semibold text-warn">{t("Missed last time. Don't miss twice!")}</span>
+                                  : <span className="block text-xs text-muted">{streak > 0 ? `🔥 ${t("{n}-day streak", { n: streak })}` : h.days?.length ? h.days.map((d) => weekdayNames()[d]).join(" · ") : t("Daily habit")}</span>}
+                              </span>
+                              <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               )}
             </Card>
           </section>
@@ -181,9 +223,11 @@ export default function TodayPage() {
             <Card className="py-1.5">
               {tasks.length === 0 ? (
                 <EmptyState emoji="📝" title={t("No tasks yet.")} text={t("Type a task in the box above and tap +.")} />
+              ) : rest.length === 0 ? (
+                <p className="text-sm text-muted py-3">{t("All your tasks are in the top 3.")}</p>
               ) : (
                 <ul>
-                  {tasks.map((task) => (
+                  {rest.map((task) => (
                     <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
                       onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
                   ))}

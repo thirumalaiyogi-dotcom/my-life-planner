@@ -7,14 +7,16 @@ import { addDays, todayISO } from "@/lib/dates";
 import { t } from "@/lib/t";
 
 export const REPEATS: [Repeat, string][] = [["none", "Once"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]];
+export const DURATIONS: [number, string][] = [[0, "—"], [15, "15m"], [30, "30m"], [45, "45m"], [60, "1h"], [90, "1½h"], [120, "2h"]];
 export const REMINDS: [number, string][] = [[-1, "No reminder"], [0, "At start"], [10, "10 min before"], [30, "30 min before"], [60, "1 hour before"]];
 
 /** Edit a task: title, date, time, priority, repeat and reminder. */
-export default function TaskSheet({ task, onClose, onSave, onDelete }: {
+export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: {
   task: Task;
   onClose: () => void;
   onSave: (patch: Partial<Task>) => void;
   onDelete: () => void;
+  onFocus?: () => void;
 }) {
   const [title, setTitle] = useState(task.title);
   const [date, setDate] = useState(task.task_date);
@@ -22,6 +24,8 @@ export default function TaskSheet({ task, onClose, onSave, onDelete }: {
   const [priority, setPriority] = useState<Priority>(task.priority);
   const [repeat, setRepeat] = useState<Repeat>(task.repeat ?? "none");
   const [remind, setRemind] = useState<number>(task.remind_before ?? -1);
+  const [duration, setDuration] = useState<number>(task.duration_min ?? 0);
+  const [starred, setStarred] = useState(!!task.starred);
 
   function save(e?: React.FormEvent) {
     e?.preventDefault();
@@ -34,6 +38,8 @@ export default function TaskSheet({ task, onClose, onSave, onDelete }: {
     if (repeat !== (task.repeat ?? "none")) patch.repeat = repeat;
     const rb = time && remind >= 0 ? remind : null;
     if (rb !== (task.remind_before ?? null)) patch.remind_before = rb;
+    if ((duration || null) !== (task.duration_min ?? null)) patch.duration_min = duration || null;
+    if (starred !== !!task.starred) patch.starred = starred;
     if (Object.keys(patch).length) onSave(patch);
     onClose();
   }
@@ -59,6 +65,13 @@ export default function TaskSheet({ task, onClose, onSave, onDelete }: {
           <button type="button" onClick={() => setDate(addDays(date, 7))} className="tap min-h-10 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("+1 week")}</button>
           {time && <button type="button" onClick={() => setTime("")} className="tap min-h-10 px-3.5 rounded-full bg-segment text-muted text-sm font-bold">{t("No time")}</button>}
         </div>
+        <div className={labelCls}>{t("How long?")}
+          <Pills value={duration} onChange={setDuration} label={t("How long?")} options={DURATIONS} />
+        </div>
+        <button type="button" role="switch" aria-checked={starred} onClick={() => setStarred((s) => !s)}
+          className={`tap min-h-12 rounded-2xl px-4 flex items-center gap-3 text-left font-semibold ${starred ? "bg-warn-soft text-ink" : "bg-segment text-muted"}`}>
+          <span className="text-xl" aria-hidden="true">{starred ? "⭐" : "☆"}</span>{t("One of today's top 3")}
+        </button>
         <div className={labelCls}>{t("Priority")}
           <Pills value={priority} onChange={setPriority} label={t("Priority")} options={[["high", t("high")], ["medium", t("medium")], ["low", t("low")]]} />
         </div>
@@ -70,6 +83,11 @@ export default function TaskSheet({ task, onClose, onSave, onDelete }: {
             ? <Pills value={remind} onChange={setRemind} label={t("Reminder")} options={REMINDS.map(([k, l]) => [k, t(l)])} />
             : <p className="text-sm text-muted font-normal">{t("Set a time to get a reminder.")}</p>}
         </div>
+        {onFocus && !task.done && (
+          <button type="button" onClick={() => { onClose(); onFocus(); }} className="tap h-12 rounded-2xl bg-ink text-canvas font-bold flex items-center justify-center gap-2">
+            <span aria-hidden="true">▶</span>{t("Start 25 min focus")}{task.focus_min ? ` · ${task.focus_min}m` : ""}
+          </button>
+        )}
         <div className="grid grid-cols-[auto_1fr] gap-2 pt-1">
           <button type="button" onClick={() => { onDelete(); onClose(); }} className="tap h-12 px-4 rounded-2xl bg-bad-soft text-bad font-bold">{t("Delete")}</button>
           <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t("Save")}</button>

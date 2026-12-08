@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useHabits } from "@/hooks/useHabits";
 import { addDays, isDue, toISODate, weekdayNames } from "@/lib/dates";
 import HabitSheet, { type HabitDraft } from "@/components/HabitSheet";
+import HabitPacks from "@/components/HabitPacks";
 import { useToast } from "@/components/Toast";
 import type { Habit } from "@/lib/types";
 import HabitCheck from "@/components/HabitCheck";
@@ -20,6 +21,7 @@ export default function HabitsPage() {
   const { habits, loading, error, today, valueOn, stats, setValue, reload } = useHabits();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Habit | null>(null);
+  const [packs, setPacks] = useState(false);
   const toast = useToast();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [month, setMonth] = useState(() => today.slice(0, 7)); // YYYY-MM
@@ -92,20 +94,24 @@ export default function HabitsPage() {
   return (
     <>
       <PageHeader title={t("Habits")} action={
-        <button onClick={() => setShowForm(true)} className="tap h-11 px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand text-white">
-          <Icon name="plus" size={18} />{t("New habit")}
-        </button>
+        <div className="flex gap-2 shrink-0">
+          <button onClick={() => setPacks(true)} aria-label={t("Ready habit packs")} className="tap h-11 px-3.5 rounded-full font-bold text-sm bg-surface shadow-card">📦</button>
+          <button onClick={() => setShowForm(true)} aria-label={t("New habit")} className="tap h-11 px-3 sm:px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand text-white">
+            <Icon name="plus" size={20} /><span className="hidden sm:inline">{t("New habit")}</span>
+          </button>
+        </div>
       } />
 
       {error && <p role="alert" className="text-sm text-bad mb-3">{error}</p>}
 
+      {packs && <HabitPacks onClose={() => setPacks(false)} onAdded={reload} />}
       {showForm && <HabitSheet onClose={() => setShowForm(false)} onSave={addHabit} />}
       {editing && <HabitSheet key={editing.id} habit={editing} onClose={() => setEditing(null)} onSave={(d) => saveHabit(editing.id, d)}
         onMove={(dir) => moveHabit(editing.id, dir)} onRemove={() => archiveHabit(editing.id, editing.name)} />}
 
       {loading ? <LoadingRows /> : habits.length === 0 ? (
         <Card><EmptyState emoji="🌱" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
-          action={<button onClick={() => setShowForm(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button>} /></Card>
+          action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold">📦 {t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button></div>} /></Card>
       ) : (
         <>
           <Card className="mb-3 flex items-center gap-4">
@@ -123,6 +129,7 @@ export default function HabitsPage() {
                   <Card className={`flex items-center gap-3 h-full transition-shadow ${selected?.id === h.id ? "ring-2 ring-brand" : ""}`}>
                     <button onClick={() => setSelectedId(h.id)} aria-pressed={selected?.id === h.id} className="flex-1 min-w-0 text-left min-h-11">
                       <span className="block font-bold break-words">{h.name}</span>
+                      {h.cue && <span className="block text-xs text-brand font-semibold">↪ {t("after {x}", { x: h.cue })}</span>}
                       <span className="block text-xs text-muted mt-0.5">
                         {s.current > 0 ? `🔥 ${t("{n}-day streak", { n: s.current })}` : h.days?.length ? h.days.map((d) => names[d]).join(" · ") : t("Daily habit")}{h.target > 1 ? ` · ${h.target}${h.unit ? ` ${h.unit}` : ""}` : ""}
                       </span>

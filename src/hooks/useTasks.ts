@@ -8,11 +8,12 @@ import { t as tr } from "@/lib/t";
 import { addDays, toISODate } from "@/lib/dates";
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
-export const TASK_FIELDS = "id,title,priority,task_date,start_time,done,repeat,remind_before";
+export const TASK_FIELDS = "id,title,priority,task_date,start_time,done,repeat,remind_before,duration_min,starred,focus_min";
 
 export function sortTasks(tasks: Task[]): Task[] {
   return [...tasks].sort((a, b) =>
     Number(a.done) - Number(b.done) ||
+    Number(!!b.starred) - Number(!!a.starred) ||
     (a.start_time ?? "99").localeCompare(b.start_time ?? "99") ||
     RANK[a.priority] - RANK[b.priority]);
 }
@@ -29,7 +30,7 @@ export function nextRepeatDate(iso: string, repeat: Repeat): string | null {
   return null;
 }
 
-export type NewTask = { title: string; priority: Priority; start_time: string | null; repeat?: Repeat; remind_before?: number | null };
+export type NewTask = { title: string; priority: Priority; start_time: string | null; repeat?: Repeat; remind_before?: number | null; duration_min?: number | null };
 
 export function useTasks(date: string) {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -52,6 +53,10 @@ export function useTasks(date: string) {
 
   const update = useCallback(async (id: string, patch: Partial<Task>) => {
     const before = tasks.find((x) => x.id === id);
+    if (patch.starred && !before?.starred && tasks.filter((x) => x.starred && x.id !== id).length >= 3) {
+      toast(tr("Only 3 top tasks a day. Unstar one first."), "info");
+      return;
+    }
     const next = tasks.map((x) => (x.id === id ? { ...x, ...patch } : x)).filter((x) => x.task_date === date);
     if (patch.done === true && next.length > 1 && next.every((x) => x.done)) toast(tr("All tasks done for the day. Well done!"));
     else if (patch.done === true) toast(tr("Task completed"));
@@ -66,7 +71,7 @@ export function useTasks(date: string) {
       const nd = nextRepeatDate(before.task_date, rep);
       if (nd) {
         const { count } = await supabase.from("tasks").select("id", { count: "exact", head: true }).eq("task_date", nd).eq("title", before.title);
-        if (!count) await supabase.from("tasks").insert({ title: before.title, priority: before.priority, start_time: before.start_time, repeat: rep, remind_before: before.remind_before ?? null, task_date: nd });
+        if (!count) await supabase.from("tasks").insert({ title: before.title, priority: before.priority, start_time: before.start_time, repeat: rep, remind_before: before.remind_before ?? null, duration_min: before.duration_min ?? null, task_date: nd });
       }
     }
   }, [date, load, tasks, toast]);
