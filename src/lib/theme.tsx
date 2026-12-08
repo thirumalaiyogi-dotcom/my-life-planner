@@ -5,9 +5,10 @@ import { t } from "@/lib/t";
 
 export type ThemePref = "system" | "light" | "dark";
 const KEY = "mlp-theme";
+const TEXT_KEY = "mlp-text";
 
 /** Runs in <head> before the page paints, so there is no flash of the wrong theme. */
-export const THEME_SCRIPT = `try{var p=localStorage.getItem('${KEY}');var d=p==='dark'||(p!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}`;
+export const THEME_SCRIPT = `try{var p=localStorage.getItem('${KEY}');var d=p==='dark'||(p!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';var z=localStorage.getItem('${TEXT_KEY}');if(z==='lg'||z==='xl')document.documentElement.dataset.text=z}catch(e){}`;
 
 function readPref(): ThemePref {
   try {
@@ -44,7 +45,7 @@ export function ThemeSwitch() {
     <div role="group" aria-label={t("Appearance")} className="inline-grid grid-cols-3 bg-segment rounded-xl p-1">
       {opts.map(([p, label]) => (
         <button key={p} type="button" onClick={() => choose(p)} aria-pressed={pref === p}
-          className={`h-9 px-3 rounded-lg text-sm ${pref === p ? "bg-surface font-bold text-ink" : "text-muted font-semibold"}`}>
+          className={`min-h-11 px-3 rounded-lg text-sm ${pref === p ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
           {t(label)}
         </button>
       ))}
@@ -56,4 +57,34 @@ export function ThemeSwitch() {
 export function cssVar(name: string, fallback: string) {
   if (typeof window === "undefined") return fallback;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
+export type TextSize = "md" | "lg" | "xl";
+
+function applyText(z: TextSize) {
+  const root = document.documentElement;
+  if (z === "md") root.removeAttribute("data-text"); else root.setAttribute("data-text", z);
+}
+
+/** Normal / Large / Extra large text for people who find the app hard to read. */
+export function TextSizeSwitch() {
+  const [size, setSize] = useState<TextSize>(() => {
+    try { const z = localStorage.getItem(TEXT_KEY); return z === "lg" || z === "xl" ? z : "md"; } catch { return "md"; }
+  });
+  function choose(z: TextSize) {
+    setSize(z);
+    try { localStorage.setItem(TEXT_KEY, z); } catch {}
+    applyText(z);
+  }
+  const opts: [TextSize, string, string][] = [["md", "Normal", "text-xs"], ["lg", "Large", "text-base"], ["xl", "Extra large", "text-xl"]];
+  return (
+    <div role="group" aria-label={t("Text size")} className="inline-grid grid-cols-3 bg-segment rounded-xl p-1">
+      {opts.map(([z, label, cls]) => (
+        <button key={z} type="button" onClick={() => choose(z)} aria-pressed={size === z} aria-label={t(label)}
+          className={`min-h-11 px-3.5 rounded-lg font-bold ${cls} ${size === z ? "bg-surface text-ink shadow-card" : "text-muted"}`}>
+          {t("Aa")}<span className="sr-only"> {t(label)}</span>
+        </button>
+      ))}
+    </div>
+  );
 }

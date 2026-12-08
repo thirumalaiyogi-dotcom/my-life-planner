@@ -45,7 +45,7 @@ export default function Nav() {
                   className={`tap flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-2xl text-[0.7rem] leading-tight text-center
                     ${active ? "text-brand font-bold" : "text-muted font-semibold"}`}>
                   <span className={`grid place-items-center h-8 w-12 rounded-full transition-colors ${active ? "bg-brand-soft" : ""}`}>
-                    <Icon name={it.icon} size={22} />
+                    <Icon name={it.icon} size={22} stroke={active ? 2.4 : 2} />
                   </span>
                   {t(it.label)}
                 </Link>

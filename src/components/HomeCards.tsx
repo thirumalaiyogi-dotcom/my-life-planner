@@ -8,6 +8,8 @@ import { addDays, weekday, weekdayNames } from "@/lib/dates";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import type { ImportantDate } from "@/lib/types";
 import { t } from "@/lib/t";
+import Icon from "./Icon";
+import { haptic } from "@/lib/haptic";
 
 export const WATER_GOAL = 8;
 const HEALTH_EMPTY = { water_glasses: 0, sleep_hours: 0 };
@@ -47,13 +49,13 @@ export function QuickActions({ onAdd }: { onAdd: () => void }) {
   return (
     <div className="flex gap-2 shrink-0">
       <button onClick={onAdd} aria-label={t("New task")} className={`${btn} text-brand`}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <Icon name="plus" size={22} stroke={2.6} />
       </button>
       <Link href="/planner" aria-label={t("Plan")} className={`${btn} text-good`}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16M8 14h2M14 14h2M8 17h2" /></svg>
+        <Icon name="calendar" size={20} stroke={2.2} />
       </Link>
-      <Link href="/reports" aria-label={t("Reports")} className={`${btn} text-[#e5527a]`}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></svg>
+      <Link href="/reports" aria-label={t("Reports")} className={`${btn} text-rose`}>
+        <Icon name="trend" size={20} stroke={2.4} />
       </Link>
     </div>
   );
@@ -66,24 +68,24 @@ export function HealthCards({ water, sleep, setWater, focusMin, waterGoal = WATE
   return (
     <div className="grid grid-cols-2 gap-3 mt-4">
       <div className="relative overflow-hidden rounded-3xl bg-surface shadow-card p-4 min-h-40 flex flex-col">
-        <div className="water-fill absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2b8bd6]/25 to-[#2b8bd6]/5 rounded-t-2xl" style={{ height: `${fill}%` }} aria-hidden="true" />
+        <div className="water-fill absolute inset-x-0 bottom-0 bg-gradient-to-t from-water/25 to-water/5 rounded-t-2xl" style={{ height: `${fill}%` }} aria-hidden="true" />
         <div className="relative flex flex-col h-full">
-          <span className="size-9 rounded-full bg-surface shadow-card grid place-items-center" aria-hidden="true">💧</span>
+          <span className="size-9 rounded-full bg-water-soft text-water grid place-items-center" aria-hidden="true"><Icon name="droplet" size={18} fill stroke={1.5} /></span>
           <p className="font-extrabold mt-2 leading-tight">{t("Water")}</p>
-          <p className="mt-auto text-3xl font-extrabold tabular-nums">{water}<span className="text-base text-[#2b8bd6]">/{waterGoal}</span></p>
-          <p className="text-[10px] font-bold tracking-widest text-[#2b8bd6] uppercase">{water >= waterGoal ? t("Hydrated") : t("glasses")}</p>
+          <p className="mt-auto text-3xl font-extrabold tabular-nums">{water}<span className="text-base text-water">/{waterGoal}</span></p>
+          <p className="text-[11px] font-bold tracking-widest text-water uppercase">{water >= waterGoal ? t("Hydrated") : t("glasses")}</p>
         </div>
-        <button onClick={() => { try { navigator.vibrate?.(10); } catch {} setWater(water + 1); }} aria-label={t("Add a glass of water")}
-          className="tap absolute right-3 bottom-3 size-12 rounded-full bg-surface shadow-card grid place-items-center text-[#2b8bd6] text-2xl font-bold">+</button>
+        <button onClick={() => { haptic(water + 1 === waterGoal ? "success" : "tap"); setWater(water + 1); }} aria-label={t("Add a glass of water")}
+          className="tap absolute right-3 bottom-3 size-12 rounded-full bg-surface shadow-card grid place-items-center text-water"><Icon name="plus" size={24} stroke={2.6} /></button>
       </div>
       <div className="flex flex-col gap-3">
-        <Link href="/track" className="tap rounded-3xl bg-surface shadow-card p-4 flex-1 flex flex-col justify-between">
-          <span className="text-xs font-bold text-muted uppercase tracking-wide">😴 {t("Sleep")}</span>
+        <Link href="/track" className="tap lift rounded-3xl bg-surface shadow-card p-4 flex-1 flex flex-col justify-between">
+          <span className="text-xs font-bold text-muted uppercase tracking-wide flex items-center gap-1.5"><Icon name="moon" size={14} stroke={2.4} className="text-accent" />{t("Sleep")}</span>
           <span className="text-2xl font-extrabold">{sleep ? `${sleep}h` : "—"}</span>
           <span className="text-[11px] text-muted">{sleep ? (sleep >= 7 ? t("Good") : t("A bit short")) : t("Tap to log")}</span>
         </Link>
         <div className="rounded-3xl bg-surface shadow-card p-4 flex-1 flex flex-col justify-between gap-1">
-          <span className="text-xs font-bold text-muted uppercase tracking-wide">⏱ {t("Focus")}</span>
+          <span className="text-xs font-bold text-muted uppercase tracking-wide flex items-center gap-1.5"><Icon name="target" size={14} stroke={2.4} className="text-good" />{t("Focus")}</span>
           <span className="text-2xl font-extrabold">{focusMin}m</span>
           <div className="h-1.5 rounded-full bg-good-soft overflow-hidden"><div className="h-full rounded-full bg-good transition-[width] duration-500" style={{ width: `${Math.min(100, (focusMin / FOCUS_GOAL) * 100)}%` }} /></div>
         </div>
@@ -151,7 +153,7 @@ export function Celebrate({ onDone }: { onDone: () => void }) {
         <span key={i} className="confetti-piece" style={{ left: `${p.left}%`, background: p.color, animationDelay: `${p.delay}s`, borderRadius: p.round ? 999 : 2, ["--dx" as string]: `${p.dx}px` }} />
       ))}
       <div className="absolute inset-x-0 top-1/3 flex justify-center">
-        <div className="sheet-in rounded-3xl bg-surface shadow-card px-6 py-4 text-center">
+        <div className="dialog-in rounded-3xl bg-surface shadow-card px-6 py-4 text-center">
           <p className="text-4xl" aria-hidden="true">🎉</p>
           <p className="text-xl font-extrabold">{t("Amazing! Everything done today.")}</p>
         </div>

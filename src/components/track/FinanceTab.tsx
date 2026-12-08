@@ -9,6 +9,8 @@ import { CategorySheet, ExpenseSearch, ExpenseSheet, IncomeSheet, SavingSheet, a
 import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/components/Confirm";
 import { Card, EmptyState, ProgressBar } from "@/components/ui";
+import Icon from "@/components/Icon";
+import CountUp from "@/components/CountUp";
 import { locale, t } from "@/lib/t";
 
 
@@ -172,7 +174,7 @@ export default function FinanceTab() {
         </div>
         <div>
           <p className="text-sm text-white/85 font-medium">{t("Spent this month")}</p>
-          <p className="text-4xl font-extrabold tracking-tight">{inr(total)}</p>
+          <p className="text-4xl font-extrabold tracking-tight"><CountUp value={total} format={inr} /></p>
         </div>
         {income > 0 && (
           <div className="grid grid-cols-2 gap-2">
@@ -193,8 +195,8 @@ export default function FinanceTab() {
       </section>
 
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => setSheet("income")} className="tap h-12 rounded-2xl bg-surface shadow-card font-bold text-sm flex items-center justify-center gap-2"><span aria-hidden="true">💰</span>{t("Add income")}</button>
-        <button onClick={() => setSheet("search")} className="tap h-12 rounded-2xl bg-surface shadow-card font-bold text-sm flex items-center justify-center gap-2"><span aria-hidden="true">🔍</span>{t("Search")}</button>
+        <button onClick={() => setSheet("income")} className="tap h-12 rounded-2xl bg-surface shadow-card font-bold text-sm flex items-center justify-center gap-2"><Icon name="coins" size={18} className="text-good" />{t("Add income")}</button>
+        <button onClick={() => setSheet("search")} className="tap h-12 rounded-2xl bg-surface shadow-card font-bold text-sm flex items-center justify-center gap-2"><Icon name="search" size={18} className="text-brand" />{t("Search")}</button>
       </div>
 
       {sheet === "cats" && <CategorySheet mine={mine} onClose={() => setSheet(null)} onChange={load} />}
@@ -210,7 +212,7 @@ export default function FinanceTab() {
       {sheet && typeof sheet === "object" && "sav" in sheet && <SavingSheet g={sheet.sav} onClose={() => setSheet(null)} onSave={(p) => saveSaving(sheet.sav.id, p)} />}
 
       <Card>
-        <h2 className="font-bold mb-1">{t("Add expense")}</h2>
+        <h2 className="card-title mb-1">{t("Add expense")}</h2>
         <p className="text-sm text-muted mb-3">{t("Type the amount, then tap a category.")}</p>
         <form onSubmit={(e) => { e.preventDefault(); }} className="flex flex-col gap-3">
           <label className="flex items-center gap-2 h-16 rounded-2xl border-2 border-line bg-surface focus-within:border-brand px-4">
@@ -246,8 +248,8 @@ export default function FinanceTab() {
       </Card>
 
       <Card>
-        <h2 className="font-bold mb-1">{t("Expenses")}</h2>
-        {expenses.length === 0 ? <EmptyState emoji="💸" title={t("No expenses this month.")} text={t("Type the amount, then tap a category.")} /> : (
+        <h2 className="card-title mb-1">{t("Expenses")}</h2>
+        {expenses.length === 0 ? <EmptyState icon="wallet" title={t("No expenses this month.")} text={t("Type the amount, then tap a category.")} /> : (
           <ul>
             {expenses.map((e) => (
               <li key={e.id} className="flex items-center gap-3 py-2.5 border-b border-line last:border-b-0">
@@ -270,12 +272,12 @@ export default function FinanceTab() {
 
       {incomes.length > 0 && (
         <Card>
-          <div className="flex justify-between items-baseline mb-1"><h2 className="font-bold">{t("Income")}</h2><span className="font-bold text-good">{inr(income)}</span></div>
+          <div className="flex justify-between items-baseline mb-1"><h2 className="card-title">{t("Income")}</h2><span className="font-bold text-good">{inr(income)}</span></div>
           <ul>
             {incomes.map((x) => (
               <li key={x.id}>
                 <button onClick={() => setSheet({ inc: x })} className="tap w-full flex items-center gap-3 py-2.5 border-b border-line text-left min-h-14">
-                  <span className="size-11 rounded-2xl bg-good-soft grid place-items-center text-xl shrink-0" aria-hidden="true">💰</span>
+                  <span className="size-11 rounded-2xl bg-good-soft text-good grid place-items-center shrink-0" aria-hidden="true"><Icon name="coins" size={20} /></span>
                   <span className="flex-1 min-w-0"><span className="block font-semibold truncate">{t(x.source)}{x.note ? ` · ${x.note}` : ""}</span>
                     <span className="block text-xs text-muted">{x.received_on.slice(8)}/{x.received_on.slice(5, 7)}</span></span>
                   <span className="font-bold text-good">+{inr(x.amount)}</span>
@@ -287,7 +289,7 @@ export default function FinanceTab() {
       )}
 
       <Card className="flex flex-col gap-3">
-        <h2 className="font-bold">{t("Where it went")}</h2>
+        <h2 className="card-title">{t("Where it went")}</h2>
         {byCategory.length === 0 && <p className="text-sm text-muted">{t("No expenses this month.")}</p>}
         {byCategory.length > 0 && (
           <>
@@ -313,7 +315,7 @@ export default function FinanceTab() {
       </Card>
 
       <Card className="flex flex-col gap-3">
-        <h2 className="font-bold">{t("Savings goals")}</h2>
+        <h2 className="card-title">{t("Savings goals")}</h2>
         {savings.map((g) => (
           <div key={g.id} className="flex flex-col gap-2 pb-3 border-b border-line last:border-b-0">
             <div className="flex justify-between gap-2 text-sm">

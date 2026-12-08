@@ -13,9 +13,10 @@ import CarryOver from "@/components/CarryOver";
 import { Celebrate, HealthCards, QuickActions, UpcomingDates, WeekStrip, useTodayHealth } from "@/components/HomeCards";
 import { METRICS, useTrackerGoals } from "@/lib/trackers";
 import TaskRow from "@/components/TaskRow";
+import CountUp from "@/components/CountUp";
 import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
-import { Card, EmptyState, LoadingRows, ProgressBar } from "@/components/ui";
+import { Card, EmptyState, LoadingRows, ProgressBar, SectionTitle } from "@/components/ui";
 import Onboarding from "@/components/Onboarding";
 import { ReminderNudge } from "@/components/Reminders";
 import { t } from "@/lib/t";
@@ -132,7 +133,7 @@ export default function TodayPage() {
     const due = allHabits.filter((h) => isDue(h.days, iso));
     return due.length > 0 && due.every((h) => stats[h.id]?.done.has(iso));
   };
-  const section = "flex justify-between items-center mb-2.5";
+  const more = "tap text-sm font-bold text-brand min-h-11 px-3 -mr-3 rounded-xl grid place-items-center hover:bg-brand-soft";
 
   return (
     <>
@@ -156,9 +157,9 @@ export default function TodayPage() {
           <span className="text-xl font-extrabold leading-snug">
             {total === 0 ? t("Add a task or a habit to get started") : allDone ? t("All done! 🎉") : t("{a} of {b} done", { a: doneTasks + doneHabits, b: total })}
           </span>
-          {bestStreak > 0 && <span className="text-sm font-semibold text-white/95">🔥 {t("{n}-day streak", { n: bestStreak })}</span>}
+          {bestStreak > 0 && <span className="text-sm font-semibold text-white/95 flex items-center gap-1"><Icon name="flame" size={15} fill stroke={1.5} className="text-[#fde68a]" />{t("{n}-day streak", { n: bestStreak })}</span>}
           <span className="mt-1 self-start rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs font-bold flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-[#5eead4]" aria-hidden="true" />{t("Day score")}: {score}
+            <span className="size-2 rounded-full bg-[#5eead4]" aria-hidden="true" />{t("Day score")}: <CountUp value={score} />
           </span>
         </div>
       </section>
@@ -184,7 +185,7 @@ export default function TodayPage() {
 
       {!loading && tasks.length > 0 && (
         <section className="mt-6">
-          <h2 className="text-lg font-bold mb-2.5">⭐ {t("Today's top 3")}</h2>
+          <SectionTitle icon="star" title={t("Today's top 3")} />
           <Card className="py-1.5">
             {top.length === 0 ? (
               <p className="text-sm text-muted py-3">{t("Tap ☆ on up to 3 tasks that matter most today. Do the hardest one first.")}</p>
@@ -203,15 +204,13 @@ export default function TodayPage() {
       {loading ? <div className="mt-6"><LoadingRows rows={4} /></div> : (
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start [&>section]:min-w-0">
           <section>
-            <div className={section}>
-              <h2 className="text-lg font-bold">{t("Habits")} <span className="text-muted font-semibold text-base">{doneHabits}/{habits.length}</span></h2>
-              <Link href="/habits" className="text-sm font-semibold text-brand min-h-10 grid place-items-center">{allHabits.length ? t("Manage") : t("+ New habit")}</Link>
-            </div>
+            <SectionTitle icon="habits" title={t("Habits")} count={`${doneHabits}/${habits.length}`}
+              action={<Link href="/habits" className={more}>{allHabits.length ? t("Manage") : t("+ New habit")}</Link>} />
             <Card className="py-1.5">
               {habits.length === 0 && notToday > 0 ? (
-                <EmptyState emoji="😌" title={t("No habits planned for today.")} text={t("{n} habits are set for other days.", { n: notToday })} />
+                <EmptyState icon="moon" title={t("No habits planned for today.")} text={t("{n} habits are set for other days.", { n: notToday })} />
               ) : habits.length === 0 ? (
-                <EmptyState emoji="🌱" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
+                <EmptyState icon="leaf" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
                   action={<Link href="/habits" className="tap mt-1 h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold grid place-items-center">{t("Create one")}</Link>} />
               ) : (
                 <div>
@@ -250,13 +249,11 @@ export default function TodayPage() {
           </section>
 
           <section>
-            <div className={section}>
-              <h2 className="text-lg font-bold">{t("Tasks")} <span className="text-muted font-semibold text-base">{doneTasks}/{tasks.length}</span></h2>
-              <Link href="/planner" className="text-sm font-semibold text-brand min-h-10 grid place-items-center">{t("Plan")}</Link>
-            </div>
+            <SectionTitle icon="check" title={t("Tasks")} count={`${doneTasks}/${tasks.length}`}
+              action={<Link href="/planner" className={more}>{t("Plan")}</Link>} />
             <Card className="py-1.5">
               {tasks.length === 0 ? (
-                <EmptyState emoji="📝" title={t("No tasks yet.")} text={t("Type a task in the box above and tap +.")} />
+                <EmptyState icon="check" title={t("No tasks yet.")} text={t("Type a task in the box above and tap +.")} />
               ) : rest.length === 0 ? (
                 <p className="text-sm text-muted py-3">{t("All your tasks are in the top 3.")}</p>
               ) : (
@@ -272,10 +269,7 @@ export default function TodayPage() {
 
           {topGoals.length > 0 && (
             <section className="lg:col-span-2">
-              <div className={section}>
-                <h2 className="text-lg font-bold">{t("Goals")}</h2>
-                <Link href="/goals" className="text-sm font-semibold text-brand min-h-10 grid place-items-center">{t("All goals")}</Link>
-              </div>
+              <SectionTitle icon="target" title={t("Goals")} action={<Link href="/goals" className={more}>{t("All goals")}</Link>} />
               <Card className="flex flex-col gap-4">
                 {topGoals.map((g) => (
                   <div key={g.id} className="flex flex-col gap-1.5">

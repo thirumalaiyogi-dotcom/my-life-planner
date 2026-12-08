@@ -28,7 +28,7 @@ export function Heatmap({ habit, done, today, fg }: { habit: Habit; done: Set<st
             style={{ background: ok ? fg : planned ? "color-mix(in srgb, var(--ink) 9%, transparent)" : "color-mix(in srgb, var(--ink) 4%, transparent)", outlineColor: i % 7 === col ? fg : undefined }} />
         );
       })}
-      {order.map((d, i) => <span key={i} className={`text-center text-[10px] font-bold ${i === col ? "" : "text-faint"}`} style={i === col ? { color: fg } : undefined}>{names[d]}</span>)}
+      {order.map((d, i) => <span key={i} className={`text-center text-[11px] font-bold ${i === col ? "" : "text-faint"}`} style={i === col ? { color: fg } : undefined}>{names[d]}</span>)}
     </div>
   );
 }
@@ -89,9 +89,9 @@ export default function HabitCard({ habit, index, done, today, value, current, o
         </button>
         <span className="shrink-0 rounded-2xl px-2.5 py-1 text-center leading-none" style={{ background: look.bg, color: look.fg }}>
           <span className="block text-lg font-extrabold">{thisWeek}×</span>
-          <span className="block text-[9px] font-bold uppercase tracking-wide">{t("this week")}</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wide">{t("this week")}</span>
         </span>
-        <button onClick={onEdit} aria-label={t("Edit {x}", { x: habit.name })} className="tap size-9 shrink-0 rounded-full grid place-items-center text-faint hover:bg-segment">
+        <button onClick={onEdit} aria-label={t("Edit {x}", { x: habit.name })} className="tap size-11 -mr-1 shrink-0 rounded-full grid place-items-center text-faint hover:bg-segment">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
         </button>
       </div>

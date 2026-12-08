@@ -77,7 +77,7 @@ export default function GoalsPage() {
       {list.length > 0 && <p className="text-sm text-muted mb-2">{t("{a} of {b} completed", { a: completed, b: list.length })}</p>}
 
       {loading ? <LoadingRows /> : list.length === 0 ? (
-        <Card><EmptyState emoji="🎯" title={t("No goals here yet.")} text={t("Write one goal above. Small and clear works best.")} /></Card>
+        <Card><EmptyState icon="target" title={t("No goals here yet.")} text={t("Write one goal above. Small and clear works best.")} /></Card>
       ) : (
         <div className="flex flex-col gap-3">
           {list.map((g) => (

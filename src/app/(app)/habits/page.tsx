@@ -93,7 +93,7 @@ export default function HabitsPage() {
     <>
       <PageHeader title={t("Habits")} action={
         <div className="flex gap-2 shrink-0">
-          <button onClick={() => setPacks(true)} aria-label={t("Ready habit packs")} className="tap h-11 px-3.5 rounded-full font-bold text-sm bg-surface shadow-card">📦</button>
+          <button onClick={() => setPacks(true)} aria-label={t("Ready habit packs")} className="tap size-11 rounded-full grid place-items-center bg-surface shadow-card text-brand"><Icon name="sparkle" size={20} /></button>
           <button onClick={() => setShowForm(true)} aria-label={t("New habit")} className="tap h-11 px-3 sm:px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand text-white">
             <Icon name="plus" size={20} /><span className="hidden sm:inline">{t("New habit")}</span>
           </button>
@@ -108,8 +108,8 @@ export default function HabitsPage() {
         onMove={(dir) => moveHabit(editing.id, dir)} onRemove={() => archiveHabit(editing.id, editing.name)} />}
 
       {loading ? <LoadingRows /> : habits.length === 0 ? (
-        <Card><EmptyState emoji="🌱" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
-          action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold">📦 {t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button></div>} /></Card>
+        <Card><EmptyState icon="leaf" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
+          action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button></div>} /></Card>
       ) : (
         <>
           <Card className="mb-3 flex items-center gap-4">
@@ -119,7 +119,7 @@ export default function HabitsPage() {
             </div>
             <div className="w-32"><ProgressBar value={dueToday.length ? (doneToday / dueToday.length) * 100 : 0} label={t("Today")} color="bg-good" /></div>
           </Card>
-          <ul className="grid lg:grid-cols-2 gap-3 items-start">
+          <ul className="stagger grid lg:grid-cols-2 gap-3 items-start">
             {habits.map((h, i) => (
               <li key={h.id}>
                 <HabitCard habit={h} index={i} done={stats[h.id].done} today={today} value={valueOn(h.id, today)} current={stats[h.id].current}

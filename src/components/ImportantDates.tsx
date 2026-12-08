@@ -4,7 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { ImportantDate } from "@/lib/types";
 import Sheet, { Pills, field, labelCls } from "./Sheet";
-import { EmptyState } from "./ui";
+import { EmptyState, SwitchRow } from "./ui";
 import { useToast } from "./Toast";
 import { KIND_EMOJI, nextOccurrence } from "./HomeCards";
 import { formatLong, todayISO } from "@/lib/dates";
@@ -67,14 +67,8 @@ function DateSheet({ d, onClose, onSaved }: { d?: ImportantDate; onClose: () => 
             </label>
           )}
         </div>
-        <button type="button" role="switch" aria-checked={yearly} onClick={() => setYearly((v) => !v)}
-          className={`tap min-h-12 rounded-2xl px-4 flex items-center justify-between font-semibold ${yearly ? "bg-brand-soft text-brand" : "bg-segment text-muted"}`}>
-          {t("Every year")}<span>{yearly ? "✓" : ""}</span>
-        </button>
-        <button type="button" role="switch" aria-checked={remind} onClick={() => setRemind((v) => !v)}
-          className={`tap min-h-12 rounded-2xl px-4 flex items-center justify-between font-semibold ${remind ? "bg-brand-soft text-brand" : "bg-segment text-muted"}`}>
-          🔔 {t("Remind me the day before and on the day")}<span>{remind ? "✓" : ""}</span>
-        </button>
+        <SwitchRow on={yearly} onChange={setYearly} label={t("Every year")} icon="calendar" />
+        <SwitchRow on={remind} onChange={setRemind} label={t("Remind me the day before and on the day")} icon="bell" />
         {err && <p role="alert" className="text-sm text-bad">{err}</p>}
         <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t("Save")}</button>
       </form>
@@ -101,7 +95,7 @@ export default function ImportantDates({ list, onChange }: { list: ImportantDate
     <div className="flex flex-col gap-2.5">
       <button onClick={() => setEditing("new")} className="tap h-12 rounded-2xl bg-brand text-white font-bold">+ {t("Add important date")}</button>
       {sorted.length === 0 ? (
-        <EmptyState emoji="🎂" title={t("No important dates yet.")} text={t("Add birthdays, anniversaries, trips and exams. We'll remind you.")} />
+        <EmptyState icon="party" title={t("No important dates yet.")} text={t("Add birthdays, anniversaries, trips and exams. We'll remind you.")} />
       ) : (
         <ul className="flex flex-col gap-2">
           {sorted.map(({ d, on }) => {

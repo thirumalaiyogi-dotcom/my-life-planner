@@ -109,7 +109,7 @@ export default function Reminders() {
   return (
     <Card className="mb-4 flex flex-col gap-3">
       <div id="reminders" className="scroll-mt-6">
-        <h2 className="font-bold">{t("Reminders")}</h2>
+        <h2 className="card-title">{t("Reminders")}</h2>
         <p className="text-sm text-muted mt-0.5">{t("Get a gentle nudge to plan your day and finish your habits.")}</p>
       </div>
       {support === "ios-install" ? (
@@ -164,8 +164,8 @@ export function ReminderNudge() {
         <p className="text-xs text-muted">{t("Get a reminder each morning and evening.")}</p>
       </div>
       <div className="flex flex-col items-end gap-1">
-        <a href="/settings#reminders" className="h-9 px-3 rounded-xl bg-brand text-white text-sm font-bold grid place-items-center">{t("Turn on")}</a>
-        <button onClick={dismiss} className="text-xs text-muted min-h-7">{t("Not now")}</button>
+        <a href="/settings#reminders" className="tap h-11 px-4 rounded-xl bg-brand text-white text-sm font-bold grid place-items-center">{t("Turn on")}</a>
+        <button onClick={dismiss} className="text-xs font-semibold text-muted min-h-11 px-2">{t("Not now")}</button>
       </div>
     </div>
   );

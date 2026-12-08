@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { t } from "@/lib/t";
+import Icon, { type IconName } from "@/components/Icon";
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`bg-surface rounded-3xl p-4 shadow-card ${className}`}>{children}</div>;
@@ -59,23 +60,49 @@ export function ComingSoon({ title, items }: { title: string; items: string[] })
   );
 }
 
-/** Friendly message for a list with nothing in it yet. */
-export function EmptyState({ emoji, title, text, action }: { emoji: string; title: string; text?: string; action?: React.ReactNode }) {
+/** Section heading used inside every page, so all sections look the same. */
+export function SectionTitle({ icon, title, count, action, className = "" }: { icon?: IconName; title: React.ReactNode; count?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className="flex flex-col items-center text-center gap-2 py-6 px-4">
-      <span className="text-4xl" aria-hidden="true">{emoji}</span>
-      <p className="font-bold">{title}</p>
-      {text && <p className="text-sm text-muted max-w-xs">{text}</p>}
+    <div className={`flex items-center justify-between gap-3 mb-3 ${className}`}>
+      <h2 className="text-lg font-bold flex items-center gap-2 min-w-0">
+        {icon && <span className="size-7 shrink-0 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name={icon} size={16} stroke={2.2} /></span>}
+        <span className="min-w-0">{title}</span>
+        {count != null && <span className="text-muted font-semibold text-base">{count}</span>}
+      </h2>
+      {action && <div className="shrink-0 whitespace-nowrap">{action}</div>}
+    </div>
+  );
+}
+
+/** Friendly message for a list with nothing in it yet: a small drawing, one line of help and one button. */
+export function EmptyState({ icon = "inbox", title, text, action }: { icon?: IconName; emoji?: string; title: string; text?: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center text-center gap-2 py-7 px-4 fade-up">
+      <div className="relative mb-2" aria-hidden="true">
+        <div className="size-20 rounded-[28px] bg-gradient-to-br from-brand-soft to-segment grid place-items-center text-brand rotate-[-6deg]">
+          <div className="rotate-[6deg]"><Icon name={icon} size={34} stroke={1.8} /></div>
+        </div>
+        <span className="absolute -top-1.5 -right-2 size-4 rounded-full bg-accent/60" />
+        <span className="absolute -bottom-1 -left-2.5 size-2.5 rounded-full bg-streak/70" />
+        <span className="absolute top-3 -left-4 size-1.5 rounded-full bg-brand/50" />
+      </div>
+      <p className="font-bold text-ink">{title}</p>
+      {text && <p className="text-sm text-muted max-w-xs leading-relaxed">{text}</p>}
       {action}
     </div>
   );
 }
 
-/** Rows of grey blocks shown while a list loads. */
+/** Rows shaped like list items (circle + two lines) shown while a list loads. */
 export function LoadingRows({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="animate-pulse flex flex-col gap-2.5" aria-busy="true" aria-label={t("Loading…")}>
-      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-16 rounded-2xl bg-segment" />)}
+    <div className="flex flex-col gap-2.5" aria-busy="true" aria-label={t("Loading…")}>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
+          <div className="skel size-10 !rounded-full shrink-0" />
+          <div className="flex-1 flex flex-col gap-2"><div className="skel h-3.5" style={{ width: `${70 - i * 12}%` }} /><div className="skel h-2.5 w-1/3" /></div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -86,7 +113,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     <div role="tablist" aria-label={label} className="grid bg-segment rounded-2xl p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map(([k, l]) => (
         <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}
-          className={`tap min-h-10 px-2 rounded-xl text-sm leading-tight ${value === k ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
+          className={`tap min-h-11 px-2 rounded-xl text-sm leading-tight ${value === k ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
           {l}
         </button>
       ))}
@@ -107,5 +134,19 @@ export function DayStepper({ label, onPrev, onNext, nextDisabled, sub }: { label
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
       </button>
     </div>
+  );
+}
+
+/** On/off row with a sliding switch, used for settings-like choices. */
+export function SwitchRow({ on, onChange, label, icon }: { on: boolean; onChange: (v: boolean) => void; label: React.ReactNode; icon?: IconName }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
+      className="tap min-h-12 w-full rounded-2xl px-4 py-2 flex items-center gap-3 text-left font-semibold bg-segment text-ink">
+      {icon && <Icon name={icon} size={18} className={on ? "text-brand" : "text-muted"} />}
+      <span className="flex-1 min-w-0">{label}</span>
+      <span aria-hidden="true" className={`relative shrink-0 h-7 w-12 rounded-full transition-colors duration-200 ${on ? "bg-brand" : "bg-check"}`}>
+        <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-5" : ""}`} />
+      </span>
+    </button>
   );
 }

@@ -211,7 +211,7 @@ export default function PlannerPage() {
       <Card className="mb-4">
         <div className="flex flex-col gap-2.5 mb-2">
           <div className="flex justify-between items-baseline gap-2">
-            <h2 className="font-bold">{isToday ? t("Today's tasks") : t("Tasks")}</h2>
+            <h2 className="card-title">{isToday ? t("Today's tasks") : t("Tasks")}</h2>
             <span className="text-sm text-muted">{t("{a} of {b} done", { a: done, b: tasks.length })}</span>
           </div>
           <div>
@@ -234,7 +234,7 @@ export default function PlannerPage() {
             ))}
           </ul>
         ) : tasks.length === 0 ? (
-          <EmptyState emoji="🗓️" title={t("No tasks for this day.")} text={t("Add one above. Tap a day on the calendar to plan ahead.")} />
+          <EmptyState icon="calendar" title={t("No tasks for this day.")} text={t("Add one above. Tap a day on the calendar to plan ahead.")} />
         ) : (
           <ul>
             {tasks.map((task) => (

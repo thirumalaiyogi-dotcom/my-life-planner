@@ -8,6 +8,7 @@ import { METRICS, type Metric } from "@/lib/trackers";
 import { Card, Segmented } from "@/components/ui";
 import { cssVar } from "@/lib/theme";
 import { locale, t } from "@/lib/t";
+import Icon from "@/components/Icon";
 import { fmt } from "./Rings";
 
 /** Bar chart of one metric over the last 7 or 30 days, with the goal line, average and best day. */
@@ -44,7 +45,7 @@ export default function TrendChart({ goal, version }: { goal: (m: Metric) => num
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-bold">📈 {t("Trends")}</h2>
+        <h2 className="card-title"><span className="size-7 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name="trend" size={16} stroke={2.2} /></span>{t("Trends")}</h2>
         <div className="w-40"><Segmented label={t("Period")} value={span} onChange={setSpan} options={[["7", t("Week")], ["30", t("Month")]]} /></div>
       </div>
       <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1" role="tablist" aria-label={t("Metric")}>

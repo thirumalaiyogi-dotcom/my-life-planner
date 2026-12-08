@@ -86,7 +86,7 @@ export default function LoginPage() {
       </section>
 
       <div className="mx-auto w-full max-w-md px-4 -mt-8">
-        <form onSubmit={submit} className="sheet-in bg-surface rounded-[28px] p-6 shadow-card flex flex-col gap-4">
+        <form onSubmit={submit} className="dialog-in bg-surface rounded-[28px] p-6 shadow-card flex flex-col gap-4">
           {mode === "reset" ? <h2 className="text-xl font-bold">{title}</h2> : (
             <div role="tablist" aria-label={title} className="grid grid-cols-2 bg-segment rounded-2xl p-1">
               {(["login", "signup"] as const).map((m) => (

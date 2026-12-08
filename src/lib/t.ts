@@ -247,6 +247,11 @@ const TA: Record<string, string> = {
   "Average": "சராசரி", "Best day": "சிறந்த நாள்", "Daily goal": "தினசரி இலக்கு", "Exact amount": "சரியான அளவு", "Goal reached": "இலக்கை அடைந்தது",
   "Green line = your daily goal": "பச்சைக் கோடு = உங்கள் தினசரி இலக்கு", "Metric": "அளவீடு", "Trends": "போக்குகள்", "goal": "இலக்கு", "meals": "உணவுகள்",
   "optional": "விருப்பம்", "{a} of {b} goals reached": "{b}-ல் {a} இலக்குகள் அடைந்தன",
+  "Aa": "அ",
+  "Text size": "எழுத்து அளவு",
+  "Normal": "சாதாரணம்",
+  "Large": "பெரியது",
+  "Extra large": "மிகப் பெரியது",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",

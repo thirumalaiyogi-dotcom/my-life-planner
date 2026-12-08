@@ -116,7 +116,7 @@ export default function ReportsPage() {
         <div className="flex flex-col gap-3">
           <Card>
             <div className="flex justify-between items-baseline mb-3">
-              <h2 className="font-bold">{t("Tasks completed")}</h2>
+              <h2 className="card-title">{t("Tasks completed")}</h2>
               <span className="text-sm font-bold text-good">
                 {t("{a} of {b}", { a: r.doneTasks, b: r.totalTasks })}{r.totalTasks ? ` · ${Math.round((r.doneTasks / r.totalTasks) * 100)}%` : ""}
               </span>
@@ -137,7 +137,7 @@ export default function ReportsPage() {
           </Card>
 
           <Card className="flex flex-col gap-3">
-            <h2 className="font-bold">{t("Habit completion")}</h2>
+            <h2 className="card-title">{t("Habit completion")}</h2>
             {r.habitRows.length === 0 ? <p className="text-muted text-sm">{t("No habits yet.")}</p> : r.habitRows.map((h) => (
               <div key={h.name} className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-sm"><span>{h.name}</span><span className="font-bold">{h.pct}%</span></div>
@@ -147,7 +147,7 @@ export default function ReportsPage() {
           </Card>
 
           <Card className="flex flex-col gap-2">
-            <h2 className="font-bold">{t("Goal achievement")}</h2>
+            <h2 className="card-title">{t("Goal achievement")}</h2>
             {r.goalPeriods.length === 0 ? <p className="text-muted text-sm">{t("No goals yet.")}</p> : (
               <ul className="grid grid-cols-2 gap-2.5">
                 {r.goalPeriods.map((g) => (
@@ -163,7 +163,7 @@ export default function ReportsPage() {
           </Card>
 
           <Card>
-            <h2 className="font-bold mb-2">{t("Health & growth")}</h2>
+            <h2 className="card-title mb-2">{t("Health & growth")}</h2>
             {r.health.days === 0 && r.growth.pages === 0 && r.growth.learning === 0 ? (
               <p className="text-muted text-sm">{t("Nothing tracked in this period yet.")}</p>
             ) : (
@@ -183,7 +183,7 @@ export default function ReportsPage() {
 
           <Card className="flex flex-col gap-3">
             <div className="flex justify-between items-baseline">
-              <h2 className="font-bold">{t("Spending")}</h2>
+              <h2 className="card-title">{t("Spending")}</h2>
               <span className="text-sm font-bold">{inr(r.spendTotal)}</span>
             </div>
             {r.spend.length === 0 ? <p className="text-muted text-sm">{t("No expenses in this period.")}</p> : r.spend.map(([c, v]) => (

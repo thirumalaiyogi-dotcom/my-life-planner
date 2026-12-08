@@ -5,6 +5,7 @@ import type { Priority, Repeat, Task } from "@/lib/types";
 import Sheet, { Pills, field, labelCls } from "./Sheet";
 import { addDays, todayISO } from "@/lib/dates";
 import { t } from "@/lib/t";
+import { SwitchRow } from "./ui";
 
 export const REPEATS: [Repeat, string][] = [["none", "Once"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]];
 export const DURATIONS: [number, string][] = [[0, "—"], [15, "15m"], [30, "30m"], [45, "45m"], [60, "1h"], [90, "1½h"], [120, "2h"]];
@@ -68,10 +69,7 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
         <div className={labelCls}>{t("How long?")}
           <Pills value={duration} onChange={setDuration} label={t("How long?")} options={DURATIONS} />
         </div>
-        <button type="button" role="switch" aria-checked={starred} onClick={() => setStarred((s) => !s)}
-          className={`tap min-h-12 rounded-2xl px-4 flex items-center gap-3 text-left font-semibold ${starred ? "bg-warn-soft text-ink" : "bg-segment text-muted"}`}>
-          <span className="text-xl" aria-hidden="true">{starred ? "⭐" : "☆"}</span>{t("One of today's top 3")}
-        </button>
+        <SwitchRow on={starred} onChange={setStarred} label={t("One of today's top 3")} icon="star" />
         <div className={labelCls}>{t("Priority")}
           <Pills value={priority} onChange={setPriority} label={t("Priority")} options={[["high", t("high")], ["medium", t("medium")], ["low", t("low")]]} />
         </div>
