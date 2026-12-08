@@ -23,7 +23,7 @@ function Icon({ children }: { children: React.ReactNode }) {
 
 function PhonePreview() {
   return (
-    <div aria-hidden="true" className="mx-auto w-[260px] rounded-[36px] bg-[#0f0d2e] p-2.5 shadow-[0_24px_60px_rgba(15,13,46,0.45)] rotate-[-2deg]">
+    <div aria-hidden="true" className="mx-auto w-[260px] rounded-[36px] bg-[#191a2b] p-2.5 shadow-[0_24px_60px_rgba(25,26,43,0.4)] rotate-[-2deg]">
       <div className="rounded-[28px] bg-canvas p-3.5 flex flex-col gap-2.5 text-ink">
         <p className="text-[10px] text-muted font-medium">{new Date(2027, 0, 5).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</p>
         <p className="text-[15px] font-extrabold -mt-2">{t("Good morning")}, Priya</p>
@@ -51,26 +51,26 @@ function PhonePreview() {
 export default function WelcomeContent() {
   return (
     <main className="min-h-screen">
-      <section className="bg-[#1e1b4b] text-white px-5 pt-12 pb-16 overflow-hidden">
+      <section className="bg-gradient-to-br from-hero-a to-hero-b text-white px-5 pt-10 pb-16 overflow-hidden rounded-b-[40px]">
         <div className="mx-auto max-w-5xl grid md:grid-cols-2 gap-10 items-center">
           <div className="flex flex-col gap-5">
             <LangSwitch className="self-start !bg-white/15 [&_button:not([aria-pressed=true])]:!text-white/80" />
-            <span className="text-[13px] font-bold tracking-[0.15em] text-amber-300">{t("2027 – MY LIFE PLANNER")}</span>
+            <span className="text-[13px] font-bold tracking-[0.15em] text-white/80">{t("2027 – MY LIFE PLANNER")}</span>
             <h1 className="text-4xl md:text-5xl font-extrabold leading-[1.1] tracking-tight">
               {t("Plan your life. Build better habits. Achieve more.")}
             </h1>
-            <p className="text-lg text-[#d6d4f5] leading-relaxed">
+            <p className="text-lg text-white/85 leading-relaxed">
               {t("Your day, your habits, your goals, your health and your money, together in one simple app.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Link href="/login?mode=signup" className="h-14 px-7 rounded-2xl bg-surface text-brand font-extrabold text-lg grid place-items-center">
+              <Link href="/login?mode=signup" className="tap h-14 px-7 rounded-2xl bg-white text-[#4b3fd9] shadow-card font-extrabold text-lg grid place-items-center">
                 {t("Get started")}
               </Link>
-              <Link href="/login" className="h-14 px-7 rounded-2xl border-2 border-white/30 font-bold grid place-items-center">
+              <Link href="/login" className="tap h-14 px-7 rounded-2xl border-2 border-white/40 font-bold grid place-items-center">
                 {t("I already have an account")}
               </Link>
             </div>
-            <p className="text-sm text-[#d6d4f5]">{t("₹99 once · lifetime access · works on phone and computer")}</p>
+            <p className="text-sm text-white/85">{t("₹99 once · lifetime access · works on phone and computer")}</p>
           </div>
           <PhonePreview />
         </div>
@@ -82,7 +82,7 @@ export default function WelcomeContent() {
           <p className="text-muted text-center mt-2 mb-8">{t("Six simple trackers that work together on one Today screen.")}</p>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {FEATURES.map((f) => (
-              <li key={f.title} className="bg-surface rounded-3xl p-5 flex gap-4">
+              <li key={f.title} className="bg-surface shadow-card rounded-3xl p-5 flex gap-4">
                 <Icon>{f.icon}</Icon>
                 <div><h3 className="font-bold">{t(f.title)}</h3><p className="text-sm text-muted mt-1 leading-relaxed">{t(f.text)}</p></div>
               </li>
@@ -98,7 +98,7 @@ export default function WelcomeContent() {
             ["See your progress", "Streaks, weekly and monthly reports show how far you have come."],
             ["Install like an app", "Add it to your home screen. No app store needed."],
           ].map(([h, d]) => (
-            <div key={h} className="rounded-3xl border border-line bg-surface/60 p-5">
+            <div key={h} className="rounded-3xl border border-line bg-surface p-5">
               <h3 className="font-bold">{t(h)}</h3>
               <p className="text-sm text-muted mt-1 leading-relaxed">{t(d)}</p>
             </div>
@@ -107,11 +107,11 @@ export default function WelcomeContent() {
       </section>
 
       <section className="px-5 pb-16">
-        <div className="mx-auto max-w-md bg-surface rounded-3xl p-7 text-center flex flex-col gap-3 shadow-[0_8px_24px_rgba(30,27,75,0.08)]">
+        <div className="mx-auto max-w-md bg-surface rounded-3xl p-7 text-center flex flex-col gap-3 shadow-card">
           <p className="text-sm font-bold text-brand tracking-wide">{t("ONE SIMPLE PRICE")}</p>
           <p className="text-5xl font-extrabold tracking-tight">₹99</p>
           <p className="text-muted">{t("One-time payment. Lifetime access. No subscription.")}</p>
-          <Link href="/login?mode=signup" className="h-14 rounded-2xl bg-brand text-white font-extrabold text-lg grid place-items-center mt-2">
+          <Link href="/login?mode=signup" className="tap h-14 rounded-2xl bg-brand text-white font-extrabold text-lg grid place-items-center mt-2">
             {t("Start planning")}
           </Link>
           <p className="text-xs text-muted">{t("7-day money-back guarantee")}</p>

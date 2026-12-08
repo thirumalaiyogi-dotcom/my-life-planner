@@ -50,7 +50,7 @@ export default function LoginPage() {
         }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${origin}/auth/callback?next=/profile`,
+          redirectTo: `${origin}/auth/callback?next=/settings`,
         });
         if (error) throw error;
         setInfo(t("We sent a password reset link to your email."));
@@ -75,24 +75,33 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen flex flex-col">
-      <section className="bg-[#1e1b4b] text-white px-6 pt-14 pb-12 rounded-b-[32px]">
+      <section className="bg-gradient-to-br from-hero-a to-hero-b text-white px-6 pt-12 pb-14 rounded-b-[36px]">
         <div className="mx-auto max-w-md flex flex-col gap-3">
           <LangSwitch className="self-end !bg-white/15 [&_button:not([aria-pressed=true])]:!text-white/80" />
-          <span className="text-[13px] font-bold tracking-[0.15em] text-amber-300">{t("2027 – MY LIFE PLANNER")}</span>
+          <span className="text-[13px] font-bold tracking-[0.15em] text-white/80">{t("2027 – MY LIFE PLANNER")}</span>
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight">
             {t("Plan your life. Build better habits. Achieve more.")}
           </h1>
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-md px-5 -mt-6">
-        <form onSubmit={submit} className="bg-surface rounded-3xl p-6 shadow-[0_8px_24px_rgba(30,27,75,0.10)] flex flex-col gap-4">
-          <h2 className="text-xl font-bold">{title}</h2>
+      <div className="mx-auto w-full max-w-md px-4 -mt-8">
+        <form onSubmit={submit} className="sheet-in bg-surface rounded-[28px] p-6 shadow-card flex flex-col gap-4">
+          {mode === "reset" ? <h2 className="text-xl font-bold">{title}</h2> : (
+            <div role="tablist" aria-label={title} className="grid grid-cols-2 bg-segment rounded-2xl p-1">
+              {(["login", "signup"] as const).map((m) => (
+                <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); setInfo(null); }}
+                  className={`tap min-h-11 rounded-xl text-sm ${mode === m ? "bg-surface font-bold shadow-card" : "text-muted font-semibold"}`}>
+                  {t(m === "login" ? "Log in" : "Sign up")}
+                </button>
+              ))}
+            </div>
+          )}
 
           {mode !== "reset" && (
             <>
               <button type="button" onClick={google}
-                className="h-12 rounded-2xl border-2 border-line bg-surface font-bold flex items-center justify-center gap-3">
+                className="tap h-12 rounded-2xl border-2 border-line bg-surface font-bold flex items-center justify-center gap-3 hover:bg-segment">
                 <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
                 {t("Continue with Google")}
               </button>
@@ -104,36 +113,33 @@ export default function LoginPage() {
             <label className="flex flex-col gap-1.5 text-sm font-semibold">
               {t("Your name")}
               <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name"
-                className="h-12 rounded-xl border border-line px-4 font-normal outline-none focus:border-brand" />
+                className="h-12 rounded-xl border border-line bg-surface px-4 font-normal outline-none focus:border-brand" />
             </label>
           )}
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
             {t("Email")}
             <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email"
-              className="h-12 rounded-xl border border-line px-4 font-normal outline-none focus:border-brand" />
+              className="h-12 rounded-xl border border-line bg-surface px-4 font-normal outline-none focus:border-brand" />
           </label>
           {mode !== "reset" && (
             <label className="flex flex-col gap-1.5 text-sm font-semibold">
               {t("Password")}
               <input required type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                className="h-12 rounded-xl border border-line px-4 font-normal outline-none focus:border-brand" />
+                className="h-12 rounded-xl border border-line bg-surface px-4 font-normal outline-none focus:border-brand" />
             </label>
           )}
 
           {error && <p role="alert" className="text-sm text-bad bg-bad-soft rounded-xl px-3 py-2">{error}</p>}
           {info && <p className="text-sm text-good bg-good-soft rounded-xl px-3 py-2">{info}</p>}
 
-          <button disabled={busy} className="h-13 min-h-12 rounded-2xl bg-brand text-white font-extrabold text-base disabled:opacity-60">
+          <button disabled={busy} className="tap min-h-13 h-13 rounded-2xl bg-brand text-white font-extrabold text-base disabled:opacity-60 shadow-card">
             {t(busy ? "Please wait…" : mode === "login" ? "Log in" : mode === "signup" ? "Create account" : "Send reset link")}
           </button>
 
           <div className="flex flex-col items-center gap-2 text-sm">
             {mode === "login" ? (
               <>
-                <button type="button" onClick={() => setMode("signup")} className="text-brand font-semibold min-h-11">
-                  {t("New here? Create an account")}
-                </button>
                 <button type="button" onClick={() => setMode("reset")} className="text-muted min-h-11">
                   {t("Forgot password?")}
                 </button>

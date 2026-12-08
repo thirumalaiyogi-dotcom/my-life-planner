@@ -1,16 +1,22 @@
 import Nav from "@/components/Nav";
 import ClientOnly from "@/components/ClientOnly";
 import { ToastProvider } from "@/components/Toast";
+import { ConfirmProvider } from "@/components/Confirm";
 import OfflineBanner from "@/components/OfflineBanner";
+import PageTransition from "@/components/PageTransition";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <ToastProvider>
-      <Nav />
-      <main className="pb-28 md:pb-10 md:pl-56">
-        <OfflineBanner />
-        <div className="mx-auto w-full max-w-3xl px-5 pt-7"><ClientOnly>{children}</ClientOnly></div>
-      </main>
+      <ConfirmProvider>
+        <Nav />
+        <main className="pb-32 md:pb-12 md:pl-64">
+          <OfflineBanner />
+          <div className="mx-auto w-full max-w-2xl lg:max-w-3xl px-4 sm:px-6 pt-6 sm:pt-8">
+            <ClientOnly><PageTransition>{children}</PageTransition></ClientOnly>
+          </div>
+        </main>
+      </ConfirmProvider>
     </ToastProvider>
   );
 }

@@ -3,7 +3,7 @@ export const CATEGORIES = [
 ] as const;
 
 export const CATEGORY_COLORS: Record<string, string> = {
-  Food: "#4f46e5", Groceries: "#2b8bd6", Bills: "#f59e0b", Transport: "#0f7b5f", Shopping: "#db2777",
+  Food: "#6558f5", Groceries: "#2b8bd6", Bills: "#f59e0b", Transport: "#16a878", Shopping: "#db2777",
   Health: "#16a34a", Education: "#7c3aed", Entertainment: "#ea580c", Family: "#0891b2", Other: "#77768a",
 };
 

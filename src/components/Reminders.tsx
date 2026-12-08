@@ -164,7 +164,7 @@ export function ReminderNudge() {
         <p className="text-xs text-muted">{t("Get a reminder each morning and evening.")}</p>
       </div>
       <div className="flex flex-col items-end gap-1">
-        <a href="/profile#reminders" className="h-9 px-3 rounded-xl bg-brand text-white text-sm font-bold grid place-items-center">{t("Turn on")}</a>
+        <a href="/settings#reminders" className="h-9 px-3 rounded-xl bg-brand text-white text-sm font-bold grid place-items-center">{t("Turn on")}</a>
         <button onClick={dismiss} className="text-xs text-muted min-h-7">{t("Not now")}</button>
       </div>
     </div>

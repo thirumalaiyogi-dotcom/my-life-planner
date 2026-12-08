@@ -1,47 +1,83 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { t } from "@/lib/t";
 import Icon, { type IconName } from "./Icon";
 
-/** Four simple tabs. Planner, Goals, Reports and Settings live under "More". */
-const items: { href: string; label: string; icon: IconName; also?: string[] }[] = [
-  { href: "/", label: "Today", icon: "today" },
+type Item = { href: string; label: string; icon: IconName; also?: string[] };
+
+/** Five main tabs. Health, Goals, Reports and Settings open from Profile. */
+const MAIN: Item[] = [
+  { href: "/", label: "Home", icon: "today" },
   { href: "/habits", label: "Habits", icon: "habits" },
-  { href: "/track", label: "Track", icon: "track" },
-  { href: "/more", label: "More", icon: "more", also: ["/planner", "/goals", "/reports", "/profile"] },
+  { href: "/planner", label: "Plan", icon: "planner" },
+  { href: "/money", label: "Money", icon: "wallet" },
+  { href: "/profile", label: "Profile", icon: "user", also: ["/track", "/goals", "/reports", "/settings", "/more"] },
+];
+const SECONDARY: Item[] = [
+  { href: "/track", label: "Health", icon: "heart" },
+  { href: "/goals", label: "Goals", icon: "goals" },
+  { href: "/reports", label: "Reports", icon: "reports" },
+  { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
-export default function Nav() {
+function useActive() {
   const path = usePathname();
+  const match = (h: string) => (h === "/" ? path === "/" : path === h || path.startsWith(h + "/"));
+  return (it: Item, wide: boolean) => match(it.href) || (!wide && (it.also ?? []).some(match));
+}
+
+export default function Nav() {
+  const isActive = useActive();
   return (
-    <nav aria-label={t("Main")}
-      className="fixed bottom-0 inset-x-0 z-20 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]
-                 md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:pt-8 md:pb-0">
-      <div className="hidden md:block px-6 pb-6">
-        <p className="text-[11px] font-bold tracking-[0.15em] text-brand">2027</p>
-        <p className="text-lg font-extrabold">My Life Planner</p>
-      </div>
-      <ul className="grid grid-cols-4 px-2 pt-2 pb-2 md:flex md:flex-col md:gap-1 md:px-3">
-        {items.map((it) => {
-          const match = (h: string) => (h === "/" ? path === "/" : path === h || path.startsWith(h + "/"));
-          const active = match(it.href) || (it.also ?? []).some(match);
-          return (
-            <li key={it.href}>
-              <Link href={it.href} aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-1 min-h-14 text-xs rounded-2xl
-                            md:flex-row md:justify-start md:gap-3 md:px-3 md:min-h-12 md:text-sm
-                            ${active ? "text-brand font-bold" : "text-muted font-semibold hover:text-ink"}`}>
-                <span className={`grid place-items-center h-8 w-14 rounded-full transition-colors md:w-auto md:h-auto ${active ? "bg-brand-soft md:bg-transparent" : ""}`}>
-                  <Icon name={it.icon} size={24} />
-                </span>
-                {t(it.label)}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <>
+      {/* Phone and tablet: bottom bar */}
+      <nav aria-label={t("Main")}
+        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface/90 backdrop-blur-xl border-t border-line pb-[env(safe-area-inset-bottom)]">
+        <ul className="grid grid-cols-5 px-1 pt-1.5 pb-1.5 max-w-xl mx-auto">
+          {MAIN.map((it) => {
+            const active = isActive(it, false);
+            return (
+              <li key={it.href}>
+                <Link href={it.href} aria-current={active ? "page" : undefined}
+                  className={`tap flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-2xl text-[0.7rem] leading-tight text-center
+                    ${active ? "text-brand font-bold" : "text-muted font-semibold"}`}>
+                  <span className={`grid place-items-center h-8 w-12 rounded-full transition-colors ${active ? "bg-brand-soft" : ""}`}>
+                    <Icon name={it.icon} size={22} />
+                  </span>
+                  {t(it.label)}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Desktop: sidebar */}
+      <nav aria-label={t("Main")} className="hidden md:flex fixed inset-y-0 left-0 z-20 w-64 flex-col bg-surface border-r border-line px-4 py-8">
+        <div className="px-3 pb-8 flex items-center gap-3">
+          <Image src="/icon.svg" alt="" width={36} height={36} className="rounded-xl" />
+          <div><p className="text-[11px] font-bold tracking-[0.15em] text-brand">2027</p><p className="font-extrabold leading-tight">My Life Planner</p></div>
+        </div>
+        {[MAIN.slice(0, 4), SECONDARY].map((group, gi) => (
+          <ul key={gi} className={`flex flex-col gap-1 ${gi ? "mt-6 pt-6 border-t border-line" : ""}`}>
+            {group.map((it) => {
+              const active = isActive(it, true);
+              return (
+                <li key={it.href}>
+                  <Link href={it.href} aria-current={active ? "page" : undefined}
+                    className={`tap flex items-center gap-3 min-h-12 px-3 rounded-2xl text-sm
+                      ${active ? "bg-brand-soft text-brand font-bold" : "text-muted font-semibold hover:bg-segment hover:text-ink"}`}>
+                    <Icon name={it.icon} size={21} />{t(it.label)}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </nav>
+    </>
   );
 }

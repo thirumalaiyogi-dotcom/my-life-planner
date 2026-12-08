@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useGoals } from "@/hooks/useGoals";
 import type { GoalPeriod } from "@/lib/types";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
+import { useConfirm } from "@/components/Confirm";
+import Icon from "@/components/Icon";
 import { t } from "@/lib/t";
 
 const PERIODS: { key: GoalPeriod; label: string }[] = [
@@ -30,48 +32,42 @@ export default function GoalsPage() {
   const { goals, loading, error, add, setProgress, remove } = useGoals();
   const [period, setPeriod] = useState<GoalPeriod>("year");
   const [title, setTitle] = useState("");
+  const confirm = useConfirm();
   const list = goals.filter((g) => g.period === period);
   const completed = list.filter((g) => g.progress >= 100).length;
 
   return (
     <>
-      <PageHeader title={t("Goals")} />
-      <div role="tablist" className="grid grid-cols-4 bg-segment rounded-2xl p-1 mb-4">
-        {PERIODS.map((p) => (
-          <button key={p.key} role="tab" aria-selected={period === p.key} onClick={() => setPeriod(p.key)}
-            className={`h-10 rounded-xl text-sm ${period === p.key ? "bg-surface font-bold" : "text-muted font-semibold"}`}>
-            {t(p.label)}
-          </button>
-        ))}
-      </div>
+      <PageHeader title={t("Goals")} back="/profile" />
+      <div className="mb-4"><Segmented label={t("Goals")} value={period} onChange={setPeriod} options={PERIODS.map((p) => [p.key, t(p.label)] as [GoalPeriod, string])} /></div>
 
       <Card className="mb-4">
         <form onSubmit={(e) => { e.preventDefault(); if (title.trim()) { add(title.trim(), period); setTitle(""); } }} className="flex gap-2">
           <label className="sr-only" htmlFor="goal-title">{t("New goal")}</label>
           <input id="goal-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200}
             placeholder={t(`Add a ${PERIODS.find((p) => p.key === period)!.label.toLowerCase()} goal…`)}
-            className="flex-1 h-12 rounded-xl border border-line px-4" />
-          <button className="h-12 px-5 rounded-xl bg-brand text-white font-bold">{t("Add")}</button>
+            className="flex-1 min-w-0 h-12 rounded-xl border border-line bg-surface px-4 outline-none focus:border-brand" />
+          <button disabled={!title.trim()} aria-label={t("Add")} className="tap size-12 rounded-xl bg-brand text-white grid place-items-center shrink-0 disabled:opacity-50"><Icon name="plus" /></button>
         </form>
       </Card>
 
       {error && <p role="alert" className="text-sm text-bad mb-3">{error}</p>}
       {list.length > 0 && <p className="text-sm text-muted mb-2">{t("{a} of {b} completed", { a: completed, b: list.length })}</p>}
 
-      {loading ? <p className="text-muted">{t("Loading…")}</p> : list.length === 0 ? (
-        <Card><p className="text-muted">{t("No goals here yet.")}</p></Card>
+      {loading ? <LoadingRows /> : list.length === 0 ? (
+        <Card><EmptyState emoji="🎯" title={t("No goals here yet.")} text={t("Write one goal above. Small and clear works best.")} /></Card>
       ) : (
         <div className="flex flex-col gap-3">
           {list.map((g) => (
             <Card key={g.id} className="flex flex-col gap-3">
               <div className="flex justify-between gap-3 items-start">
-                <p className={`font-bold ${g.progress >= 100 ? "text-good" : ""}`}>{g.title}</p>
-                <span className="text-sm font-bold shrink-0">{g.progress >= 100 ? t("Done ✓") : `${g.progress}%`}</span>
+                <p className={`font-bold min-w-0 break-words ${g.progress >= 100 ? "text-good" : ""}`}>{g.title}</p>
+                <span className={`text-sm font-bold shrink-0 px-2.5 py-1 rounded-full ${g.progress >= 100 ? "bg-good-soft text-good" : "bg-brand-soft text-brand"}`}>{g.progress >= 100 ? t("Done ✓") : `${g.progress}%`}</span>
               </div>
               <GoalSlider value={g.progress} label={g.title} onCommit={(v) => setProgress(g.id, v)} />
               <div className="flex items-center gap-2">
-                {g.progress < 100 && <button onClick={() => setProgress(g.id, 100)} className="h-11 px-4 rounded-xl bg-brand-soft text-brand text-sm font-bold">{t("Mark done")}</button>}
-                <button onClick={() => remove(g.id)} className="h-11 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
+                {g.progress < 100 && <button onClick={() => setProgress(g.id, 100)} className="tap h-11 px-4 rounded-xl bg-good-soft text-good text-sm font-bold">{t("Mark done")}</button>}
+                <button onClick={async () => { if (await confirm({ title: t("Delete this goal?"), text: g.title })) remove(g.id); }} className="tap h-11 px-3 ml-auto rounded-xl text-sm text-bad font-semibold hover:bg-bad-soft">{t("Delete")}</button>
               </div>
             </Card>
           ))}

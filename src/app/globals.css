@@ -2,21 +2,25 @@
 
 /* Colours are CSS variables so the whole app can switch between light and dark. */
 :root {
-  --brand: #4f46e5; --brand-dark: #3730a3; --brand-soft: #e7e5fb;
-  --ink: #1b1a2e; --muted: #5b5a6e; --faint: #77768a;
-  --canvas: #f6f5fb; --surface: #ffffff; --line: #eeedf4; --segment: #eae8f6; --check: #c9c6f5;
-  --streak: #f59e0b; --good: #0f7b5f; --warn: #b45309; --bad: #b42318;
-  --good-soft: #ecfdf5; --warn-soft: #fffbeb; --bad-soft: #fef2f2; --water-soft: #e3f1fb;
-  --toast: #1b1a2e;
+  --brand: #6558f5; --brand-dark: #4b3fd9; --brand-soft: #eeecff; --accent: #a78bfa;
+  --ink: #191a2b; --muted: #5d5f73; --faint: #8a8ca0;
+  --canvas: #f8f9fc; --surface: #ffffff; --line: #eceef4; --segment: #eef0f6; --check: #d4d0fb;
+  --streak: #f59e0b; --good: #16a878; --warn: #b45309; --bad: #d92d20;
+  --good-soft: #e7f8f1; --warn-soft: #fff6e6; --bad-soft: #fdecea; --water-soft: #e6f2fd;
+  --toast: #191a2b;
+  --hero-a: #6558f5; --hero-b: #a78bfa;
+  --shadow: 0 1px 2px rgba(25, 26, 43, 0.04), 0 8px 24px rgba(25, 26, 43, 0.06);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --brand: #7a73f5; --brand-dark: #a5a0ff; --brand-soft: #2a2752;
-  --ink: #ecebf6; --muted: #a6a5bb; --faint: #84839b;
-  --canvas: #0f0e1a; --surface: #1a1929; --line: #2a2940; --segment: #23223a; --check: #4a4778;
-  --streak: #fbbf24; --good: #3ccf9a; --warn: #f5b14a; --bad: #ff7a6e;
-  --good-soft: #10291f; --warn-soft: #33260f; --bad-soft: #3a1b1b; --water-soft: #16293a;
-  --toast: #34324f;
+  --brand: #7468f6; --brand-dark: #b3abff; --brand-soft: #262246; --accent: #c4b5fd;
+  --ink: #eef0fa; --muted: #a3a6bd; --faint: #7c7f97;
+  --canvas: #0c0d16; --surface: #161724; --line: #262839; --segment: #1d1f2e; --check: #3d3a6b;
+  --streak: #fbbf24; --good: #34d399; --warn: #f5b14a; --bad: #ff7a6e;
+  --good-soft: #0f2a22; --warn-soft: #332611; --bad-soft: #3a1b1b; --water-soft: #13263a;
+  --toast: #2c2e45;
+  --hero-a: #4a3fd6; --hero-b: #7c5ce0;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
 
@@ -24,6 +28,10 @@
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
   --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-hero-a: var(--hero-a);
+  --color-hero-b: var(--hero-b);
+  --shadow-card: var(--shadow);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
@@ -51,7 +59,7 @@ body {
 }
 
 /* Slightly larger text everywhere (all sizes are in rem), easier to read on a phone. */
-html { font-size: 106.25%; }
+html { font-size: 106.25%; -webkit-tap-highlight-color: transparent; }
 
 button, input, select, textarea { font: inherit; }
 
@@ -64,8 +72,21 @@ button, input, select, textarea { font: inherit; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .fade-up { animation: fade-up 300ms ease-out both; }
 
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.sheet-in { animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Gentle press feedback on anything tappable. */
+.tap { transition: transform 120ms ease, background-color 150ms ease; }
+.tap:active { transform: scale(0.97); }
+
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; border-radius: 12px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .toast-in, .pop, .fade-up { animation: none; }
+  .toast-in, .pop, .fade-up, .page-in, .sheet-in { animation: none; }
+  .tap:active { transform: none; }
 }
 
 /* Tamil words are long: smaller hero headings, no letter-spacing. */

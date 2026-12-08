@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 import { todayISO, toISODate } from "@/lib/dates";
 import { CATEGORIES, CATEGORY_COLORS, CATEGORY_EMOJI, inr } from "@/lib/money";
 import { useToast } from "@/components/Toast";
-import { Card, ProgressBar } from "@/components/ui";
+import { useConfirm } from "@/components/Confirm";
+import { Card, EmptyState, ProgressBar } from "@/components/ui";
 import { locale, t } from "@/lib/t";
 
 type Expense = { id: string; spent_on: string; amount: number; category: string; note: string | null };
@@ -27,6 +28,7 @@ export default function FinanceTab() {
   const [amount, setAmount] = useState("");
   const [details, setDetails] = useState(false);
   const toast = useToast();
+  const confirm = useConfirm();
   const [note, setNote] = useState("");
   const [spentOn, setSpentOn] = useState(todayISO);
 
@@ -76,7 +78,8 @@ export default function FinanceTab() {
     else load();
   }
 
-  async function deleteExpense(id: string) {
+  async function deleteExpense(id: string, label: string) {
+    if (!(await confirm({ title: t("Delete this expense?"), text: label }))) return;
     setExpenses((p) => p.filter((e) => e.id !== id));
     await createClient().from("expenses").delete().eq("id", id);
   }
@@ -108,7 +111,8 @@ export default function FinanceTab() {
     await createClient().from("savings_goals").update({ saved }).eq("id", g.id);
   }
 
-  async function deleteSaving(id: string) {
+  async function deleteSaving(id: string, label: string) {
+    if (!(await confirm({ title: t("Delete this savings goal?"), text: label }))) return;
     setSavings((p) => p.filter((x) => x.id !== id));
     await createClient().from("savings_goals").delete().eq("id", id);
   }
@@ -119,17 +123,39 @@ export default function FinanceTab() {
   }
 
   const left = budget - total;
-  const input = "h-11 rounded-xl border border-line px-3";
+  const input = "h-11 rounded-xl border border-line bg-surface px-3 outline-none focus:border-brand";
 
   return (
     <div className="flex flex-col gap-3">
       {error && <p role="alert" className="text-sm text-bad">{error}</p>}
 
+      <section className="rounded-[28px] p-5 text-white bg-gradient-to-br from-hero-a to-hero-b shadow-card flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="tap size-10 rounded-full bg-white/15 grid place-items-center text-lg font-bold">‹</button>
+          <span className="font-bold">{label}</span>
+          <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="tap size-10 rounded-full bg-white/15 grid place-items-center text-lg font-bold">›</button>
+        </div>
+        <div>
+          <p className="text-sm text-white/85 font-medium">{t("Spent this month")}</p>
+          <p className="text-4xl font-extrabold tracking-tight">{inr(total)}</p>
+        </div>
+        {budget > 0 && (
+          <>
+            <div className="h-2.5 rounded-full bg-white/25 overflow-hidden" role="progressbar" aria-label={t("Budget used")} aria-valuenow={Math.round((total / budget) * 100)} aria-valuemin={0} aria-valuemax={100}>
+              <div className={`h-full rounded-full ${total > budget ? "bg-[#ffb4a8]" : "bg-white"}`} style={{ width: `${Math.min(100, (total / budget) * 100)}%` }} />
+            </div>
+            <p className="text-sm font-semibold">
+              {left < 0 ? t("{x} over budget", { x: inr(-left) }) : t("{x} left this month", { x: inr(left) })} · {t("Budget")} {inr(budget)}
+            </p>
+          </>
+        )}
+      </section>
+
       <Card>
         <h2 className="font-bold mb-1">{t("Add expense")}</h2>
         <p className="text-sm text-muted mb-3">{t("Type the amount, then tap a category.")}</p>
         <form onSubmit={(e) => { e.preventDefault(); }} className="flex flex-col gap-3">
-          <label className="flex items-center gap-2 h-16 rounded-2xl border-2 border-line focus-within:border-brand px-4">
+          <label className="flex items-center gap-2 h-16 rounded-2xl border-2 border-line bg-surface focus-within:border-brand px-4">
             <span className="text-2xl font-extrabold text-muted">₹</span>
             <input type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)}
               placeholder="0" aria-label={t("Amount (₹)")} className="flex-1 h-full bg-transparent outline-none text-2xl font-extrabold" />
@@ -137,7 +163,7 @@ export default function FinanceTab() {
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-2" role="group" aria-label={t("Category")}>
             {CATEGORIES.map((c) => (
               <button key={c} type="button" disabled={!(Number(amount) > 0)} onClick={() => addExpense(c)}
-                className="min-h-[4.5rem] rounded-2xl bg-canvas flex flex-col items-center justify-center gap-0.5 px-1 text-[0.68rem] leading-tight text-center font-semibold [overflow-wrap:anywhere] disabled:opacity-45 active:scale-95 transition-transform">
+                className="tap min-h-[4.5rem] rounded-2xl bg-segment hover:bg-brand-soft flex flex-col items-center justify-center gap-0.5 px-1 text-[0.68rem] leading-tight text-center font-semibold [overflow-wrap:anywhere] disabled:opacity-45 active:scale-95 transition-transform">
                 <span className="text-xl" aria-hidden="true">{CATEGORY_EMOJI[c]}</span>{t(c)}
               </button>
             ))}
@@ -157,25 +183,30 @@ export default function FinanceTab() {
         </form>
       </Card>
 
-      <div className="flex items-center justify-between bg-surface rounded-2xl px-2">
-        <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="size-11 text-brand font-bold text-xl">‹</button>
-        <span className="font-bold">{label}</span>
-        <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="size-11 text-brand font-bold text-xl">›</button>
-      </div>
+      <Card>
+        <h2 className="font-bold mb-1">{t("Expenses")}</h2>
+        {expenses.length === 0 ? <EmptyState emoji="💸" title={t("No expenses this month.")} text={t("Type the amount, then tap a category.")} /> : (
+          <ul>
+            {expenses.map((e) => (
+              <li key={e.id} className="flex items-center gap-3 py-2.5 border-b border-line last:border-b-0">
+                <span className="size-11 rounded-2xl bg-segment grid place-items-center text-xl shrink-0" aria-hidden="true">{CATEGORY_EMOJI[e.category] ?? "📦"}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold truncate">{e.note || t(e.category)}</p>
+                  <p className="text-xs text-muted">{t(e.category)} · {e.spent_on.slice(8)}/{e.spent_on.slice(5, 7)}</p>
+                </div>
+                <span className="font-bold">{inr(e.amount)}</span>
+                <button onClick={() => deleteExpense(e.id, `${e.note || t(e.category)} · ${inr(e.amount)}`)} aria-label={t("Delete {x}", { x: e.note || t(e.category) })} className="tap size-10 rounded-full grid place-items-center text-faint hover:text-bad hover:bg-bad-soft">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card className="flex flex-col gap-3">
-        <div className="flex justify-between items-baseline">
-          <h2 className="font-bold">{t("Monthly summary")}</h2>
-          <span className="text-sm text-muted">{budget ? t("{a} of {b}", { a: inr(total), b: inr(budget) }) : inr(total)}</span>
-        </div>
-        {budget > 0 && (
-          <>
-            <ProgressBar value={(total / budget) * 100} label={t("Budget used")} color={total > budget ? "bg-bad" : "bg-brand"} />
-            <p className={`text-sm font-semibold ${left < 0 ? "text-bad" : "text-good"}`}>
-              {left < 0 ? t("{x} over budget", { x: inr(-left) }) : t("{x} left this month", { x: inr(left) })}
-            </p>
-          </>
-        )}
+        <h2 className="font-bold">{t("Where it went")}</h2>
+        {byCategory.length === 0 && <p className="text-sm text-muted">{t("No expenses this month.")}</p>}
         {byCategory.length > 0 && (
           <>
             <div className="h-3.5 rounded-full overflow-hidden flex" aria-hidden="true">
@@ -195,29 +226,8 @@ export default function FinanceTab() {
           <label className="flex-1 flex flex-col gap-1 text-sm font-semibold">{t("Monthly budget (₹)")}
             <input type="number" inputMode="decimal" min="0" value={budgetDraft} onChange={(e) => setBudgetDraft(e.target.value)} placeholder={t("e.g. 20000")} className={input} />
           </label>
-          <button onClick={saveBudget} className="h-11 px-4 rounded-xl border border-line font-bold">{t("Save")}</button>
+          <button onClick={saveBudget} className="tap h-11 px-4 rounded-xl bg-segment font-bold">{t("Save")}</button>
         </div>
-      </Card>
-
-      <Card>
-        <h2 className="font-bold mb-1">{t("Expenses")}</h2>
-        {expenses.length === 0 ? <p className="text-muted py-2">{t("No expenses this month.")}</p> : (
-          <ul>
-            {expenses.map((e) => (
-              <li key={e.id} className="flex items-center gap-3 py-2.5 border-b border-line last:border-b-0">
-                <span className="size-2.5 rounded-sm shrink-0" style={{ background: CATEGORY_COLORS[e.category] ?? "#77768a" }} />
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate">{e.note || t(e.category)}</p>
-                  <p className="text-xs text-muted">{t(e.category)} · {e.spent_on.slice(8)}/{e.spent_on.slice(5, 7)}</p>
-                </div>
-                <span className="font-bold">{inr(e.amount)}</span>
-                <button onClick={() => deleteExpense(e.id)} aria-label={t("Delete {x}", { x: e.note || t(e.category) })} className="size-10 grid place-items-center text-faint hover:text-bad">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </Card>
 
       <Card className="flex flex-col gap-3">
@@ -232,8 +242,8 @@ export default function FinanceTab() {
             <div className="flex gap-2">
               <input type="number" inputMode="decimal" placeholder={t("Add ₹")} value={addTo[g.id] ?? ""} aria-label={`${t("Add ₹")} · ${g.title}`}
                 onChange={(e) => setAddTo((p) => ({ ...p, [g.id]: e.target.value }))} className={`${input} w-28`} />
-              <button onClick={() => addToSaving(g)} className="h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Add")}</button>
-              <button onClick={() => deleteSaving(g.id)} className="h-11 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
+              <button onClick={() => addToSaving(g)} className="tap h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Add")}</button>
+              <button onClick={() => deleteSaving(g.id, g.title)} className="h-11 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
             </div>
           </div>
         ))}

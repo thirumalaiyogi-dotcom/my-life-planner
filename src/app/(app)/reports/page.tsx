@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { createClient } from "@/lib/supabase/client";
 import { addDays, todayISO, toISODate } from "@/lib/dates";
 import { CATEGORY_COLORS, inr } from "@/lib/money";
-import { Card, PageHeader, ProgressBar } from "@/components/ui";
+import { Card, DayStepper, LoadingRows, PageHeader, ProgressBar, Segmented } from "@/components/ui";
 import { locale, t } from "@/lib/t";
 import { cssVar } from "@/lib/theme";
 
@@ -107,22 +107,11 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageHeader title={t("Reports")} />
-      <div role="tablist" className="grid grid-cols-2 bg-segment rounded-2xl p-1 mb-3">
-        {(["week", "month"] as Mode[]).map((m) => (
-          <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setOffset(0); }}
-            className={`h-10 rounded-xl text-sm ${mode === m ? "bg-surface font-bold" : "text-muted font-semibold"}`}>
-            {t(m === "week" ? "Weekly" : "Monthly")}
-          </button>
-        ))}
-      </div>
-      <div className="flex items-center justify-between bg-surface rounded-2xl px-2 mb-4">
-        <button onClick={() => setOffset((o) => o - 1)} aria-label={t("Previous period")} className="size-11 text-brand font-bold text-xl">‹</button>
-        <span className="font-bold">{label}</span>
-        <button onClick={() => setOffset((o) => o + 1)} disabled={offset >= 0} aria-label={t("Next period")} className="size-11 text-brand font-bold text-xl disabled:opacity-30">›</button>
-      </div>
+      <PageHeader title={t("Reports")} back="/profile" />
+      <div className="mb-3"><Segmented label={t("Reports")} value={mode} onChange={(m) => { setMode(m); setOffset(0); }} options={[["week", t("Weekly")], ["month", t("Monthly")]]} /></div>
+      <div className="mb-4"><DayStepper label={label} onPrev={() => setOffset((o) => o - 1)} onNext={() => setOffset((o) => o + 1)} nextDisabled={offset >= 0} /></div>
 
-      {!r ? <p className="text-muted">{t("Loading…")}</p> : (
+      {!r ? <LoadingRows rows={4} /> : (
         <div className="flex flex-col gap-3">
           <Card>
             <div className="flex justify-between items-baseline mb-3">
@@ -150,7 +139,7 @@ export default function ReportsPage() {
             {r.habitRows.length === 0 ? <p className="text-muted text-sm">{t("No habits yet.")}</p> : r.habitRows.map((h) => (
               <div key={h.name} className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-sm"><span>{h.name}</span><span className="font-bold">{h.pct}%</span></div>
-                <ProgressBar value={h.pct} label={h.name} />
+                <ProgressBar value={h.pct} label={h.name} color={h.pct >= 80 ? "bg-good" : "bg-brand"} />
               </div>
             ))}
           </Card>

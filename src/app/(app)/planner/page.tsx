@@ -1,13 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useTasks } from "@/hooks/useTasks";
-import { addDays, formatLong, todayISO } from "@/lib/dates";
+import { addDays, formatLong, toISODate, todayISO } from "@/lib/dates";
 import type { Priority } from "@/lib/types";
 import TaskRow from "@/components/TaskRow";
-import { Card, PageHeader } from "@/components/ui";
-import { t } from "@/lib/t";
+import { Card, DayStepper, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
+import Icon from "@/components/Icon";
+import { getLang, locale, t } from "@/lib/t";
+
+const DOW_EN = ["M", "T", "W", "T", "F", "S", "S"];
+const DOW_TA = ["தி", "செ", "பு", "வி", "வெ", "ச", "ஞா"];
+
+function mondayOf(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  return addDays(iso, -((dt.getDay() + 6) % 7));
+}
 
 export default function PlannerPage() {
   const [date, setDate] = useState(todayISO);
@@ -17,6 +27,36 @@ export default function PlannerPage() {
   const [time, setTime] = useState("");
   const [note, setNote] = useState("");
   const [noteState, setNoteState] = useState<"idle" | "saving" | "saved">("idle");
+  const [view, setView] = useState<"week" | "month">("week");
+  const [counts, setCounts] = useState<Record<string, { all: number; done: number }>>({});
+  const today = todayISO();
+
+  // The days shown in the week strip or month grid.
+  const range = useMemo(() => {
+    if (view === "week") {
+      const start = mondayOf(date);
+      return { start, end: addDays(start, 6), cells: Array.from({ length: 7 }, (_, i) => addDays(start, i)) as (string | null)[] };
+    }
+    const [y, m] = date.split("-").map(Number);
+    const first = new Date(y, m - 1, 1);
+    const last = new Date(y, m, 0).getDate();
+    const cells: (string | null)[] = Array((first.getDay() + 6) % 7).fill(null);
+    for (let d = 1; d <= last; d++) cells.push(toISODate(new Date(y, m - 1, d)));
+    return { start: toISODate(first), end: toISODate(new Date(y, m - 1, last)), cells };
+  }, [view, date]);
+
+  // How many tasks each day has, for the dots on the calendar.
+  const doneCount = tasks.filter((x) => x.done).length;
+  useEffect(() => {
+    let alive = true;
+    createClient().from("tasks").select("task_date,done").gte("task_date", range.start).lte("task_date", range.end).then(({ data }) => {
+      if (!alive) return;
+      const c: Record<string, { all: number; done: number }> = {};
+      (data ?? []).forEach((r) => { const x = (c[r.task_date] ??= { all: 0, done: 0 }); x.all++; if (r.done) x.done++; });
+      setCounts(c);
+    });
+    return () => { alive = false; };
+  }, [range.start, range.end, tasks.length, doneCount]);
 
   useEffect(() => {
     let alive = true;
@@ -40,41 +80,66 @@ export default function PlannerPage() {
     setTime("");
   }
 
-  const isToday = date === todayISO();
-  const done = tasks.filter((t) => t.done).length;
+  const isToday = date === today;
+  const done = doneCount;
+  const dow = getLang() === "ta" ? DOW_TA : DOW_EN;
+  const monthLabel = new Date(date + "T00:00").toLocaleDateString(locale(), { month: "long", year: "numeric" });
+  const short = (d: string) => new Date(d + "T00:00").toLocaleDateString(locale(), { day: "numeric", month: "short" });
+  const shift = (n: number) => {
+    if (view === "week") return setDate((d) => addDays(d, n * 7));
+    const [y, m] = date.split("-").map(Number);
+    setDate(toISODate(new Date(y, m - 1 + n, 1)));
+  };
 
   return (
     <>
-      <PageHeader title={t("Daily planner")} sub={isToday ? t("Today") : undefined} />
+      <PageHeader title={t("Plan")} sub={formatLong(date)} action={!isToday &&
+        <button onClick={() => setDate(today)} className="tap h-10 px-4 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>} />
 
-      <div className="flex items-center justify-between bg-surface rounded-2xl px-2 mb-4">
-        <button onClick={() => setDate((d) => addDays(d, -1))} aria-label={t("Previous day")} className="size-11 text-brand font-bold text-xl">‹</button>
-        <div className="text-center">
-          <p className="font-bold">{formatLong(date)}</p>
-          {!isToday && <button onClick={() => setDate(todayISO())} className="text-xs text-brand font-semibold">{t("Back to today")}</button>}
+      <Card className="mb-4 flex flex-col gap-3">
+        <Segmented label={t("Calendar")} value={view} onChange={setView} options={[["week", t("Week")], ["month", t("Month")]]} />
+        <DayStepper label={view === "week" ? `${short(range.start)} – ${short(range.end)}` : monthLabel}
+          onPrev={() => shift(-1)} onNext={() => shift(1)} />
+        <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-faint font-semibold">{dow.map((d, i) => <span key={i}>{d}</span>)}</div>
+        <div className="grid grid-cols-7 gap-1">
+          {range.cells.map((d, i) => {
+            if (!d) return <span key={i} />;
+            const c = counts[d];
+            const sel = d === date;
+            return (
+              <button key={d} onClick={() => setDate(d)} aria-pressed={sel}
+                aria-label={`${formatLong(d)}${c ? ` · ${t("{a} of {b} done", { a: c.done, b: c.all })}` : ""}`}
+                className={`tap flex flex-col items-center justify-center gap-1 rounded-2xl font-bold ${view === "week" ? "h-16" : "h-12"}
+                  ${sel ? "bg-brand text-white" : d === today ? "bg-brand-soft text-brand" : "hover:bg-segment"}`}>
+                <span className="text-sm">{Number(d.slice(8))}</span>
+                <span className={`size-1.5 rounded-full ${!c ? "bg-transparent" : sel ? "bg-white" : c.done === c.all ? "bg-good" : "bg-accent"}`} />
+              </button>
+            );
+          })}
         </div>
-        <button onClick={() => setDate((d) => addDays(d, 1))} aria-label={t("Next day")} className="size-11 text-brand font-bold text-xl">›</button>
-      </div>
+      </Card>
 
       <Card className="mb-4">
         <form onSubmit={submit} className="flex flex-col gap-3">
-          <label className="sr-only" htmlFor="new-task">{t("New task")}</label>
-          <input id="new-task" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Add a task…")} maxLength={200}
-            className="h-12 rounded-xl border border-line px-4" />
+          <div className="flex gap-2">
+            <label className="sr-only" htmlFor="new-task">{t("New task")}</label>
+            <input id="new-task" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Add a task…")} maxLength={200}
+              className="flex-1 min-w-0 h-12 rounded-xl border border-line bg-surface px-4 outline-none focus:border-brand" />
+            <button disabled={!title.trim()} aria-label={t("Add")} className="tap size-12 rounded-xl bg-brand text-white grid place-items-center shrink-0 disabled:opacity-50"><Icon name="plus" /></button>
+          </div>
           <div className="flex flex-wrap gap-2 items-center">
             <fieldset className="flex gap-1.5">
               <legend className="sr-only">{t("Priority")}</legend>
               {(["high", "medium", "low"] as Priority[]).map((p) => (
                 <button key={p} type="button" onClick={() => setPriority(p)} aria-pressed={priority === p}
-                  className={`h-10 px-3 rounded-xl text-sm font-semibold capitalize border ${priority === p ? "bg-brand text-white border-brand" : "border-line text-muted"}`}>
+                  className={`tap h-10 px-3 rounded-full text-sm font-semibold ${priority === p ? "bg-ink text-surface" : "bg-segment text-muted"}`}>
                   {t(p)}
                 </button>
               ))}
             </fieldset>
             <label className="flex items-center gap-2 text-sm text-muted">{t("Time")}
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-10 rounded-xl border border-line px-2 text-ink" />
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-10 rounded-xl border border-line bg-surface px-2 text-ink" />
             </label>
-            <button className="h-10 px-5 rounded-xl bg-brand text-white font-bold ml-auto">{t("Add")}</button>
           </div>
         </form>
       </Card>
@@ -83,11 +148,11 @@ export default function PlannerPage() {
 
       <Card className="mb-4">
         <div className="flex justify-between items-baseline mb-1">
-          <h2 className="font-bold">{t("Tasks")}</h2>
+          <h2 className="font-bold">{isToday ? t("Today's tasks") : t("Tasks")}</h2>
           <span className="text-sm text-muted">{t("{a} of {b} done", { a: done, b: tasks.length })}</span>
         </div>
-        {loading ? <p className="text-muted py-3">{t("Loading…")}</p> : tasks.length === 0 ? (
-          <p className="text-muted py-3">{t("No tasks for this day.")}</p>
+        {loading ? <LoadingRows rows={2} /> : tasks.length === 0 ? (
+          <EmptyState emoji="🗓️" title={t("No tasks for this day.")} text={t("Add one above. Tap a day on the calendar to plan ahead.")} />
         ) : (
           <ul>
             {tasks.map((task) => (
@@ -104,7 +169,7 @@ export default function PlannerPage() {
           <span className="text-xs text-muted">{noteState === "saving" ? t("Saving…") : noteState === "saved" ? t("Saved") : ""}</span>
         </div>
         <textarea id="day-note" value={note} onChange={(e) => { setNote(e.target.value); setNoteState("idle"); }} onBlur={saveNote}
-          rows={5} placeholder={t("Personal notes for this day…")} className="w-full rounded-xl border border-line p-3 resize-y" />
+          rows={4} placeholder={t("Personal notes for this day…")} className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
       </Card>
     </>
   );

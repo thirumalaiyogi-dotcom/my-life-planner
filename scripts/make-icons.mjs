@@ -14,7 +14,7 @@ const mark = (scale = 1) => {
     stroke-dasharray="${circ * 0.7} ${circ}" transform="rotate(-90 ${c} ${c})"/>
   <path d="M${c - 66 * s} ${c + 6 * s}l${46 * s} ${46 * s} ${88 * s} -${100 * s}" fill="none" stroke="#ffffff" stroke-width="${40 * s}" stroke-linecap="round" stroke-linejoin="round"/>`;
 };
-const bg = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#3730a3"/></linearGradient></defs>`;
+const bg = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a6ff8"/><stop offset="1" stop-color="#5144e6"/></linearGradient></defs>`;
 
 const rounded = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${bg}<rect width="512" height="512" rx="112" fill="url(#g)"/>${mark(1)}</svg>`;
 const square = (scale) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${bg}<rect width="512" height="512" fill="url(#g)"/>${mark(scale)}</svg>`;
@@ -37,9 +37,9 @@ const browser = await chromium.launch();
 for (const [w, h, dpr] of SPLASH) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
   await page.setContent(`<html><head><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&display=block" rel="stylesheet"></head>
-  <body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#f6f5fb;font-family:'Plus Jakarta Sans',sans-serif">
+  <body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#f8f9fc;font-family:'Plus Jakarta Sans',sans-serif">
     <div style="width:${Math.round(w * 0.3)}px;height:${Math.round(w * 0.3)}px;filter:drop-shadow(0 12px 28px rgba(55,48,163,.35))">${rounded.replace("<svg ", '<svg width="100%" height="100%" ')}</div>
-    <div style="text-align:center"><div style="font-size:12px;font-weight:800;letter-spacing:.18em;color:#4f46e5">2027</div>
+    <div style="text-align:center"><div style="font-size:12px;font-weight:800;letter-spacing:.18em;color:#6558f5">2027</div>
     <div style="font-size:24px;font-weight:800;color:#1b1a2e;letter-spacing:-.3px">My Life Planner</div></div>
   </body></html>`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
