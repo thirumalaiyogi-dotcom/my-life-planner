@@ -51,7 +51,7 @@ export default function TrendChart({ goal, version }: { goal: (m: Metric) => num
       <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1" role="tablist" aria-label={t("Metric")}>
         {METRICS.map((x) => (
           <button key={x.key} role="tab" aria-selected={x.key === key} onClick={() => setKey(x.key)}
-            className={`tap shrink-0 min-h-10 px-3 rounded-full text-sm font-semibold ${x.key === key ? "text-white" : "bg-segment text-muted"}`}
+            className={`tap shrink-0 min-h-12 px-3 rounded-full text-sm font-semibold ${x.key === key ? "text-white" : "bg-segment text-muted"}`}
             style={x.key === key ? { background: x.color } : undefined}>{x.emoji} {t(x.label)}</button>
         ))}
       </div>

@@ -43,20 +43,20 @@ export default function CarryOver({ today, onMoved }: { today: string; onMoved: 
       <div className="flex items-center gap-3">
         <span className="text-2xl" aria-hidden="true">⏳</span>
         <p className="flex-1 min-w-0 font-bold text-sm">{t("{n} unfinished tasks from earlier days", { n: old.length })}</p>
-        <button onClick={() => setOpen((o) => !o)} className="tap min-h-10 px-2 text-sm font-semibold text-muted">{open ? t("Hide") : t("See")}</button>
+        <button onClick={() => setOpen((o) => !o)} className="tap min-h-12 px-2 text-sm font-semibold text-muted">{open ? t("Hide") : t("See")}</button>
       </div>
       {open && (
         <ul className="flex flex-col">
           {old.map((x) => (
             <li key={x.id} className="flex items-center gap-2 py-1.5 border-b border-black/5 last:border-b-0">
               <span className="flex-1 min-w-0 text-sm"><span className="font-semibold break-words">{x.title}</span> <span className="text-muted text-xs">· {x.task_date.slice(8)}/{x.task_date.slice(5, 7)}</span></span>
-              <button onClick={() => dismiss(x.id)} className="tap min-h-10 px-2 text-xs font-bold text-muted">{t("Mark done")}</button>
-              <button onClick={() => move([x.id])} className="tap min-h-10 px-3 rounded-xl bg-surface text-xs font-bold text-brand">{t("Today")}</button>
+              <button onClick={() => dismiss(x.id)} className="tap min-h-12 px-2 text-xs font-bold text-muted">{t("Mark done")}</button>
+              <button onClick={() => move([x.id])} className="tap min-h-12 px-3 rounded-xl bg-surface text-xs font-bold text-brand">{t("Today")}</button>
             </li>
           ))}
         </ul>
       )}
-      <button onClick={() => move(old.map((x) => x.id))} className="tap h-11 rounded-2xl bg-surface font-bold text-brand">{t("Move all to today")}</button>
+      <button onClick={() => move(old.map((x) => x.id))} className="tap h-12 rounded-2xl bg-surface font-bold text-brand">{t("Move all to today")}</button>
     </section>
   );
 }

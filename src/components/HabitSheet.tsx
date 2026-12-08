@@ -11,8 +11,9 @@ export type HabitDraft = { name: string; target: number; unit: string | null; da
 export const TIMES: [TimeOfDay, string][] = [["any", "Any time"], ["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"]];
 
 /** Create or edit a habit: name, daily target, unit and which weekdays. */
-export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }: {
+export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, header }: {
   habit?: Habit;
+  header?: React.ReactNode;
   onClose: () => void;
   onSave: (d: HabitDraft) => void;
   onRemove?: () => void;
@@ -28,6 +29,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
   const [color, setColor] = useState<HabitColor>(habit?.color ?? "violet");
   const [emoji, setEmoji] = useState(habit ? look.emoji : "✨");
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const names = weekdayNames();
   const order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 
@@ -37,33 +39,35 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
 
   function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) { setErr(t("Please type a habit name.")); return; }
     onSave({ name: name.trim(), target: Math.max(1, target), unit: unit.trim() || null, days: days.length === 7 ? null : days, time_of_day: time, cue: cue.trim() || null, color, emoji });
     onClose();
   }
 
   return (
-    <Sheet open title={habit ? t("Edit habit") : t("New habit")} onClose={onClose}>
-      <form onSubmit={save} className="flex flex-col gap-4">
+    <Sheet open title={habit ? t("Edit habit") : header ? t("Add") : t("New habit")} onClose={onClose}>
+      {header}
+      <form onSubmit={save} noValidate className="flex flex-col gap-4">
         <div className="flex items-end gap-3">
           <button type="button" onClick={() => setEmojiOpen((o) => !o)} aria-label={t("Icon")} aria-expanded={emojiOpen}
             className="tap size-12 shrink-0 rounded-2xl text-2xl grid place-items-center" style={{ background: `var(--hc-${color})` }}>{emoji}</button>
           <label className={`${labelCls} flex-1`}>{t("Habit name")}
-            <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder={t("e.g. Read 20 pages")} className={field} />
+            <input value={name} onChange={(e) => { setName(e.target.value); setErr(null); }} required maxLength={80} placeholder={t("e.g. Read 20 pages")} aria-invalid={!!err} className={`${field} ${err ? "border-bad" : ""}`} />
           </label>
         </div>
+        {err && <p role="alert" className="text-sm font-semibold text-bad">{err}</p>}
         {emojiOpen && (
           <div className="grid grid-cols-8 gap-1.5" role="radiogroup" aria-label={t("Icon")}>
             {HABIT_EMOJIS.map((x) => (
               <button key={x} type="button" role="radio" aria-checked={emoji === x} onClick={() => { setEmoji(x); setEmojiOpen(false); }}
-                className={`tap h-10 rounded-xl text-xl ${emoji === x ? "ring-2 ring-brand bg-brand-soft" : "bg-segment"}`}>{x}</button>
+                className={`tap h-12 rounded-xl text-xl ${emoji === x ? "ring-2 ring-brand bg-brand-soft" : "bg-segment"}`}>{x}</button>
             ))}
           </div>
         )}
         <div className="flex gap-2" role="radiogroup" aria-label={t("Colour")}>
           {HABIT_COLORS.map((c) => (
             <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => setColor(c)}
-              className={`tap size-10 rounded-full grid place-items-center ${color === c ? "ring-2 ring-offset-2 ring-offset-surface" : ""}`}
+              className={`tap size-12 rounded-full grid place-items-center ${color === c ? "ring-2 ring-offset-2 ring-offset-surface" : ""}`}
               style={{ background: `var(--hc-${c}-s)`, ["--tw-ring-color" as string]: `var(--hc-${c}-s)` }}>
               {color === c && <span className="text-white text-sm font-bold">✓</span>}
             </button>
@@ -84,7 +88,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
           <div className="grid grid-cols-7 gap-1.5" role="group" aria-label={t("Which days?")}>
             {order.map((d) => (
               <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => toggle(d)}
-                className={`tap h-11 rounded-xl text-xs font-bold ${days.includes(d) ? "bg-brand text-white" : "bg-segment text-muted"}`}>{names[d]}</button>
+                className={`tap h-12 rounded-xl text-xs font-bold ${days.includes(d) ? "bg-brand text-white" : "bg-segment text-muted"}`}>{names[d]}</button>
             ))}
           </div>
         </div>
@@ -97,8 +101,8 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }:
         </label>
         {onMove && (
           <div className="flex gap-2">
-            <button type="button" onClick={() => onMove(-1)} className="tap flex-1 h-11 rounded-xl bg-segment font-semibold text-sm">↑ {t("Move up")}</button>
-            <button type="button" onClick={() => onMove(1)} className="tap flex-1 h-11 rounded-xl bg-segment font-semibold text-sm">↓ {t("Move down")}</button>
+            <button type="button" onClick={() => onMove(-1)} className="tap flex-1 h-12 rounded-xl bg-segment font-semibold text-sm">↑ {t("Move up")}</button>
+            <button type="button" onClick={() => onMove(1)} className="tap flex-1 h-12 rounded-xl bg-segment font-semibold text-sm">↓ {t("Move down")}</button>
           </div>
         )}
         <div className={`grid ${onRemove ? "grid-cols-[auto_1fr]" : ""} gap-2 pt-1`}>

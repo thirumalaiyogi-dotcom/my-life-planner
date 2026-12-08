@@ -32,7 +32,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
     <div role="group" aria-label={t("Language")} className={`inline-grid grid-cols-2 bg-segment rounded-xl p-1 ${className}`}>
       {(["en", "ta"] as Lang[]).map((x) => (
         <button key={x} type="button" onClick={() => changeLang(x)} aria-pressed={l === x}
-          className={`h-9 px-3 rounded-lg text-sm ${l === x ? "bg-surface font-bold text-ink" : "text-muted font-semibold"}`}>
+          className={`min-h-12 px-3.5 rounded-lg text-sm ${l === x ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
           {x === "en" ? "English" : "தமிழ்"}
         </button>
       ))}

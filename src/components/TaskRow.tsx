@@ -23,13 +23,13 @@ export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
   return (
     <li className="item-in flex items-center gap-2 min-h-16 py-2 border-b border-line last:border-b-0">
       <button type="button" role="checkbox" aria-checked={task.done} onClick={() => { haptic(task.done ? "tap" : "success"); onToggle(); }} aria-label={t("Done: {x}", { x: task.title })}
-        className="tap size-11 -ml-1.5 shrink-0 grid place-items-center rounded-full">
+        className="tap size-12 -ml-1.5 shrink-0 grid place-items-center rounded-full">
         <span className={`size-8 rounded-full grid place-items-center border-2 transition-colors ${task.done ? "pop bg-good border-good text-white" : "border-check hover:border-brand"}`}>
           {task.done && <Icon name="tick" size={16} stroke={3.2} />}
         </span>
       </button>
       <button type="button" onClick={() => onEdit && setEditing(true)} disabled={!onEdit} aria-label={onEdit ? t("Edit {x}", { x: task.title }) : undefined}
-        className="flex-1 min-w-0 text-left min-h-11 flex flex-col justify-center">
+        className="flex-1 min-w-0 text-left min-h-12 flex flex-col justify-center">
         <span className={`text-base break-words ${task.done ? "line-through text-faint" : ""}`}>{task.title}</span>
         {meta && (
           <span className="flex flex-wrap items-center gap-1.5 mt-1">
@@ -43,12 +43,12 @@ export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
       </button>
       {onEdit && (
         <button onClick={() => { haptic("select"); onEdit({ starred: !task.starred }); }} aria-pressed={!!task.starred} aria-label={t("Top 3: {x}", { x: task.title })}
-          className={`tap size-11 shrink-0 rounded-full grid place-items-center ${task.starred ? "text-streak" : "text-faint hover:text-streak"}`}>
+          className={`tap size-12 shrink-0 rounded-full grid place-items-center ${task.starred ? "text-streak" : "text-faint hover:text-streak"}`}>
           <Icon name="star" size={20} fill={!!task.starred} className={task.starred ? "pop" : ""} />
         </button>
       )}
       {onEdit && (
-        <button onClick={() => setEditing(true)} aria-label={t("Edit {x}", { x: task.title })} className="tap size-11 -mr-1.5 shrink-0 rounded-full grid place-items-center text-faint hover:text-brand hover:bg-brand-soft">
+        <button onClick={() => setEditing(true)} aria-label={t("Edit {x}", { x: task.title })} className="tap size-12 -mr-1.5 shrink-0 rounded-full hidden min-[360px]:grid place-items-center text-faint hover:text-brand hover:bg-brand-soft">
           <Icon name="pen" size={18} />
         </button>
       )}

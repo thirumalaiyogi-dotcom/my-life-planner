@@ -52,7 +52,7 @@ export function CategorySheet({ mine, onClose, onChange }: { mine: MyCategory[];
         <div className="grid grid-cols-8 gap-1.5" role="radiogroup" aria-label={t("Icon")}>
           {EMOJIS.map((x) => (
             <button key={x} type="button" role="radio" aria-checked={emoji === x} onClick={() => setEmoji(x)}
-              className={`tap h-10 rounded-xl text-xl ${emoji === x ? "bg-brand-soft ring-2 ring-brand" : "bg-segment"}`}>{x}</button>
+              className={`tap h-12 rounded-xl text-xl ${emoji === x ? "bg-brand-soft ring-2 ring-brand" : "bg-segment"}`}>{x}</button>
           ))}
         </div>
         {err && <p role="alert" className="text-sm text-bad">{err}</p>}
@@ -64,7 +64,7 @@ export function CategorySheet({ mine, onClose, onChange }: { mine: MyCategory[];
             <li key={c.id} className="flex items-center gap-3 py-2 border-b border-line last:border-b-0">
               <span className="text-xl" aria-hidden="true">{c.emoji}</span>
               <span className="flex-1 font-semibold">{c.name}</span>
-              <button onClick={() => remove(c.id)} className="tap min-h-10 px-3 rounded-xl text-sm text-bad font-semibold hover:bg-bad-soft">{t("Remove")}</button>
+              <button onClick={() => remove(c.id)} className="tap min-h-12 px-3 rounded-xl text-sm text-bad font-semibold hover:bg-bad-soft">{t("Remove")}</button>
             </li>
           ))}
         </ul>

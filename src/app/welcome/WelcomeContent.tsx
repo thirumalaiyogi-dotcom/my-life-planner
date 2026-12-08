@@ -15,7 +15,7 @@ const FEATURES = [
 
 function Icon({ children }: { children: React.ReactNode }) {
   return (
-    <span className="size-11 rounded-2xl bg-brand-soft text-brand grid place-items-center shrink-0">
+    <span className="size-12 rounded-2xl bg-brand-soft text-brand grid place-items-center shrink-0">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
     </span>
   );

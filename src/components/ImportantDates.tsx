@@ -103,8 +103,8 @@ export default function ImportantDates({ list, onChange }: { list: ImportantDate
             const n = days(on);
             return (
               <li key={d.id} className="flex items-center gap-3 rounded-2xl p-3" style={{ background: `var(--hc-${c})` }}>
-                <button onClick={() => setEditing(d)} className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-11">
-                  <span className="size-11 shrink-0 rounded-xl grid place-items-center text-xl bg-surface/70" aria-hidden="true">{KIND_EMOJI[d.kind]}</span>
+                <button onClick={() => setEditing(d)} className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-12">
+                  <span className="size-12 shrink-0 rounded-xl grid place-items-center text-xl bg-surface/70" aria-hidden="true">{KIND_EMOJI[d.kind]}</span>
                   <span className="min-w-0">
                     <span className="block font-bold break-words">{d.title}</span>
                     <span className="block text-xs text-muted">
@@ -115,7 +115,7 @@ export default function ImportantDates({ list, onChange }: { list: ImportantDate
                 <span className="shrink-0 text-xs font-extrabold px-2 py-1 rounded-lg bg-surface/70" style={{ color: `var(--hc-${c}-s)` }}>
                   {n < 0 ? t("Done") : n === 0 ? t("Today!") : n === 1 ? t("Tomorrow") : t("in {n} days", { n })}
                 </span>
-                <button onClick={() => remove(d)} aria-label={t("Delete {x}", { x: d.title })} className="tap size-9 shrink-0 rounded-full grid place-items-center text-faint hover:text-bad">
+                <button onClick={() => remove(d)} aria-label={t("Delete {x}", { x: d.title })} className="tap size-12 shrink-0 rounded-full grid place-items-center text-faint hover:text-bad">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
                 </button>
               </li>

@@ -45,7 +45,7 @@ export function ThemeSwitch() {
     <div role="group" aria-label={t("Appearance")} className="inline-grid grid-cols-3 bg-segment rounded-xl p-1">
       {opts.map(([p, label]) => (
         <button key={p} type="button" onClick={() => choose(p)} aria-pressed={pref === p}
-          className={`min-h-11 px-3 rounded-lg text-sm ${pref === p ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
+          className={`min-h-12 px-2.5 rounded-lg text-sm leading-tight ${pref === p ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
           {t(label)}
         </button>
       ))}
@@ -81,7 +81,7 @@ export function TextSizeSwitch() {
     <div role="group" aria-label={t("Text size")} className="inline-grid grid-cols-3 bg-segment rounded-xl p-1">
       {opts.map(([z, label, cls]) => (
         <button key={z} type="button" onClick={() => choose(z)} aria-pressed={size === z} aria-label={t(label)}
-          className={`min-h-11 px-3.5 rounded-lg font-bold ${cls} ${size === z ? "bg-surface text-ink shadow-card" : "text-muted"}`}>
+          className={`min-h-12 px-3.5 rounded-lg font-bold ${cls} ${size === z ? "bg-surface text-ink shadow-card" : "text-muted"}`}>
           {t("Aa")}<span className="sr-only"> {t(label)}</span>
         </button>
       ))}

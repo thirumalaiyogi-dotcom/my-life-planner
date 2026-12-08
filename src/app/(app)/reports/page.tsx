@@ -108,7 +108,7 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageHeader title={t("Reports")} back="/profile" />
+      <PageHeader title={t("Reports")} back="/progress" />
       <div className="mb-3"><Segmented label={t("Reports")} value={mode} onChange={(m) => { setMode(m); setOffset(0); }} options={[["week", t("Weekly")], ["month", t("Monthly")]]} /></div>
       <div className="mb-4"><DayStepper label={label} onPrev={() => setOffset((o) => o - 1)} onNext={() => setOffset((o) => o + 1)} nextDisabled={offset >= 0} /></div>
 

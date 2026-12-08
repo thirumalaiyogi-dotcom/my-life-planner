@@ -61,10 +61,10 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
           </label>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setDate(todayISO())} className="tap min-h-10 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>
-          <button type="button" onClick={() => setDate(tomorrow)} className="tap min-h-10 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Tomorrow")}</button>
-          <button type="button" onClick={() => setDate(addDays(date, 7))} className="tap min-h-10 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("+1 week")}</button>
-          {time && <button type="button" onClick={() => setTime("")} className="tap min-h-10 px-3.5 rounded-full bg-segment text-muted text-sm font-bold">{t("No time")}</button>}
+          <button type="button" onClick={() => setDate(todayISO())} className="tap min-h-12 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>
+          <button type="button" onClick={() => setDate(tomorrow)} className="tap min-h-12 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Tomorrow")}</button>
+          <button type="button" onClick={() => setDate(addDays(date, 7))} className="tap min-h-12 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("+1 week")}</button>
+          {time && <button type="button" onClick={() => setTime("")} className="tap min-h-12 px-3.5 rounded-full bg-segment text-muted text-sm font-bold">{t("No time")}</button>}
         </div>
         <div className={labelCls}>{t("How long?")}
           <Pills value={duration} onChange={setDuration} label={t("How long?")} options={DURATIONS} />

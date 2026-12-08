@@ -9,7 +9,7 @@ import HabitPacks from "@/components/HabitPacks";
 import HabitCard from "@/components/HabitCard";
 import { useToast } from "@/components/Toast";
 import type { Habit } from "@/lib/types";
-import { Card, EmptyState, LoadingRows, PageHeader, ProgressBar } from "@/components/ui";
+import { Card, EmptyState, LoadingRows, PageHeader, ProgressBar, SubTabs } from "@/components/ui";
 import { useConfirm } from "@/components/Confirm";
 import Icon from "@/components/Icon";
 import { getLang, locale, t } from "@/lib/t";
@@ -93,12 +93,13 @@ export default function HabitsPage() {
     <>
       <PageHeader title={t("Habits")} action={
         <div className="flex gap-2 shrink-0">
-          <button onClick={() => setPacks(true)} aria-label={t("Ready habit packs")} className="tap size-11 rounded-full grid place-items-center bg-surface shadow-card text-brand"><Icon name="sparkle" size={20} /></button>
-          <button onClick={() => setShowForm(true)} aria-label={t("New habit")} className="tap h-11 px-3 sm:px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand text-white">
+          <button onClick={() => setPacks(true)} aria-label={t("Ready habit packs")} className="tap size-12 rounded-full grid place-items-center bg-surface shadow-card text-brand"><Icon name="sparkle" size={20} /></button>
+          <button onClick={() => setShowForm(true)} aria-label={t("New habit")} className="tap h-12 px-3 sm:px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand text-white">
             <Icon name="plus" size={20} /><span className="hidden sm:inline">{t("New habit")}</span>
           </button>
         </div>
       } />
+      <SubTabs label={t("Habits")} current="/habits" items={[["/habits", t("Daily habits")], ["/track", t("Health & growth")]]} />
 
       {error && <p role="alert" className="text-sm text-bad mb-3">{error}</p>}
 
@@ -109,7 +110,7 @@ export default function HabitsPage() {
 
       {loading ? <LoadingRows /> : habits.length === 0 ? (
         <Card><EmptyState icon="leaf" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
-          action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button></div>} /></Card>
+          action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-12 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button></div>} /></Card>
       ) : (
         <>
           <Card className="mb-3 flex items-center gap-4">
@@ -141,9 +142,9 @@ export default function HabitsPage() {
               <span className="text-xs font-bold text-warn bg-warn-soft px-2.5 py-1.5 rounded-xl shrink-0">🔥 {t("{n} days", { n: sel.current })}</span>
             </div>
             <div className="flex items-center justify-between">
-              <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="tap size-11 rounded-full text-brand font-bold text-xl hover:bg-brand-soft">‹</button>
+              <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="tap size-12 rounded-full text-brand font-bold text-xl hover:bg-brand-soft">‹</button>
               <span className="font-semibold">{calendar.label}</span>
-              <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="tap size-11 rounded-full text-brand font-bold text-xl hover:bg-brand-soft">›</button>
+              <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="tap size-12 rounded-full text-brand font-bold text-xl hover:bg-brand-soft">›</button>
             </div>
             <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] text-faint font-semibold">
               {(getLang() === "ta" ? DOW_TA : DOW_EN).map((d, i) => <span key={i}>{d}</span>)}
@@ -158,7 +159,7 @@ export default function HabitsPage() {
                   <button key={i} disabled={future}
                     onClick={() => setValue(selected.id, c.iso, done ? 0 : selected.target)}
                     aria-label={`${c.iso}: ${t(done ? "done" : "not done")}`}
-                    className={`tap h-10 rounded-full text-xs font-bold
+                    className={`tap h-12 rounded-full text-xs font-bold
                       ${done ? "bg-good text-white" : future ? "text-faint" : "bg-segment text-muted"}
                       ${isToday ? "ring-2 ring-streak" : ""}`}>
                     {c.day}
@@ -173,7 +174,7 @@ export default function HabitsPage() {
             <Card className="text-center"><p className="text-xl font-extrabold">{sel.longest}</p><p className="text-xs text-muted">{t("Longest streak")}</p></Card>
             <Card className="text-center"><p className="text-xl font-extrabold">{monthPct}%</p><p className="text-xs text-muted">{t("This month")}</p></Card>
           </div>
-          <button onClick={() => archiveHabit(selected.id, selected.name)} className="tap mt-4 px-3 rounded-xl text-sm text-bad font-semibold min-h-11 hover:bg-bad-soft">
+          <button onClick={() => archiveHabit(selected.id, selected.name)} className="tap mt-4 px-3 rounded-xl text-sm text-bad font-semibold min-h-12 hover:bg-bad-soft">
             {t("Remove “{x}”", { x: selected.name })}
           </button>
         </>

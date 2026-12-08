@@ -52,7 +52,7 @@ export default function Sheet({ open, title, onClose, children }: { open: boolea
           <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-line sm:hidden" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold">{title}</h2>
-            <button type="button" onClick={onClose} onPointerDown={(e) => e.stopPropagation()} aria-label={t("Close")} className="tap size-11 -mr-2.5 rounded-full grid place-items-center text-muted hover:bg-segment">
+            <button type="button" onClick={onClose} onPointerDown={(e) => e.stopPropagation()} aria-label={t("Close")} className="tap size-12 -mr-2.5 rounded-full grid place-items-center text-muted hover:bg-segment">
               <Icon name="close" size={20} stroke={2.4} />
             </button>
           </div>
@@ -73,7 +73,7 @@ export function Pills<T extends string | number>({ value, options, onChange, lab
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map(([k, l]) => (
         <button key={String(k)} type="button" role="radio" aria-checked={value === k} onClick={() => { haptic("select"); onChange(k); }}
-          className={`tap min-h-11 px-3.5 rounded-full text-sm font-semibold ${value === k ? "bg-ink text-canvas" : "bg-segment text-muted"}`}>{l}</button>
+          className={`tap min-h-12 px-3.5 rounded-full text-sm font-semibold ${value === k ? "bg-ink text-canvas" : "bg-segment text-muted"}`}>{l}</button>
       ))}
     </div>
   );

@@ -59,7 +59,7 @@ export default function GoalsPage() {
 
   return (
     <>
-      <PageHeader title={t("Goals")} back="/profile" />
+      <PageHeader title={t("Goals")} back="/progress" />
       {editing && <GoalSheet goal={editing} onClose={() => setEditing(null)} onSave={(p) => edit(editing.id, p)} />}
       <div className="mb-4"><Segmented label={t("Goals")} value={period} onChange={setPeriod} options={PERIODS.map((p) => [p.key, t(p.label)] as [GoalPeriod, string])} /></div>
 
@@ -87,10 +87,10 @@ export default function GoalsPage() {
                 <span className={`text-sm font-bold shrink-0 px-2.5 py-1 rounded-full ${g.progress >= 100 ? "bg-good-soft text-good" : "bg-brand-soft text-brand"}`}>{g.progress >= 100 ? t("Done ✓") : `${g.progress}%`}</span>
               </div>
               <GoalSlider value={g.progress} label={g.title} onCommit={(v) => setProgress(g.id, v)} />
-              <div className="flex items-center gap-2">
-                {g.progress < 100 && <button onClick={() => setProgress(g.id, 100)} className="tap h-11 px-4 rounded-xl bg-good-soft text-good text-sm font-bold">{t("Mark done")}</button>}
-                <button onClick={() => setEditing(g)} className="tap h-11 px-4 rounded-xl bg-segment text-sm font-bold">{t("Edit")}</button>
-                <button onClick={async () => { if (await confirm({ title: t("Delete this goal?"), text: g.title })) remove(g.id); }} className="tap h-11 px-3 ml-auto rounded-xl text-sm text-bad font-semibold hover:bg-bad-soft">{t("Delete")}</button>
+              <div className="flex flex-wrap items-center gap-2">
+                {g.progress < 100 && <button onClick={() => setProgress(g.id, 100)} className="tap h-12 px-4 rounded-xl bg-good-soft text-good text-sm font-bold">{t("Mark done")}</button>}
+                <button onClick={() => setEditing(g)} className="tap h-12 px-4 rounded-xl bg-segment text-sm font-bold">{t("Edit")}</button>
+                <button onClick={async () => { if (await confirm({ title: t("Delete this goal?"), text: g.title })) remove(g.id); }} className="tap h-12 px-3 ml-auto rounded-xl text-sm text-bad font-semibold hover:bg-bad-soft">{t("Delete")}</button>
               </div>
             </Card>
           ))}

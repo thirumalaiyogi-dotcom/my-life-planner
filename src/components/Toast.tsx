@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <span className="min-w-0">{t.text}</span>
             {t.action && (
               <button onClick={() => { t.action!.run(); setToasts((all) => all.filter((x) => x.id !== t.id)); }}
-                className="tap shrink-0 h-10 px-4 rounded-xl bg-white/15 font-extrabold text-[#c9c2ff]">{t.action.label}</button>
+                className="tap shrink-0 h-12 px-4 rounded-xl bg-white/15 font-extrabold text-[#a5b4fc]">{t.action.label}</button>
             )}
           </div>
         ))}

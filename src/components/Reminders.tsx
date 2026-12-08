@@ -102,7 +102,7 @@ export default function Reminders() {
       </label>
       <input type="time" value={s[timeKey]} disabled={!s[onKey]} aria-label={t(label)}
         onChange={(e) => e.target.value && save({ ...s, [timeKey]: e.target.value })}
-        className="h-11 rounded-xl border border-line px-2 disabled:opacity-40" />
+        className="h-12 rounded-xl border border-line px-2 disabled:opacity-40" />
     </div>
   );
 
@@ -128,8 +128,8 @@ export default function Reminders() {
           {row("Morning: plan your day", "morning_on", "morning_time")}
           {row("Evening: habit check-in", "evening_on", "evening_time")}
           <div className="flex gap-2">
-            <button onClick={test} className="h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold text-sm">{t("Send a test")}</button>
-            <button onClick={disable} disabled={busy} className="h-11 px-3 ml-auto text-sm text-bad font-semibold">{t("Turn off on this device")}</button>
+            <button onClick={test} className="h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold text-sm">{t("Send a test")}</button>
+            <button onClick={disable} disabled={busy} className="h-12 px-3 ml-auto text-sm text-bad font-semibold">{t("Turn off on this device")}</button>
           </div>
         </>
       )}
@@ -156,7 +156,7 @@ export function ReminderNudge() {
   }
   return (
     <div className="fade-up mt-3.5 bg-surface rounded-3xl p-4 flex items-center gap-3">
-      <span className="size-11 rounded-2xl bg-warn-soft text-streak grid place-items-center shrink-0" aria-hidden="true">
+      <span className="size-12 rounded-2xl bg-warn-soft text-streak grid place-items-center shrink-0" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
       </span>
       <div className="flex-1 min-w-0">
@@ -164,8 +164,8 @@ export function ReminderNudge() {
         <p className="text-xs text-muted">{t("Get a reminder each morning and evening.")}</p>
       </div>
       <div className="flex flex-col items-end gap-1">
-        <a href="/settings#reminders" className="tap h-11 px-4 rounded-xl bg-brand text-white text-sm font-bold grid place-items-center">{t("Turn on")}</a>
-        <button onClick={dismiss} className="text-xs font-semibold text-muted min-h-11 px-2">{t("Not now")}</button>
+        <a href="/settings#reminders" className="tap h-12 px-4 rounded-xl bg-brand text-white text-sm font-bold grid place-items-center">{t("Turn on")}</a>
+        <button onClick={dismiss} className="text-xs font-semibold text-muted min-h-12 px-2">{t("Not now")}</button>
       </div>
     </div>
   );

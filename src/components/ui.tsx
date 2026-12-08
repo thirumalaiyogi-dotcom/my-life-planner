@@ -20,7 +20,7 @@ export function PageHeader({ title, sub, action, back }: { title: string; sub?: 
     <header className="flex items-center justify-between gap-3 mb-5">
       <div className="flex items-center gap-2 min-w-0">
         {back && (
-          <Link href={back} aria-label={t("Back")} className="tap size-11 -ml-2 rounded-full grid place-items-center text-ink hover:bg-segment shrink-0">
+          <Link href={back} aria-label={t("Back")} className="tap size-12 -ml-2 rounded-full grid place-items-center text-ink hover:bg-segment shrink-0">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </Link>
         )}
@@ -64,10 +64,12 @@ export function ComingSoon({ title, items }: { title: string; items: string[] })
 export function SectionTitle({ icon, title, count, action, className = "" }: { icon?: IconName; title: React.ReactNode; count?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
     <div className={`flex items-center justify-between gap-3 mb-3 ${className}`}>
-      <h2 className="text-lg font-bold flex items-center gap-2 min-w-0">
+      <h2 className="flex-1 min-w-0 text-lg font-bold flex items-center gap-2">
         {icon && <span className="size-7 shrink-0 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name={icon} size={16} stroke={2.2} /></span>}
-        <span className="min-w-0">{title}</span>
-        {count != null && <span className="text-muted font-semibold text-base">{count}</span>}
+        <span className="min-w-0 flex flex-wrap items-baseline gap-x-2">
+          <span className="min-w-0">{title}</span>
+          {count != null && <span className="text-muted font-semibold text-base">{count}</span>}
+        </span>
       </h2>
       {action && <div className="shrink-0 whitespace-nowrap">{action}</div>}
     </div>
@@ -113,7 +115,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     <div role="tablist" aria-label={label} className="grid bg-segment rounded-2xl p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map(([k, l]) => (
         <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}
-          className={`tap min-h-11 px-2 rounded-xl text-sm leading-tight ${value === k ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
+          className={`tap min-h-12 px-2 rounded-xl text-sm leading-tight ${value === k ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
           {l}
         </button>
       ))}
@@ -123,7 +125,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 
 /** ‹ date › control for moving between days. */
 export function DayStepper({ label, onPrev, onNext, nextDisabled, sub }: { label: string; onPrev: () => void; onNext: () => void; nextDisabled?: boolean; sub?: React.ReactNode }) {
-  const btn = "tap size-11 rounded-full grid place-items-center text-brand hover:bg-brand-soft disabled:opacity-30";
+  const btn = "tap size-12 rounded-full grid place-items-center text-brand hover:bg-brand-soft disabled:opacity-30";
   return (
     <div className="flex items-center justify-between bg-surface shadow-card rounded-2xl px-1.5 py-1">
       <button onClick={onPrev} aria-label={t("Previous")} className={btn}>
@@ -148,5 +150,19 @@ export function SwitchRow({ on, onChange, label, icon }: { on: boolean; onChange
         <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-5" : ""}`} />
       </span>
     </button>
+  );
+}
+
+/** Two or three tabs that switch between related screens (e.g. Habits | Health). */
+export function SubTabs({ items, current, label }: { items: [string, string][]; current: string; label: string }) {
+  return (
+    <nav aria-label={label} className="grid bg-segment rounded-2xl p-1 mb-5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      {items.map(([href, text]) => (
+        <Link key={href} href={href} aria-current={href === current ? "page" : undefined}
+          className={`tap min-h-12 px-2 rounded-xl text-sm leading-tight grid place-items-center text-center ${href === current ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
+          {text}
+        </Link>
+      ))}
+    </nav>
   );
 }

@@ -91,7 +91,7 @@ export default function LoginPage() {
             <div role="tablist" aria-label={title} className="grid grid-cols-2 bg-segment rounded-2xl p-1">
               {(["login", "signup"] as const).map((m) => (
                 <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); setInfo(null); }}
-                  className={`tap min-h-11 rounded-xl text-sm ${mode === m ? "bg-surface font-bold shadow-card" : "text-muted font-semibold"}`}>
+                  className={`tap min-h-12 rounded-xl text-sm ${mode === m ? "bg-surface font-bold shadow-card" : "text-muted font-semibold"}`}>
                   {t(m === "login" ? "Log in" : "Sign up")}
                 </button>
               ))}
@@ -140,12 +140,12 @@ export default function LoginPage() {
           <div className="flex flex-col items-center gap-2 text-sm">
             {mode === "login" ? (
               <>
-                <button type="button" onClick={() => setMode("reset")} className="text-muted min-h-11">
+                <button type="button" onClick={() => setMode("reset")} className="text-muted min-h-12">
                   {t("Forgot password?")}
                 </button>
               </>
             ) : (
-              <button type="button" onClick={() => setMode("login")} className="text-brand font-semibold min-h-11">
+              <button type="button" onClick={() => setMode("login")} className="text-brand font-semibold min-h-12">
                 {t("Already have an account? Log in")}
               </button>
             )}

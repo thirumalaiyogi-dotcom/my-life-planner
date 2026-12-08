@@ -7,7 +7,7 @@ import FinanceTab from "@/components/track/FinanceTab";
 export default function MoneyPage() {
   return (
     <>
-      <PageHeader title={t("Money")} />
+      <PageHeader title={t("Money & savings")} back="/progress" />
       <FinanceTab />
     </>
   );

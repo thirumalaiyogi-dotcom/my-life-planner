@@ -4,9 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Card, PageHeader } from "@/components/ui";
 import { t } from "@/lib/t";
-import { LangSwitch } from "@/lib/i18n";
 import Reminders from "@/components/Reminders";
-import { TextSizeSwitch, ThemeSwitch } from "@/lib/theme";
 import { useSignOut } from "@/lib/session";
 
 export default function SettingsPage() {
@@ -46,19 +44,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title={t("Settings")} back="/profile" />
-      <Card className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <span className="font-semibold">{t("Language")}</span>
-        <LangSwitch />
-      </Card>
-      <Card className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <span className="font-semibold">{t("Appearance")}</span>
-        <ThemeSwitch />
-      </Card>
-      <Card className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <span className="font-semibold">{t("Text size")}</span>
-        <TextSizeSwitch />
-      </Card>
+      <PageHeader title={t("Reminders & account")} back="/profile" />
       <Reminders />
       <Card className="mb-3">
         <form onSubmit={saveName} className="flex flex-col gap-3">

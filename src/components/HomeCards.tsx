@@ -135,7 +135,7 @@ export function UpcomingDates({ today }: { today: string }) {
   );
 }
 
-const CONFETTI = ["#6558f5", "#a78bfa", "#16a878", "#f59e0b", "#db2777", "#2b8bd6"];
+const CONFETTI = ["#4f46e5", "#818cf8", "#34c759", "#f59e0b", "#db2777", "#2b8bd6"];
 
 /** Confetti burst + message when everything for the day is done. */
 export function Celebrate({ onDone }: { onDone: () => void }) {
@@ -160,5 +160,44 @@ export function Celebrate({ onDone }: { onDone: () => void }) {
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** The single next important date (birthday, exam, trip…) in the coming 60 days. */
+export function NextEvent({ today }: { today: string }) {
+  const [next, setNext] = useState<{ d: ImportantDate; on: string } | null | undefined>(undefined);
+  useEffect(() => {
+    createClient().from("important_dates").select("id,title,kind,start_date,end_date,yearly,remind").then(({ data }) => {
+      const until = addDays(today, 60);
+      const list = ((data ?? []) as ImportantDate[]).map((d) => ({ d, on: nextOccurrence(d, today) }))
+        .filter((x) => x.on >= today && x.on <= until).sort((a, b) => a.on.localeCompare(b.on));
+      setNext(list[0] ?? null);
+    });
+  }, [today]);
+  if (next === undefined) return <div className="skel h-[72px] !rounded-3xl" />;
+  if (!next) {
+    return (
+      <Link href="/planner?tab=dates" className="tap rounded-3xl bg-surface shadow-card p-4 min-h-[72px] flex items-center gap-3">
+        <span className="size-11 shrink-0 rounded-2xl bg-segment text-muted grid place-items-center"><Icon name="calendar" size={20} /></span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-semibold">{t("No events coming up")}</span>
+          <span className="block text-sm text-muted">{t("Add birthdays, exams and trips")}</span>
+        </span>
+        <Icon name="chevron" size={20} className="text-faint" />
+      </Link>
+    );
+  }
+  const n = Math.round((new Date(next.on + "T00:00").getTime() - new Date(today + "T00:00").getTime()) / 86400000);
+  return (
+    <Link href="/planner?tab=dates" className="tap rounded-3xl bg-surface shadow-card p-4 min-h-[72px] flex items-center gap-3">
+      <span className="size-11 shrink-0 rounded-2xl bg-brand-soft grid place-items-center text-xl" aria-hidden="true">{KIND_EMOJI[next.d.kind]}</span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-xs font-semibold text-muted uppercase tracking-wide">{t("Coming up")}</span>
+        <span className="block font-bold truncate">{next.d.title}</span>
+      </span>
+      <span className={`shrink-0 text-sm font-bold px-3 py-1.5 rounded-full ${n <= 1 ? "bg-bad-soft text-bad" : "bg-segment text-ink"}`}>
+        {n === 0 ? t("Today!") : n === 1 ? t("Tomorrow") : t("in {n} days", { n })}
+      </span>
+    </Link>
   );
 }

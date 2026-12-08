@@ -25,7 +25,7 @@ export function Skeleton() {
       {card(<>{bar("8rem", "h-5")}{rows(3)}</>)}
     </>;
   } else if (path.startsWith("/habits")) {
-    body = <>{[0, 1, 2].map((k) => <div key={k}>{card(<><div className="flex items-center gap-3"><div className="skel size-11 !rounded-2xl" /><div className="flex-1 flex flex-col gap-2">{bar("55%")}{bar("30%", "h-2.5")}</div></div><div className="grid grid-cols-7 gap-1">{Array.from({ length: 35 }, (_, j) => <div key={j} className="skel aspect-square !rounded-md" />)}</div></>)}</div>)}</>;
+    body = <>{[0, 1, 2].map((k) => <div key={k}>{card(<><div className="flex items-center gap-3"><div className="skel size-12 !rounded-2xl" /><div className="flex-1 flex flex-col gap-2">{bar("55%")}{bar("30%", "h-2.5")}</div></div><div className="grid grid-cols-7 gap-1">{Array.from({ length: 35 }, (_, j) => <div key={j} className="skel aspect-square !rounded-md" />)}</div></>)}</div>)}</>;
   } else if (path.startsWith("/track")) {
     body = <>{card(<div className="grid grid-cols-3 gap-3">{Array.from({ length: 6 }, (_, i) => <div key={i} className="flex flex-col items-center gap-2"><div className="skel size-20 !rounded-full" />{bar("60%", "h-2.5")}</div>)}</div>)}{card(<div className="skel h-40" />)}</>;
   } else if (path.startsWith("/money") || path.startsWith("/reports")) {

@@ -80,23 +80,23 @@ export default function HabitCard({ habit, index, done, today, value, current, o
     <div className={`rounded-3xl shadow-card overflow-hidden ${selected ? "ring-2" : ""}`} style={{ background: look.bg, ["--tw-ring-color" as string]: look.fg }}>
       <div className="flex items-center gap-3 p-3 bg-surface/70 rounded-3xl shadow-[0_4px_0_rgba(0,0,0,0.04)]">
         <span className="size-12 shrink-0 rounded-full grid place-items-center text-2xl" style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
-        <button onClick={() => { setOpen((o) => !o); onSelect(); }} aria-expanded={open} className="flex-1 min-w-0 text-left min-h-11">
+        <button onClick={() => { setOpen((o) => !o); onSelect(); }} aria-expanded={open} className="flex-1 min-w-0 text-left min-h-12">
           <span className={`block font-extrabold break-words ${finished ? "line-through opacity-60" : ""}`}>{habit.name}</span>
           <span className="block text-xs text-muted">
             {current > 0 ? `🔥 ${t("{n}-day streak", { n: current })}` : habit.days?.length ? habit.days.map((d) => weekdayNames()[d]).join(" · ") : t("Daily habit")}
           </span>
           {habit.cue && <span className="block text-xs font-semibold truncate" style={{ color: look.fg }}>↪ {t("after {x}", { x: habit.cue })}</span>}
         </button>
-        <span className="shrink-0 rounded-2xl px-2.5 py-1 text-center leading-none" style={{ background: look.bg, color: look.fg }}>
+        <span className="shrink-0 rounded-2xl px-2.5 py-1 text-center leading-none hidden min-[360px]:block" style={{ background: look.bg, color: look.fg }}>
           <span className="block text-lg font-extrabold">{thisWeek}×</span>
           <span className="block text-[10px] font-bold uppercase tracking-wide">{t("this week")}</span>
         </span>
-        <button onClick={onEdit} aria-label={t("Edit {x}", { x: habit.name })} className="tap size-11 -mr-1 shrink-0 rounded-full grid place-items-center text-faint hover:bg-segment">
+        <button onClick={onEdit} aria-label={t("Edit {x}", { x: habit.name })} className="tap size-12 -mr-1 shrink-0 rounded-full grid place-items-center text-faint hover:bg-segment">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
         </button>
       </div>
       {open && (
-        <div className={`flex items-center gap-4 p-4 ${index % 2 ? "flex-row-reverse" : ""}`}>
+        <div className={`flex items-center gap-3 p-3 min-[360px]:gap-4 min-[360px]:p-4 ${index % 2 ? "flex-row-reverse" : ""}`}>
           <div className="flex-1 min-w-0 max-w-64"><Heatmap habit={habit} done={done} today={today} fg={look.fg} /></div>
           {due ? <BigDone habit={habit} value={value} fg={look.fg} onChange={onChange} />
             : <span className="w-32 text-center text-sm font-bold text-muted">😌 {t("Rest day")}</span>}

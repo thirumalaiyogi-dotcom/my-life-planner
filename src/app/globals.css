@@ -2,36 +2,37 @@
 
 /* Colours are CSS variables so the whole app can switch between light and dark. */
 :root {
-  --brand: #5b4ef0; --brand-dark: #4b3fd9; --brand-soft: #eeecff; --accent: #a78bfa;
-  --ink: #191a2b; --muted: #5d5f73; --faint: #6b6d86;
-  --canvas: #f8f9fc; --surface: #ffffff; --line: #eceef4; --segment: #eef0f6; --check: #d4d0fb;
-  --streak: #f59e0b; --good: #0e8a62; --warn: #b45309; --bad: #d92d20;
-  --good-soft: #e7f8f1; --warn-soft: #fff6e6; --bad-soft: #fdecea; --water-soft: #e6f2fd;
-  --toast: #191a2b; --water: #1a6db0; --rose: #c8325e;
-  --hero-a: #6558f5; --hero-b: #a78bfa;
+  /* Apple-inspired calm palette: one accent colour, neutral greys, green only for "done". */
+  --brand: #4f46e5; --brand-dark: #4338ca; --brand-soft: #eef0ff; --accent: #818cf8;
+  --ink: #1d1d1f; --muted: #6e6e73; --faint: #86868b;
+  --canvas: #f5f5f7; --surface: #ffffff; --line: #e8e8ed; --segment: #ededf0; --check: #c7c7cc;
+  --streak: #ff9500; --good: #34c759; --good-ink: #1a7a35; --warn: #b25000; --bad: #d70015;
+  --good-soft: #e8f8ec; --warn-soft: #fff4e5; --bad-soft: #fdecee; --water-soft: #e8f2fd;
+  --toast: #1d1d1f; --water: #0a64c2; --rose: #c8325e;
+  --hero-a: #4f46e5; --hero-b: #4f46e5;
   /* Habit colours: soft card background + strong accent. */
-  --hc-violet: #efedff; --hc-violet-s: #6558f5; --hc-green: #e5f7ef; --hc-green-s: #16a878;
-  --hc-blue: #e5f1fc; --hc-blue-s: #2b8bd6; --hc-pink: #fde9f3; --hc-pink-s: #db2777;
-  --hc-amber: #fff3dc; --hc-amber-s: #d97706; --hc-teal: #e0f6f6; --hc-teal-s: #0e9f9a;
-  --shadow: 0 1px 2px rgba(25, 26, 43, 0.04), 0 8px 24px rgba(25, 26, 43, 0.06);
-  --shadow-lg: 0 2px 6px rgba(25, 26, 43, 0.06), 0 24px 60px rgba(25, 26, 43, 0.16);
-  --skel: #eceef4; --skel-hi: #f6f7fb;
+  --hc-violet: #eef0ff; --hc-violet-s: #4f46e5; --hc-green: #e8f8ec; --hc-green-s: #1e8e3e;
+  --hc-blue: #e8f2fd; --hc-blue-s: #0a64c2; --hc-pink: #fdebf3; --hc-pink-s: #c2185b;
+  --hc-amber: #fff4e5; --hc-amber-s: #b25000; --hc-teal: #e3f6f5; --hc-teal-s: #00796b;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.06), 0 20px 48px rgba(0, 0, 0, 0.12);
+  --skel: #ececef; --skel-hi: #f7f7f9;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --brand: #7468f6; --brand-dark: #b3abff; --brand-soft: #262246; --accent: #c4b5fd;
-  --ink: #eef0fa; --muted: #a3a6bd; --faint: #8d90a8;
-  --canvas: #0c0d16; --surface: #161724; --line: #262839; --segment: #1d1f2e; --check: #3d3a6b;
-  --streak: #fbbf24; --good: #34d399; --warn: #f5b14a; --bad: #ff7a6e;
-  --good-soft: #0f2a22; --warn-soft: #332611; --bad-soft: #3a1b1b; --water-soft: #13263a;
-  --toast: #2c2e45; --water: #6cb8f2; --rose: #f472b6;
-  --hero-a: #4a3fd6; --hero-b: #7c5ce0;
-  --hc-violet: #221f42; --hc-violet-s: #8f85ff; --hc-green: #12291f; --hc-green-s: #34d399;
-  --hc-blue: #13263a; --hc-blue-s: #5fb0f0; --hc-pink: #331627; --hc-pink-s: #f472b6;
-  --hc-amber: #33260f; --hc-amber-s: #fbbf24; --hc-teal: #0f2c2b; --hc-teal-s: #2dd4bf;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 60px rgba(0, 0, 0, 0.55);
-  --skel: #1f2131; --skel-hi: #2a2c40;
+  --brand: #6e68ff; --brand-dark: #a5a1ff; --brand-soft: #23224a; --accent: #a5b4fc;
+  --ink: #f5f5f7; --muted: #a1a1a6; --faint: #8e8e93;
+  --canvas: #000000; --surface: #1c1c1e; --line: #2c2c2e; --segment: #2c2c2e; --check: #48484a;
+  --streak: #ff9f0a; --good: #30d158; --good-ink: #30d158; --warn: #ffb340; --bad: #ff6961;
+  --good-soft: #0f2a17; --warn-soft: #33240b; --bad-soft: #3a1414; --water-soft: #0d2540;
+  --toast: #2c2c2e; --water: #64b5ff; --rose: #ff6b9a;
+  --hero-a: #4f46e5; --hero-b: #4f46e5;
+  --hc-violet: #23224a; --hc-violet-s: #a5a1ff; --hc-green: #0f2a17; --hc-green-s: #30d158;
+  --hc-blue: #0d2540; --hc-blue-s: #64b5ff; --hc-pink: #3a1428; --hc-pink-s: #ff6b9a;
+  --hc-amber: #33240b; --hc-amber-s: #ffb340; --hc-teal: #0b2b29; --hc-teal-s: #40e0d0;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.6);
+  --skel: #1c1c1e; --skel-hi: #2c2c2e;
   color-scheme: dark;
 }
 
@@ -77,12 +78,13 @@ html { font-size: 106.25%; -webkit-tap-highlight-color: transparent; }
 /* Text size chosen in Settings. */
 html[data-text="lg"] { font-size: 118.75%; }
 html[data-text="xl"] { font-size: 131.25%; }
+/* Very small phones (320px): a touch smaller base so nothing is cut off. */
+@media (max-width: 359px) { html:not([data-text]) { font-size: 100%; } }
 /* Numbers line up in columns everywhere. */
 body { font-feature-settings: "tnum" 1, "cv11" 1; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
-button, input, select, textarea { font: inherit; }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
 .toast-in { animation: toast-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
@@ -138,8 +140,8 @@ button, input, select, textarea { font: inherit; }
 /* Tamil words are long: smaller hero headings, no letter-spacing. */
 html[lang="ta"] h1.text-3xl, html[lang="ta"] h1.text-4xl { font-size: 1.5rem; line-height: 1.35; }
 html[lang="ta"] [class*="tracking-"] { letter-spacing: 0; }
-html[lang="ta"] nav[aria-label] a { font-size: 0.66rem; letter-spacing: 0; }
-html[lang="ta"] nav[aria-label] a span + * { overflow-wrap: anywhere; }
+html[lang="ta"] .tabbar a { font-size: 0.68rem; letter-spacing: 0; }
+html[lang="ta"] .tabbar a span + * { overflow-wrap: anywhere; }
 
 /* No tiny spinner arrows on number boxes. */
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -162,3 +164,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* Title inside a card (one style everywhere). */
 .card-title { font-weight: 800; font-size: 1.0625rem; line-height: 1.4; display: flex; align-items: center; gap: 0.5rem; }
+
+/* Green text uses a darker shade so it stays readable (the bright green is for fills and ticks). */
+.text-good { color: var(--good-ink); }

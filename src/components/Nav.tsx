@@ -4,22 +4,27 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { t } from "@/lib/t";
+
+/** Short tab labels (Tamil words are long); falls back to the normal word in English. */
+const tn = (label: string) => { const v = t(`nav:${label}`); return v.startsWith("nav:") ? t(label) : v; };
 import Icon, { type IconName } from "./Icon";
 
 type Item = { href: string; label: string; icon: IconName; also?: string[] };
 
-/** Five main tabs. Health, Goals, Reports and Settings open from Profile. */
+/** Five main tabs. Every other screen lives inside one of them. */
 const MAIN: Item[] = [
   { href: "/", label: "Home", icon: "today" },
-  { href: "/habits", label: "Habits", icon: "habits" },
   { href: "/planner", label: "Plan", icon: "planner" },
-  { href: "/money", label: "Money", icon: "wallet" },
-  { href: "/profile", label: "Profile", icon: "user", also: ["/track", "/goals", "/reports", "/settings", "/more"] },
+  { href: "/habits", label: "Habits", icon: "habits", also: ["/track"] },
+  { href: "/progress", label: "Progress", icon: "reports", also: ["/goals", "/money", "/reports"] },
+  { href: "/profile", label: "Profile", icon: "user", also: ["/settings", "/more"] },
 ];
+/** Desktop sidebar also lists the screens inside the tabs. */
 const SECONDARY: Item[] = [
   { href: "/track", label: "Health", icon: "heart" },
   { href: "/goals", label: "Goals", icon: "goals" },
-  { href: "/reports", label: "Reports", icon: "reports" },
+  { href: "/money", label: "Money", icon: "wallet" },
+  { href: "/reports", label: "Reports", icon: "trend" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
@@ -35,7 +40,7 @@ export default function Nav() {
     <>
       {/* Phone and tablet: bottom bar */}
       <nav aria-label={t("Main")}
-        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface/90 backdrop-blur-xl border-t border-line pb-[env(safe-area-inset-bottom)]">
+        className="tabbar md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface/90 backdrop-blur-xl border-t border-line pb-[env(safe-area-inset-bottom)]">
         <ul className="grid grid-cols-5 px-1 pt-1.5 pb-1.5 max-w-xl mx-auto">
           {MAIN.map((it) => {
             const active = isActive(it, false);
@@ -47,7 +52,7 @@ export default function Nav() {
                   <span className={`grid place-items-center h-8 w-12 rounded-full transition-colors ${active ? "bg-brand-soft" : ""}`}>
                     <Icon name={it.icon} size={22} stroke={active ? 2.4 : 2} />
                   </span>
-                  {t(it.label)}
+                  <span className="max-w-full px-0.5">{tn(it.label)}</span>
                 </Link>
               </li>
             );
@@ -61,7 +66,7 @@ export default function Nav() {
           <Image src="/icon.svg" alt="" width={36} height={36} className="rounded-xl" />
           <div><p className="text-[11px] font-bold tracking-[0.15em] text-brand">2027</p><p className="font-extrabold leading-tight">My Life Planner</p></div>
         </div>
-        {[MAIN.slice(0, 4), SECONDARY].map((group, gi) => (
+        {[MAIN, SECONDARY].map((group, gi) => (
           <ul key={gi} className={`flex flex-col gap-1 ${gi ? "mt-6 pt-6 border-t border-line" : ""}`}>
             {group.map((it) => {
               const active = isActive(it, true);

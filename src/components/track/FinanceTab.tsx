@@ -160,7 +160,7 @@ export default function FinanceTab() {
   }
 
   const left = budget - total;
-  const input = "h-11 rounded-xl border border-line bg-surface px-3 outline-none focus:border-brand";
+  const input = "h-12 rounded-xl border border-line bg-surface px-3 outline-none focus:border-brand";
 
   return (
     <div className="flex flex-col gap-3">
@@ -168,9 +168,9 @@ export default function FinanceTab() {
 
       <section className="rounded-[28px] p-5 text-white bg-gradient-to-br from-hero-a to-hero-b shadow-card flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="tap size-10 rounded-full bg-white/15 grid place-items-center text-lg font-bold">‹</button>
+          <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="tap size-12 rounded-full bg-white/15 grid place-items-center text-lg font-bold">‹</button>
           <span className="font-bold">{label}</span>
-          <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="tap size-10 rounded-full bg-white/15 grid place-items-center text-lg font-bold">›</button>
+          <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="tap size-12 rounded-full bg-white/15 grid place-items-center text-lg font-bold">›</button>
         </div>
         <div>
           <p className="text-sm text-white/85 font-medium">{t("Spent this month")}</p>
@@ -218,7 +218,7 @@ export default function FinanceTab() {
           <label className="flex items-center gap-2 h-16 rounded-2xl border-2 border-line bg-surface focus-within:border-brand px-4">
             <span className="text-2xl font-extrabold text-muted">₹</span>
             <input type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)}
-              placeholder="0" aria-label={t("Amount (₹)")} className="flex-1 h-full bg-transparent outline-none text-2xl font-extrabold" />
+              placeholder="0" aria-label={t("Amount (₹)")} className="flex-1 min-w-0 w-full h-full bg-transparent outline-none text-2xl font-extrabold" />
           </label>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-2" role="group" aria-label={t("Category")}>
             {allCategories(mine).map((c) => (
@@ -242,7 +242,7 @@ export default function FinanceTab() {
               </label>
             </div>
           ) : (
-            <button type="button" onClick={() => setDetails(true)} className="text-sm text-brand font-semibold self-start min-h-10">{t("+ Add note or change date")}</button>
+            <button type="button" onClick={() => setDetails(true)} className="text-sm text-brand font-semibold self-start min-h-12">{t("+ Add note or change date")}</button>
           )}
         </form>
       </Card>
@@ -253,15 +253,15 @@ export default function FinanceTab() {
           <ul>
             {expenses.map((e) => (
               <li key={e.id} className="flex items-center gap-3 py-2.5 border-b border-line last:border-b-0">
-                <button onClick={() => setSheet({ exp: e })} aria-label={t("Edit {x}", { x: e.note || t(e.category) })} className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-11">
-                  <span className="size-11 rounded-2xl bg-segment grid place-items-center text-xl shrink-0" aria-hidden="true">{emojiFor(e.category, mine)}</span>
+                <button onClick={() => setSheet({ exp: e })} aria-label={t("Edit {x}", { x: e.note || t(e.category) })} className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-12">
+                  <span className="size-12 rounded-2xl bg-segment grid place-items-center text-xl shrink-0" aria-hidden="true">{emojiFor(e.category, mine)}</span>
                   <span className="flex-1 min-w-0">
                     <span className="block font-semibold truncate">{e.note || t(e.category)}</span>
                     <span className="block text-xs text-muted">{t(e.category)} · {e.spent_on.slice(8)}/{e.spent_on.slice(5, 7)}</span>
                   </span>
                   <span className="font-bold">{inr(e.amount)}</span>
                 </button>
-                <button onClick={() => deleteExpense(e)} aria-label={t("Delete {x}", { x: e.note || t(e.category) })} className="tap size-10 rounded-full grid place-items-center text-faint hover:text-bad hover:bg-bad-soft">
+                <button onClick={() => deleteExpense(e)} aria-label={t("Delete {x}", { x: e.note || t(e.category) })} className="tap size-12 rounded-full grid place-items-center text-faint hover:text-bad hover:bg-bad-soft">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
                 </button>
               </li>
@@ -277,7 +277,7 @@ export default function FinanceTab() {
             {incomes.map((x) => (
               <li key={x.id}>
                 <button onClick={() => setSheet({ inc: x })} className="tap w-full flex items-center gap-3 py-2.5 border-b border-line text-left min-h-14">
-                  <span className="size-11 rounded-2xl bg-good-soft text-good grid place-items-center shrink-0" aria-hidden="true"><Icon name="coins" size={20} /></span>
+                  <span className="size-12 rounded-2xl bg-good-soft text-good grid place-items-center shrink-0" aria-hidden="true"><Icon name="coins" size={20} /></span>
                   <span className="flex-1 min-w-0"><span className="block font-semibold truncate">{t(x.source)}{x.note ? ` · ${x.note}` : ""}</span>
                     <span className="block text-xs text-muted">{x.received_on.slice(8)}/{x.received_on.slice(5, 7)}</span></span>
                   <span className="font-bold text-good">+{inr(x.amount)}</span>
@@ -310,7 +310,7 @@ export default function FinanceTab() {
           <label className="flex-1 flex flex-col gap-1 text-sm font-semibold">{t("Monthly budget (₹)")}
             <input type="number" inputMode="decimal" min="0" value={budgetDraft} onChange={(e) => setBudgetDraft(e.target.value)} placeholder={t("e.g. 20000")} className={input} />
           </label>
-          <button onClick={saveBudget} className="tap h-11 px-4 rounded-xl bg-segment font-bold">{t("Save")}</button>
+          <button onClick={saveBudget} className="tap h-12 px-4 rounded-xl bg-segment font-bold">{t("Save")}</button>
         </div>
       </Card>
 
@@ -326,15 +326,15 @@ export default function FinanceTab() {
             <div className="flex gap-2">
               <input type="number" inputMode="decimal" placeholder={t("Add ₹")} value={addTo[g.id] ?? ""} aria-label={`${t("Add ₹")} · ${g.title}`}
                 onChange={(e) => setAddTo((p) => ({ ...p, [g.id]: e.target.value }))} className={`${input} w-28`} />
-              <button onClick={() => addToSaving(g)} className="tap h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Add")}</button>
-              <button onClick={() => deleteSaving(g)} className="h-11 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
+              <button onClick={() => addToSaving(g)} className="tap h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Add")}</button>
+              <button onClick={() => deleteSaving(g)} className="h-12 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
             </div>
           </div>
         ))}
         <form onSubmit={addSaving} className="flex gap-2 flex-wrap">
           <input value={sTitle} onChange={(e) => setSTitle(e.target.value)} placeholder={t("New goal, e.g. Emergency fund")} maxLength={120} aria-label={t("Savings goal name")} className={`${input} flex-1 min-w-40`} />
           <input type="number" inputMode="decimal" min="1" value={sTarget} onChange={(e) => setSTarget(e.target.value)} placeholder={t("Target ₹")} aria-label={t("Target amount")} className={`${input} w-28`} />
-          <button className="h-11 px-4 rounded-xl bg-brand text-white font-bold">{t("Add")}</button>
+          <button className="h-12 px-4 rounded-xl bg-brand text-white font-bold">{t("Add")}</button>
         </form>
       </Card>
     </div>

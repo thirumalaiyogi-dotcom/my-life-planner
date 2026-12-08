@@ -13,6 +13,7 @@ import ImportantDates, { KIND_COLOR, datesOn } from "@/components/ImportantDates
 import type { ImportantDate } from "@/lib/types";
 import { DURATIONS } from "@/components/TaskSheet";
 import TaskRow from "@/components/TaskRow";
+import CarryOver from "@/components/CarryOver";
 import { Card, DayStepper, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { getLang, locale, t } from "@/lib/t";
@@ -28,7 +29,7 @@ function mondayOf(iso: string) {
 
 export default function PlannerPage() {
   const [date, setDate] = useState(todayISO);
-  const { tasks, loading, error, update, add, remove } = useTasks(date);
+  const { tasks, loading, error, update, add, remove, reload } = useTasks(date);
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
   const [time, setTime] = useState("");
@@ -119,8 +120,8 @@ export default function PlannerPage() {
     <>
       <PageHeader title={t("Plan")} sub={formatLong(date)} action={
         <div className="flex items-center gap-2 shrink-0">
-          {!isToday && <button onClick={() => setDate(today)} className="tap h-10 px-4 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>}
-          <button onClick={() => setSearching(true)} aria-label={t("Search tasks")} className="tap size-11 rounded-full bg-surface shadow-card grid place-items-center text-ink">
+          {!isToday && <button onClick={() => setDate(today)} className="tap h-12 px-4 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>}
+          <button onClick={() => setSearching(true)} aria-label={t("Search tasks")} className="tap size-12 rounded-full bg-surface shadow-card grid place-items-center text-ink">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           </button>
         </div>} />
@@ -166,6 +167,7 @@ export default function PlannerPage() {
       </div>
 
       {tab === "dates" ? <ImportantDates list={dates} onChange={() => setDatesVer((v) => v + 1)} /> : (<>
+      {isToday && <div className="mb-4"><CarryOver today={today} onMoved={reload} /></div>}
       <Card className="mb-4">
         <form onSubmit={submit} className="flex flex-col gap-3">
           <div className="flex gap-2">
@@ -175,19 +177,19 @@ export default function PlannerPage() {
             <button disabled={!title.trim()} aria-label={t("Add")} className="tap size-12 rounded-xl bg-brand text-white grid place-items-center shrink-0 disabled:opacity-50"><Icon name="plus" /></button>
           </div>
           <div className="flex flex-wrap gap-2 items-center">
-            <fieldset className="flex gap-1.5">
+            <fieldset className="flex flex-wrap gap-1.5">
               <legend className="sr-only">{t("Priority")}</legend>
               {(["high", "medium", "low"] as Priority[]).map((p) => (
                 <button key={p} type="button" onClick={() => setPriority(p)} aria-pressed={priority === p}
-                  className={`tap h-10 px-3 rounded-full text-sm font-semibold ${priority === p ? "bg-ink text-surface" : "bg-segment text-muted"}`}>
+                  className={`tap h-12 px-3.5 rounded-full text-sm font-semibold capitalize ${priority === p ? "bg-ink text-surface" : "bg-segment text-muted"}`}>
                   {t(p)}
                 </button>
               ))}
             </fieldset>
             <label className="flex items-center gap-2 text-sm text-muted">{t("Time")}
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-10 rounded-xl border border-line bg-surface px-2 text-ink" />
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-12 rounded-xl border border-line bg-surface px-2 text-ink" />
             </label>
-            {!more && <button type="button" onClick={() => setMore(true)} className="text-sm text-brand font-semibold min-h-10">{t("+ Duration / repeat / reminder")}</button>}
+            {!more && <button type="button" onClick={() => setMore(true)} className="text-sm text-brand font-semibold min-h-12">{t("+ Duration / repeat / reminder")}</button>}
           </div>
           {more && (
             <div className="flex flex-col gap-3">

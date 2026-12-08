@@ -9,14 +9,12 @@ import { useGoals } from "@/hooks/useGoals";
 import { formatLong, greeting, isDue, missedLast, todayISO, weekdayNames } from "@/lib/dates";
 import type { TimeOfDay } from "@/lib/types";
 import { habitLook } from "@/lib/habitLook";
-import CarryOver from "@/components/CarryOver";
-import { Celebrate, HealthCards, QuickActions, UpcomingDates, WeekStrip, useTodayHealth } from "@/components/HomeCards";
-import { METRICS, useTrackerGoals } from "@/lib/trackers";
+import { Celebrate, NextEvent } from "@/components/HomeCards";
 import TaskRow from "@/components/TaskRow";
-import CountUp from "@/components/CountUp";
 import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
-import { Card, EmptyState, LoadingRows, ProgressBar, SectionTitle } from "@/components/ui";
+import QuickAdd from "@/components/QuickAdd";
+import { Card, EmptyState, LoadingRows, SectionTitle } from "@/components/ui";
 import Onboarding from "@/components/Onboarding";
 import { ReminderNudge } from "@/components/Reminders";
 import { t } from "@/lib/t";
@@ -26,43 +24,25 @@ function readFlag() {
   try { return localStorage.getItem(ONBOARD_KEY) === "1"; } catch { return false; }
 }
 
+/** Today's completion as a calm ring (Apple Activity style, one colour). */
 function Ring({ pct }: { pct: number }) {
-  const c = 2 * Math.PI * 40;
+  const c = 2 * Math.PI * 42;
+  const done = pct >= 100;
   return (
-    <svg width="92" height="92" viewBox="0 0 96 96" role="img" aria-label={`${pct}%`} className="shrink-0">
-      <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="10" />
-      <circle cx="48" cy="48" r="40" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round"
-        strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 48 48)" style={{ transition: "stroke-dasharray 600ms ease" }} />
-      <text x="48" y="55" textAnchor="middle" fontSize="21" fontWeight="800" fill="#fff">{pct}%</text>
+    <svg viewBox="0 0 104 104" role="img" aria-label={t("{n}% done today", { n: pct })} className="shrink-0 size-20 min-[360px]:size-[104px]">
+      <circle cx="52" cy="52" r="42" fill="none" stroke="var(--segment)" strokeWidth="12" />
+      <circle cx="52" cy="52" r="42" fill="none" stroke={done ? "var(--good)" : "var(--brand)"} strokeWidth="12" strokeLinecap="round"
+        strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 52 52)" style={{ transition: "stroke-dasharray 700ms cubic-bezier(0.32,0.72,0,1)" }} />
+      <text x="52" y="60" textAnchor="middle" fontSize="24" fontWeight="800" fill="var(--ink)">{pct}%</text>
     </svg>
   );
 }
 
 const TIME_LABEL: Record<TimeOfDay, string> = { morning: "Morning", afternoon: "Afternoon", evening: "Evening", any: "Any time" };
 
-/** A short line of encouragement that changes every day. */
-const QUOTES = [
-  "Small steps every day add up to big results.",
-  "Done is better than perfect.",
-  "You don't have to be great to start, but you have to start to be great.",
-  "Focus on progress, not perfection.",
-  "One good habit can change your whole day.",
-  "Discipline is choosing what you want most over what you want now.",
-  "Your future is created by what you do today.",
-  "Be proud of how far you have come.",
-  "Start where you are. Use what you have. Do what you can.",
-  "A little progress each day is still progress.",
-];
-function quoteOfDay(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  const n = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
-  return QUOTES[n % QUOTES.length];
-}
-
 export default function TodayPage() {
   const today = todayISO();
-  const { tasks, loading: tLoading, update, add, remove, reload: reloadTasks } = useTasks(today);
-  const [draft, setDraft] = useState("");
+  const { tasks, loading: tLoading, update, remove, reload: reloadTasks } = useTasks(today);
   const { habits: allHabits, stats, valueOn, setValue, loading: hLoading, reload: reloadHabits } = useHabits();
   const habits = allHabits.filter((h) => isDue(h.days, today));
   const notToday = allHabits.length - habits.length;
@@ -84,13 +64,12 @@ export default function TodayPage() {
   }, []);
 
   const doneTasks = tasks.filter((t) => t.done).length;
-  const top = tasks.filter((x) => x.starred);
-  const rest = tasks.filter((x) => !x.starred);
+  // Important (starred) tasks first, finished ones last.
+  const ordered = [...tasks].sort((x, y) => Number(x.done) - Number(y.done) || Number(!!y.starred) - Number(!!x.starred));
   const doneHabits = habits.filter((h) => valueOn(h.id, today) >= h.target).length;
   const total = tasks.length + habits.length;
   const pct = total ? Math.round(((doneTasks + doneHabits) / total) * 100) : 0;
   const bestStreak = habits.reduce((m, h) => Math.max(m, stats[h.id]?.current ?? 0), 0);
-  const topGoals = [...goals].sort((a, b) => ["year", "month", "week", "day"].indexOf(a.period) - ["year", "month", "week", "day"].indexOf(b.period)).slice(0, 3);
   const loading = tLoading || hLoading || gLoading;
   const showOnboarding = !loading && !onboarded && allHabits.length === 0 && goals.length === 0 && tasks.length === 0;
 
@@ -101,26 +80,7 @@ export default function TodayPage() {
     reloadGoals();
   }
 
-  async function quickAdd(e: React.FormEvent) {
-    e.preventDefault();
-    const title = draft.trim();
-    if (!title) return;
-    setDraft("");
-    await add({ title, priority: "medium", start_time: null });
-  }
-
   const allDone = total > 0 && doneTasks + doneHabits === total;
-
-  // Day score: tasks, planned habits and health (water + sleep) together.
-  const health = useTodayHealth(today);
-  const { goal: trackerGoal } = useTrackerGoals();
-  const waterGoal = trackerGoal(METRICS[0]);
-  const parts: [number, number][] = [];
-  if (tasks.length) parts.push([doneTasks / tasks.length, 4]);
-  if (habits.length) parts.push([doneHabits / habits.length, 4]);
-  parts.push([Math.min(1, health.water / waterGoal) * 0.6 + (health.sleep > 0 ? 0.4 : 0), 2]);
-  const score = Math.round((parts.reduce((s, [v, w]) => s + v * w, 0) / parts.reduce((s, [, w]) => s + w, 0)) * 100);
-  const focusToday = tasks.reduce((s, x) => s + (x.focus_min ?? 0), 0);
 
   // Celebrate once when the last item of the day gets ticked.
   const [prevAll, setPrevAll] = useState<boolean | null>(null);
@@ -129,95 +89,75 @@ export default function TodayPage() {
     if (prevAll === false && allDone) setParty(true);
     setPrevAll(allDone);
   }
-  const perfect = (iso: string) => {
-    const due = allHabits.filter((h) => isDue(h.days, iso));
-    return due.length > 0 && due.every((h) => stats[h.id]?.done.has(iso));
-  };
-  const more = "tap text-sm font-bold text-brand min-h-11 px-3 -mr-3 rounded-xl grid place-items-center hover:bg-brand-soft";
+  const more = "tap text-sm font-bold text-brand min-h-12 px-3 -mr-3 rounded-xl grid place-items-center hover:bg-brand-soft";
 
   return (
     <>
-      <header className="flex items-center justify-between gap-3 mb-5">
+      <header className="mb-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm text-muted font-medium">{formatLong(today)}</p>
-          <h1 className="text-[1.65rem] leading-tight font-extrabold tracking-tight">{greeting()}{name ? `, ${name}` : ""} 👋</h1>
+          <p className="text-sm text-muted font-semibold">{formatLong(today)}</p>
+          <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">{greeting()}{name ? `, ${name}` : ""}</h1>
         </div>
-        <QuickActions onAdd={() => document.getElementById("quick-task")?.focus()} />
+        <QuickAdd onTaskAdded={reloadTasks} onHabitAdded={reloadHabits} />
       </header>
 
-      <WeekStrip today={today} perfect={perfect} />
       {party && <Celebrate onDone={() => setParty(false)} />}
-
       {showOnboarding && <div className="mb-4"><Onboarding name={name} onDone={finishOnboarding} /></div>}
 
-      <section className="rounded-[28px] p-5 text-white bg-gradient-to-br from-hero-a to-hero-b shadow-card flex items-center gap-5">
-        <Ring pct={pct} />
-        <div className="flex flex-col gap-1 min-w-0">
-          <span className="text-sm text-white/85 font-medium">{t("Today's progress")}</span>
-          <span className="text-xl font-extrabold leading-snug">
-            {total === 0 ? t("Add a task or a habit to get started") : allDone ? t("All done! 🎉") : t("{a} of {b} done", { a: doneTasks + doneHabits, b: total })}
-          </span>
-          {bestStreak > 0 && <span className="text-sm font-semibold text-white/95 flex items-center gap-1"><Icon name="flame" size={15} fill stroke={1.5} className="text-[#fde68a]" />{t("{n}-day streak", { n: bestStreak })}</span>}
-          <span className="mt-1 self-start rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs font-bold flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-[#5eead4]" aria-hidden="true" />{t("Day score")}: <CountUp value={score} />
-          </span>
-        </div>
-      </section>
-
-      <UpcomingDates today={today} />
-
-      <HealthCards water={health.water} sleep={health.sleep} setWater={health.setWater} focusMin={focusToday} waterGoal={waterGoal} />
-
-      <p className="mt-4 px-1 text-sm text-muted italic">“{t(quoteOfDay(today))}”</p>
+      <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
+        <Card className="flex items-center gap-4 min-[360px]:gap-5 !p-5">
+          <Ring pct={pct} />
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-sm text-muted font-semibold">{t("Today's progress")}</span>
+            <span className="text-xl font-extrabold leading-snug">
+              {total === 0 ? t("Tap + Add to plan your day") : allDone ? t("All done! Great job") : t("{a} of {b} done", { a: doneTasks + doneHabits, b: total })}
+            </span>
+            {bestStreak > 0 && (
+              <span className="text-sm font-semibold text-muted flex items-center gap-1.5">
+                <Icon name="flame" size={16} fill stroke={1.5} className="text-streak" />{t("{n}-day streak", { n: bestStreak })}
+              </span>
+            )}
+          </div>
+        </Card>
+        <NextEvent today={today} />
+      </div>
 
       {!showOnboarding && !loading && total > 0 && <ReminderNudge />}
-
-      <form onSubmit={quickAdd} className="mt-4 flex gap-2">
-        <label className="sr-only" htmlFor="quick-task">{t("New task")}</label>
-        <input id="quick-task" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={200} placeholder={t("Add a task for today…")}
-          className="flex-1 min-w-0 h-14 rounded-2xl bg-surface shadow-card border border-line px-4 text-base outline-none focus:border-brand" />
-        <button aria-label={t("Add")} disabled={!draft.trim()} className="tap size-14 rounded-2xl bg-brand text-white grid place-items-center shrink-0 disabled:opacity-50">
-          <Icon name="plus" size={26} />
-        </button>
-      </form>
-
-      <CarryOver today={today} onMoved={reloadTasks} />
-
-      {!loading && tasks.length > 0 && (
-        <section className="mt-6">
-          <SectionTitle icon="star" title={t("Today's top 3")} />
-          <Card className="py-1.5">
-            {top.length === 0 ? (
-              <p className="text-sm text-muted py-3">{t("Tap ☆ on up to 3 tasks that matter most today. Do the hardest one first.")}</p>
-            ) : (
-              <ul>
-                {top.map((task) => (
-                  <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
-                    onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
-                ))}
-              </ul>
-            )}
-          </Card>
-        </section>
-      )}
 
       {loading ? <div className="mt-6"><LoadingRows rows={4} /></div> : (
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start [&>section]:min-w-0">
           <section>
-            <SectionTitle icon="habits" title={t("Habits")} count={`${doneHabits}/${habits.length}`}
-              action={<Link href="/habits" className={more}>{allHabits.length ? t("Manage") : t("+ New habit")}</Link>} />
+            <SectionTitle icon="check" title={t("Today's tasks")} count={tasks.length ? `${doneTasks}/${tasks.length}` : undefined}
+              action={<Link href="/planner" className={more}>{t("See all")}</Link>} />
+            <Card className="py-1.5">
+              {tasks.length === 0 ? (
+                <EmptyState icon="check" title={t("No tasks for today")} text={t("Tap + Add below to add homework, study time or anything you need to do.")} />
+              ) : (
+                <ul>
+                  {ordered.map((task) => (
+                    <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
+                      onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </section>
+
+          <section>
+            <SectionTitle icon="habits" title={t("Daily habits")} count={habits.length ? `${doneHabits}/${habits.length}` : undefined}
+              action={<Link href="/habits" className={more}>{allHabits.length ? t("See all") : t("+ New habit")}</Link>} />
             <Card className="py-1.5">
               {habits.length === 0 && notToday > 0 ? (
                 <EmptyState icon="moon" title={t("No habits planned for today.")} text={t("{n} habits are set for other days.", { n: notToday })} />
               ) : habits.length === 0 ? (
                 <EmptyState icon="leaf" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
-                  action={<Link href="/habits" className="tap mt-1 h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold grid place-items-center">{t("Create one")}</Link>} />
+                  action={<Link href="/habits" className="tap mt-1 h-12 px-5 rounded-xl bg-brand-soft text-brand font-bold grid place-items-center">{t("Create one")}</Link>} />
               ) : (
                 <div>
                   {groups.map(([key, list]) => (
                     <div key={key}>
                       {groups.length > 1 && (
-                        <p className={`text-xs font-bold uppercase tracking-wide pt-3 pb-1 ${key === nowPart ? "text-brand" : "text-faint"}`}>
+                        <p className={`text-xs font-bold uppercase tracking-wide pt-3 pb-1 ${key === nowPart ? "text-brand" : "text-muted"}`}>
                           {t(TIME_LABEL[key])}{key === nowPart ? ` · ${t("now")}` : ""}
                         </p>
                       )}
@@ -227,16 +167,17 @@ export default function TodayPage() {
                           const st = stats[h.id];
                           const streak = st?.current ?? 0;
                           const slip = st && missedLast(st.done, today, h.days);
+                          const look = habitLook(h, allHabits.indexOf(h));
                           return (
-                            <li key={h.id} className="flex items-center gap-3 min-h-16 py-2 border-b border-line last:border-b-0">
-                              <span className="size-11 shrink-0 rounded-2xl grid place-items-center text-xl" style={{ background: habitLook(h, allHabits.indexOf(h)).bg }} aria-hidden="true">{habitLook(h, allHabits.indexOf(h)).emoji}</span>
-                              <span className="flex-1 min-w-0">
-                                <span className={`block font-bold truncate ${done ? "text-faint line-through" : ""}`}>{h.name}</span>
+                            <li key={h.id} className="item-in flex flex-wrap items-center gap-x-3 gap-y-2 min-h-16 py-2 border-b border-line last:border-b-0">
+                              <span className="size-11 shrink-0 rounded-2xl grid place-items-center text-xl" style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
+                              <span className="flex-1 basis-32 min-w-0">
+                                <span className={`block font-semibold truncate ${done ? "text-faint line-through" : ""}`}>{h.name}</span>
                                 {h.cue && <span className="block text-xs text-brand font-semibold truncate">↪ {t("after {x}", { x: h.cue })}</span>}
                                 {slip && !done ? <span className="block text-xs font-semibold text-warn">{t("Missed last time. Don't miss twice!")}</span>
                                   : <span className="block text-xs text-muted">{streak > 0 ? `🔥 ${t("{n}-day streak", { n: streak })}` : h.days?.length ? h.days.map((d) => weekdayNames()[d]).join(" · ") : t("Daily habit")}</span>}
                               </span>
-                              <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
+                              <span className="ml-auto"><HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} /></span>
                             </li>
                           );
                         })}
@@ -247,44 +188,9 @@ export default function TodayPage() {
               )}
             </Card>
           </section>
-
-          <section>
-            <SectionTitle icon="check" title={t("Tasks")} count={`${doneTasks}/${tasks.length}`}
-              action={<Link href="/planner" className={more}>{t("Plan")}</Link>} />
-            <Card className="py-1.5">
-              {tasks.length === 0 ? (
-                <EmptyState icon="check" title={t("No tasks yet.")} text={t("Type a task in the box above and tap +.")} />
-              ) : rest.length === 0 ? (
-                <p className="text-sm text-muted py-3">{t("All your tasks are in the top 3.")}</p>
-              ) : (
-                <ul>
-                  {rest.map((task) => (
-                    <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
-                      onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
-                  ))}
-                </ul>
-              )}
-            </Card>
-          </section>
-
-          {topGoals.length > 0 && (
-            <section className="lg:col-span-2">
-              <SectionTitle icon="target" title={t("Goals")} action={<Link href="/goals" className={more}>{t("All goals")}</Link>} />
-              <Card className="flex flex-col gap-4">
-                {topGoals.map((g) => (
-                  <div key={g.id} className="flex flex-col gap-1.5">
-                    <div className="flex justify-between text-sm gap-2">
-                      <span className="font-semibold min-w-0 break-words">{g.title}</span>
-                      <span className={`shrink-0 font-bold ${g.progress >= 100 ? "text-good" : "text-muted"}`}>{g.progress}%</span>
-                    </div>
-                    <ProgressBar value={g.progress} label={g.title} color={g.progress >= 100 ? "bg-good" : "bg-brand"} />
-                  </div>
-                ))}
-              </Card>
-            </section>
-          )}
         </div>
       )}
+
     </>
   );
 }

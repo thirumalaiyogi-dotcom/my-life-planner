@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { addDays, formatLong, todayISO } from "@/lib/dates";
-import { Card, DayStepper, PageHeader, SectionTitle } from "@/components/ui";
+import { Card, DayStepper, PageHeader, SectionTitle, SubTabs } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import { METRICS, useTrackerGoals, type Metric } from "@/lib/trackers";
@@ -41,7 +41,8 @@ export default function HealthPage() {
 
   return (
     <>
-      <PageHeader title={t("Health & growth")} back="/profile" />
+      <PageHeader title={t("Habits")} />
+      <SubTabs label={t("Habits")} current="/track" items={[["/habits", t("Daily habits")], ["/track", t("Health & growth")]]} />
       <div className="mb-3">
         <DayStepper label={isToday ? t("Today") : formatLong(date)} onPrev={() => setDate((d) => addDays(d, -1))} onNext={() => setDate((d) => addDays(d, 1))} nextDisabled={isToday}
           sub={!isToday && <button onClick={() => setDate(todayISO())} className="text-xs text-brand font-semibold">{t("Back to today")}</button>} />
@@ -76,7 +77,7 @@ export default function HealthPage() {
               className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
           </>
         ) : (
-          <button onClick={() => setReflect(true)} className="self-start text-sm text-brand font-semibold min-h-10">+ {t("Daily reflection")}</button>
+          <button onClick={() => setReflect(true)} className="self-start text-sm text-brand font-semibold min-h-12">+ {t("Daily reflection")}</button>
         )}
       </Card>
 

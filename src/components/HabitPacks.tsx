@@ -11,6 +11,10 @@ const h = (name: string, time_of_day: TimeOfDay, target = 1, unit: string | null
 
 /** Ready-made habit sets. Each habit starts tiny (2-minute rule) so it is easy to begin. */
 const PACKS: { emoji: string; title: string; text: string; habits: H[] }[] = [
+  { emoji: "🎒", title: "Student", text: "Homework, study time and good sleep.", habits: [
+    h("Finish today's homework", "evening", 1, null, "I come home from school"), h("Study for 1 hour", "evening"),
+    h("Revise today's lessons", "evening", 1, null, "dinner"), h("Pack my school bag", "evening"), h("Sleep by 10 pm", "evening"),
+  ] },
   { emoji: "🌅", title: "Morning routine", text: "Start the day calm and fresh.", habits: [
     h("Wake up by 6 am", "morning"), h("Drink a glass of water", "morning", 1, null, "I wake up"),
     h("Stretch for 5 minutes", "morning", 1, null, "I drink water"), h("Write 3 things I'm grateful for", "morning"),
