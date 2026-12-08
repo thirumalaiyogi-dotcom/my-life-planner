@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { todayISO, toISODate } from "@/lib/dates";
-import { CATEGORIES, CATEGORY_COLORS, CATEGORY_EMOJI, inr } from "@/lib/money";
+import { CATEGORY_COLORS, inr } from "@/lib/money";
+import { CategorySheet, ExpenseSearch, ExpenseSheet, IncomeSheet, SavingSheet, allCategories, emojiFor,
+  type Expense, type Income, type MyCategory, type Saving } from "./MoneySheets";
 import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/components/Confirm";
 import { Card, EmptyState, ProgressBar } from "@/components/ui";
 import { locale, t } from "@/lib/t";
 
-type Expense = { id: string; spent_on: string; amount: number; category: string; note: string | null };
-type Saving = { id: string; title: string; target: number; saved: number };
 
 function monthBounds(month: string) {
   const [y, m] = month.split("-").map(Number);
@@ -24,6 +24,9 @@ export default function FinanceTab() {
   const [budgetDraft, setBudgetDraft] = useState("");
   const [savings, setSavings] = useState<Saving[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [incomes, setIncomes] = useState<Income[]>([]);
+  const [mine, setMine] = useState<MyCategory[]>([]);
+  const [sheet, setSheet] = useState<null | "cats" | "search" | "income" | { exp: Expense } | { inc: Income } | { sav: Saving }>(null);
 
   const [amount, setAmount] = useState("");
   const [details, setDetails] = useState(false);
@@ -40,12 +43,16 @@ export default function FinanceTab() {
 
   const load = useCallback(async () => {
     const supabase = createClient();
-    const [e, b, s] = await Promise.all([
+    const [e, b, s, inc, cats] = await Promise.all([
       supabase.from("expenses").select("id,spent_on,amount,category,note").gte("spent_on", start).lte("spent_on", end).order("spent_on", { ascending: false }).order("created_at", { ascending: false }),
       supabase.from("budgets").select("amount").eq("month", start).maybeSingle(),
       supabase.from("savings_goals").select("id,title,target,saved").order("created_at"),
+      supabase.from("incomes").select("id,received_on,amount,source,note").gte("received_on", start).lte("received_on", end).order("received_on", { ascending: false }),
+      supabase.from("expense_categories").select("id,name,emoji").order("created_at"),
     ]);
-    const err = e.error ?? b.error ?? s.error;
+    const err = e.error ?? b.error ?? s.error ?? inc.error ?? cats.error;
+    setIncomes((inc.data ?? []).map((x) => ({ ...x, amount: Number(x.amount) })));
+    setMine(cats.data ?? []);
     if (err) setError(err.message);
     setExpenses((e.data ?? []).map((x) => ({ ...x, amount: Number(x.amount) })));
     const bud = Number(b.data?.amount ?? 0);
@@ -60,6 +67,7 @@ export default function FinanceTab() {
   }, [load]);
 
   const total = expenses.reduce((s, e) => s + e.amount, 0);
+  const income = incomes.reduce((s, e) => s + e.amount, 0);
   const byCategory = useMemo(() => {
     const m = new Map<string, number>();
     expenses.forEach((e) => m.set(e.category, (m.get(e.category) ?? 0) + e.amount));
@@ -78,10 +86,37 @@ export default function FinanceTab() {
     else load();
   }
 
-  async function deleteExpense(id: string, label: string) {
-    if (!(await confirm({ title: t("Delete this expense?"), text: label }))) return;
-    setExpenses((p) => p.filter((e) => e.id !== id));
-    await createClient().from("expenses").delete().eq("id", id);
+  /** Delete a row, then offer Undo (puts the same row back). */
+  async function removeRow<T extends { id: string }>(table: string, row: T, msg: string) {
+    await createClient().from(table).delete().eq("id", row.id);
+    load();
+    toast(msg, "success", { label: t("Undo"), run: async () => { await createClient().from(table).insert(row); load(); } });
+  }
+
+  async function deleteExpense(e: Expense, ask = true) {
+    if (ask && !(await confirm({ title: t("Delete this expense?"), text: `${e.note || t(e.category)} · ${inr(e.amount)}` }))) return;
+    setExpenses((p) => p.filter((x) => x.id !== e.id));
+    removeRow("expenses", e, t("Expense deleted"));
+  }
+
+  async function saveExpense(id: string, patch: Partial<Expense>) {
+    const { error } = await createClient().from("expenses").update(patch).eq("id", id);
+    if (error) return setError(error.message);
+    load();
+  }
+
+  async function saveIncome(id: string | null, row: Omit<Income, "id">) {
+    const supabase = createClient();
+    const { error } = id ? await supabase.from("incomes").update(row).eq("id", id) : await supabase.from("incomes").insert(row);
+    if (error) return setError(error.message);
+    if (!id) toast(t("Income added"));
+    if (row.received_on.slice(0, 7) !== month) setMonth(row.received_on.slice(0, 7));
+    else load();
+  }
+
+  async function saveSaving(id: string, patch: Partial<Saving>) {
+    await createClient().from("savings_goals").update(patch).eq("id", id);
+    load();
   }
 
   async function saveBudget() {
@@ -111,10 +146,10 @@ export default function FinanceTab() {
     await createClient().from("savings_goals").update({ saved }).eq("id", g.id);
   }
 
-  async function deleteSaving(id: string, label: string) {
-    if (!(await confirm({ title: t("Delete this savings goal?"), text: label }))) return;
-    setSavings((p) => p.filter((x) => x.id !== id));
-    await createClient().from("savings_goals").delete().eq("id", id);
+  async function deleteSaving(g: Saving) {
+    if (!(await confirm({ title: t("Delete this savings goal?"), text: g.title }))) return;
+    setSavings((p) => p.filter((x) => x.id !== g.id));
+    removeRow("savings_goals", g, t("Savings goal deleted"));
   }
 
   function shiftMonth(n: number) {
@@ -139,6 +174,12 @@ export default function FinanceTab() {
           <p className="text-sm text-white/85 font-medium">{t("Spent this month")}</p>
           <p className="text-4xl font-extrabold tracking-tight">{inr(total)}</p>
         </div>
+        {income > 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-2xl bg-white/15 px-3 py-2"><p className="text-xs text-white/85">{t("Income")}</p><p className="font-extrabold">{inr(income)}</p></div>
+            <div className="rounded-2xl bg-white/15 px-3 py-2"><p className="text-xs text-white/85">{income - total < 0 ? t("Overspent") : t("Left")}</p><p className="font-extrabold">{inr(Math.abs(income - total))}</p></div>
+          </div>
+        )}
         {budget > 0 && (
           <>
             <div className="h-2.5 rounded-full bg-white/25 overflow-hidden" role="progressbar" aria-label={t("Budget used")} aria-valuenow={Math.round((total / budget) * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -151,6 +192,23 @@ export default function FinanceTab() {
         )}
       </section>
 
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={() => setSheet("income")} className="tap h-12 rounded-2xl bg-surface shadow-card font-bold text-sm flex items-center justify-center gap-2"><span aria-hidden="true">💰</span>{t("Add income")}</button>
+        <button onClick={() => setSheet("search")} className="tap h-12 rounded-2xl bg-surface shadow-card font-bold text-sm flex items-center justify-center gap-2"><span aria-hidden="true">🔍</span>{t("Search")}</button>
+      </div>
+
+      {sheet === "cats" && <CategorySheet mine={mine} onClose={() => setSheet(null)} onChange={load} />}
+      {sheet === "search" && <ExpenseSearch mine={mine} onClose={() => setSheet(null)} />}
+      {sheet === "income" && <IncomeSheet onClose={() => setSheet(null)} onSave={(row) => saveIncome(null, row)} />}
+      {sheet && typeof sheet === "object" && "exp" in sheet && (
+        <ExpenseSheet exp={sheet.exp} mine={mine} onClose={() => setSheet(null)} onSave={(p) => saveExpense(sheet.exp.id, p)} onDelete={() => deleteExpense(sheet.exp, false)} />
+      )}
+      {sheet && typeof sheet === "object" && "inc" in sheet && (
+        <IncomeSheet inc={sheet.inc} onClose={() => setSheet(null)} onSave={(row) => saveIncome(sheet.inc.id, row)}
+          onDelete={() => { setIncomes((p) => p.filter((x) => x.id !== sheet.inc.id)); removeRow("incomes", sheet.inc, t("Income deleted")); }} />
+      )}
+      {sheet && typeof sheet === "object" && "sav" in sheet && <SavingSheet g={sheet.sav} onClose={() => setSheet(null)} onSave={(p) => saveSaving(sheet.sav.id, p)} />}
+
       <Card>
         <h2 className="font-bold mb-1">{t("Add expense")}</h2>
         <p className="text-sm text-muted mb-3">{t("Type the amount, then tap a category.")}</p>
@@ -161,12 +219,16 @@ export default function FinanceTab() {
               placeholder="0" aria-label={t("Amount (₹)")} className="flex-1 h-full bg-transparent outline-none text-2xl font-extrabold" />
           </label>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-2" role="group" aria-label={t("Category")}>
-            {CATEGORIES.map((c) => (
+            {allCategories(mine).map((c) => (
               <button key={c} type="button" disabled={!(Number(amount) > 0)} onClick={() => addExpense(c)}
                 className="tap min-h-[4.5rem] rounded-2xl bg-segment hover:bg-brand-soft flex flex-col items-center justify-center gap-0.5 px-1 text-[0.68rem] leading-tight text-center font-semibold [overflow-wrap:anywhere] disabled:opacity-45 active:scale-95 transition-transform">
-                <span className="text-xl" aria-hidden="true">{CATEGORY_EMOJI[c]}</span>{t(c)}
+                <span className="text-xl" aria-hidden="true">{emojiFor(c, mine)}</span>{t(c)}
               </button>
             ))}
+            <button type="button" onClick={() => setSheet("cats")}
+              className="tap min-h-[4.5rem] rounded-2xl border-2 border-dashed border-line text-brand flex flex-col items-center justify-center gap-0.5 px-1 text-[0.68rem] leading-tight text-center font-bold">
+              <span className="text-xl" aria-hidden="true">＋</span>{t("My categories")}
+            </button>
           </div>
           {details ? (
             <div className="grid grid-cols-2 gap-2.5">
@@ -189,13 +251,15 @@ export default function FinanceTab() {
           <ul>
             {expenses.map((e) => (
               <li key={e.id} className="flex items-center gap-3 py-2.5 border-b border-line last:border-b-0">
-                <span className="size-11 rounded-2xl bg-segment grid place-items-center text-xl shrink-0" aria-hidden="true">{CATEGORY_EMOJI[e.category] ?? "📦"}</span>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate">{e.note || t(e.category)}</p>
-                  <p className="text-xs text-muted">{t(e.category)} · {e.spent_on.slice(8)}/{e.spent_on.slice(5, 7)}</p>
-                </div>
-                <span className="font-bold">{inr(e.amount)}</span>
-                <button onClick={() => deleteExpense(e.id, `${e.note || t(e.category)} · ${inr(e.amount)}`)} aria-label={t("Delete {x}", { x: e.note || t(e.category) })} className="tap size-10 rounded-full grid place-items-center text-faint hover:text-bad hover:bg-bad-soft">
+                <button onClick={() => setSheet({ exp: e })} aria-label={t("Edit {x}", { x: e.note || t(e.category) })} className="flex-1 min-w-0 flex items-center gap-3 text-left min-h-11">
+                  <span className="size-11 rounded-2xl bg-segment grid place-items-center text-xl shrink-0" aria-hidden="true">{emojiFor(e.category, mine)}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold truncate">{e.note || t(e.category)}</span>
+                    <span className="block text-xs text-muted">{t(e.category)} · {e.spent_on.slice(8)}/{e.spent_on.slice(5, 7)}</span>
+                  </span>
+                  <span className="font-bold">{inr(e.amount)}</span>
+                </button>
+                <button onClick={() => deleteExpense(e)} aria-label={t("Delete {x}", { x: e.note || t(e.category) })} className="tap size-10 rounded-full grid place-items-center text-faint hover:text-bad hover:bg-bad-soft">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
                 </button>
               </li>
@@ -203,6 +267,24 @@ export default function FinanceTab() {
           </ul>
         )}
       </Card>
+
+      {incomes.length > 0 && (
+        <Card>
+          <div className="flex justify-between items-baseline mb-1"><h2 className="font-bold">{t("Income")}</h2><span className="font-bold text-good">{inr(income)}</span></div>
+          <ul>
+            {incomes.map((x) => (
+              <li key={x.id}>
+                <button onClick={() => setSheet({ inc: x })} className="tap w-full flex items-center gap-3 py-2.5 border-b border-line text-left min-h-14">
+                  <span className="size-11 rounded-2xl bg-good-soft grid place-items-center text-xl shrink-0" aria-hidden="true">💰</span>
+                  <span className="flex-1 min-w-0"><span className="block font-semibold truncate">{t(x.source)}{x.note ? ` · ${x.note}` : ""}</span>
+                    <span className="block text-xs text-muted">{x.received_on.slice(8)}/{x.received_on.slice(5, 7)}</span></span>
+                  <span className="font-bold text-good">+{inr(x.amount)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="flex flex-col gap-3">
         <h2 className="font-bold">{t("Where it went")}</h2>
@@ -235,7 +317,7 @@ export default function FinanceTab() {
         {savings.map((g) => (
           <div key={g.id} className="flex flex-col gap-2 pb-3 border-b border-line last:border-b-0">
             <div className="flex justify-between gap-2 text-sm">
-              <span className="font-semibold">{g.title}</span>
+              <button onClick={() => setSheet({ sav: g })} className="font-semibold text-left underline decoration-dotted decoration-faint underline-offset-4 min-h-8">{g.title}</button>
               <span className="text-muted shrink-0">{t("{a} of {b}", { a: inr(g.saved), b: inr(g.target) })}</span>
             </div>
             <ProgressBar value={(g.saved / g.target) * 100} label={g.title} color={g.saved >= g.target ? "bg-good" : "bg-streak"} />
@@ -243,7 +325,7 @@ export default function FinanceTab() {
               <input type="number" inputMode="decimal" placeholder={t("Add ₹")} value={addTo[g.id] ?? ""} aria-label={`${t("Add ₹")} · ${g.title}`}
                 onChange={(e) => setAddTo((p) => ({ ...p, [g.id]: e.target.value }))} className={`${input} w-28`} />
               <button onClick={() => addToSaving(g)} className="tap h-11 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Add")}</button>
-              <button onClick={() => deleteSaving(g.id, g.title)} className="h-11 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
+              <button onClick={() => deleteSaving(g)} className="h-11 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
             </div>
           </div>
         ))}

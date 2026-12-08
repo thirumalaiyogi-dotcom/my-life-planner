@@ -4,7 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useTasks } from "@/hooks/useTasks";
 import { addDays, formatLong, toISODate, todayISO } from "@/lib/dates";
-import type { Priority } from "@/lib/types";
+import type { Priority, Repeat } from "@/lib/types";
+import { Pills } from "@/components/Sheet";
+import { REMINDS, REPEATS } from "@/components/TaskSheet";
+import TaskSearch from "@/components/TaskSearch";
 import TaskRow from "@/components/TaskRow";
 import { Card, DayStepper, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
 import Icon from "@/components/Icon";
@@ -25,6 +28,10 @@ export default function PlannerPage() {
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
   const [time, setTime] = useState("");
+  const [repeat, setRepeat] = useState<Repeat>("none");
+  const [remind, setRemind] = useState(-1);
+  const [more, setMore] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [note, setNote] = useState("");
   const [noteState, setNoteState] = useState<"idle" | "saving" | "saved">("idle");
   const [view, setView] = useState<"week" | "month">("week");
@@ -75,9 +82,11 @@ export default function PlannerPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    await add({ title: title.trim(), priority, start_time: time || null });
+    await add({ title: title.trim(), priority, start_time: time || null, repeat, remind_before: time && remind >= 0 ? remind : null });
     setTitle("");
     setTime("");
+    setRepeat("none");
+    setRemind(-1);
   }
 
   const isToday = date === today;
@@ -93,8 +102,14 @@ export default function PlannerPage() {
 
   return (
     <>
-      <PageHeader title={t("Plan")} sub={formatLong(date)} action={!isToday &&
-        <button onClick={() => setDate(today)} className="tap h-10 px-4 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>} />
+      <PageHeader title={t("Plan")} sub={formatLong(date)} action={
+        <div className="flex items-center gap-2 shrink-0">
+          {!isToday && <button onClick={() => setDate(today)} className="tap h-10 px-4 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>}
+          <button onClick={() => setSearching(true)} aria-label={t("Search tasks")} className="tap size-11 rounded-full bg-surface shadow-card grid place-items-center text-ink">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          </button>
+        </div>} />
+      {searching && <TaskSearch onClose={() => setSearching(false)} onPick={(d) => { setDate(d); setSearching(false); }} />}
 
       <Card className="mb-4 flex flex-col gap-3">
         <Segmented label={t("Calendar")} value={view} onChange={setView} options={[["week", t("Week")], ["month", t("Month")]]} />
@@ -140,7 +155,19 @@ export default function PlannerPage() {
             <label className="flex items-center gap-2 text-sm text-muted">{t("Time")}
               <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-10 rounded-xl border border-line bg-surface px-2 text-ink" />
             </label>
+            {!more && <button type="button" onClick={() => setMore(true)} className="text-sm text-brand font-semibold min-h-10">{t("+ Repeat / reminder")}</button>}
           </div>
+          {more && (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5 text-sm font-semibold">{t("Repeat")}
+                <Pills value={repeat} onChange={setRepeat} label={t("Repeat")} options={REPEATS.map(([k, l]) => [k, t(l)])} />
+              </div>
+              <div className="flex flex-col gap-1.5 text-sm font-semibold">{t("Reminder")}
+                {time ? <Pills value={remind} onChange={setRemind} label={t("Reminder")} options={REMINDS.map(([k, l]) => [k, t(l)])} />
+                  : <p className="text-sm text-muted font-normal">{t("Set a time to get a reminder.")}</p>}
+              </div>
+            </div>
+          )}
         </form>
       </Card>
 
@@ -157,7 +184,7 @@ export default function PlannerPage() {
           <ul>
             {tasks.map((task) => (
               <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
-                onRename={(title) => update(task.id, { title })} onDelete={() => remove(task.id)} />
+                onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
             ))}
           </ul>
         )}

@@ -1,0 +1,75 @@
+"use client";
+
+import { useState } from "react";
+import type { Habit } from "@/lib/types";
+import Sheet, { field, labelCls } from "./Sheet";
+import { weekdayNames } from "@/lib/dates";
+import { t } from "@/lib/t";
+
+export type HabitDraft = { name: string; target: number; unit: string | null; days: number[] | null };
+
+/** Create or edit a habit: name, daily target, unit and which weekdays. */
+export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove }: {
+  habit?: Habit;
+  onClose: () => void;
+  onSave: (d: HabitDraft) => void;
+  onRemove?: () => void;
+  onMove?: (dir: -1 | 1) => void;
+}) {
+  const [name, setName] = useState(habit?.name ?? "");
+  const [target, setTarget] = useState(habit?.target ?? 1);
+  const [unit, setUnit] = useState(habit?.unit ?? "");
+  const [days, setDays] = useState<number[]>(habit?.days?.length ? habit.days : [0, 1, 2, 3, 4, 5, 6]);
+  const names = weekdayNames();
+  const order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
+
+  function toggle(d: number) {
+    setDays((p) => (p.includes(d) ? (p.length > 1 ? p.filter((x) => x !== d) : p) : [...p, d].sort()));
+  }
+
+  function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return;
+    onSave({ name: name.trim(), target: Math.max(1, target), unit: unit.trim() || null, days: days.length === 7 ? null : days });
+    onClose();
+  }
+
+  return (
+    <Sheet open title={habit ? t("Edit habit") : t("New habit")} onClose={onClose}>
+      <form onSubmit={save} className="flex flex-col gap-4">
+        <label className={labelCls}>{t("Habit name")}
+          <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder={t("e.g. Read 20 pages")} className={field} />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={labelCls}>{t("Daily target")}
+            <input type="number" min={1} max={100000} value={target} onChange={(e) => setTarget(Number(e.target.value) || 1)} className={field} />
+          </label>
+          <label className={labelCls}>{t("Unit (optional)")}
+            <input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={t("glasses, pages…")} maxLength={20} className={field} />
+          </label>
+        </div>
+        <div className={labelCls}>
+          <span className="flex justify-between gap-2">{t("Which days?")}
+            <button type="button" onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])} className="text-brand text-sm font-semibold">{t("Every day")}</button>
+          </span>
+          <div className="grid grid-cols-7 gap-1.5" role="group" aria-label={t("Which days?")}>
+            {order.map((d) => (
+              <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => toggle(d)}
+                className={`tap h-11 rounded-xl text-xs font-bold ${days.includes(d) ? "bg-brand text-white" : "bg-segment text-muted"}`}>{names[d]}</button>
+            ))}
+          </div>
+        </div>
+        {onMove && (
+          <div className="flex gap-2">
+            <button type="button" onClick={() => onMove(-1)} className="tap flex-1 h-11 rounded-xl bg-segment font-semibold text-sm">↑ {t("Move up")}</button>
+            <button type="button" onClick={() => onMove(1)} className="tap flex-1 h-11 rounded-xl bg-segment font-semibold text-sm">↓ {t("Move down")}</button>
+          </div>
+        )}
+        <div className={`grid ${onRemove ? "grid-cols-[auto_1fr]" : ""} gap-2 pt-1`}>
+          {onRemove && <button type="button" onClick={() => { onRemove(); onClose(); }} className="tap h-12 px-4 rounded-2xl bg-bad-soft text-bad font-bold">{t("Remove")}</button>}
+          <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t(habit ? "Save" : "Save habit")}</button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}

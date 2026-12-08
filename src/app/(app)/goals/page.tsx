@@ -6,6 +6,8 @@ import type { GoalPeriod } from "@/lib/types";
 import { Card, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
 import { useConfirm } from "@/components/Confirm";
 import Icon from "@/components/Icon";
+import Sheet, { Pills, field, labelCls } from "@/components/Sheet";
+import type { Goal } from "@/lib/types";
 import { t } from "@/lib/t";
 
 const PERIODS: { key: GoalPeriod; label: string }[] = [
@@ -28,8 +30,27 @@ function GoalSlider({ value, label, onCommit }: { value: number; label: string; 
   );
 }
 
+function GoalSheet({ goal, onClose, onSave }: { goal: Goal; onClose: () => void; onSave: (p: { title: string; period: GoalPeriod }) => void }) {
+  const [title, setTitle] = useState(goal.title);
+  const [period, setPeriod] = useState<GoalPeriod>(goal.period);
+  return (
+    <Sheet open title={t("Edit goal")} onClose={onClose}>
+      <form onSubmit={(e) => { e.preventDefault(); if (title.trim()) { onSave({ title: title.trim(), period }); onClose(); } }} className="flex flex-col gap-4">
+        <label className={labelCls}>{t("Goal")}
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className={field} />
+        </label>
+        <div className={labelCls}>{t("Period")}
+          <Pills value={period} onChange={setPeriod} label={t("Period")} options={PERIODS.map((p) => [p.key, t(p.label)])} />
+        </div>
+        <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t("Save")}</button>
+      </form>
+    </Sheet>
+  );
+}
+
 export default function GoalsPage() {
-  const { goals, loading, error, add, setProgress, remove } = useGoals();
+  const { goals, loading, error, add, setProgress, edit, remove } = useGoals();
+  const [editing, setEditing] = useState<Goal | null>(null);
   const [period, setPeriod] = useState<GoalPeriod>("year");
   const [title, setTitle] = useState("");
   const confirm = useConfirm();
@@ -39,6 +60,7 @@ export default function GoalsPage() {
   return (
     <>
       <PageHeader title={t("Goals")} back="/profile" />
+      {editing && <GoalSheet goal={editing} onClose={() => setEditing(null)} onSave={(p) => edit(editing.id, p)} />}
       <div className="mb-4"><Segmented label={t("Goals")} value={period} onChange={setPeriod} options={PERIODS.map((p) => [p.key, t(p.label)] as [GoalPeriod, string])} /></div>
 
       <Card className="mb-4">
@@ -67,6 +89,7 @@ export default function GoalsPage() {
               <GoalSlider value={g.progress} label={g.title} onCommit={(v) => setProgress(g.id, v)} />
               <div className="flex items-center gap-2">
                 {g.progress < 100 && <button onClick={() => setProgress(g.id, 100)} className="tap h-11 px-4 rounded-xl bg-good-soft text-good text-sm font-bold">{t("Mark done")}</button>}
+                <button onClick={() => setEditing(g)} className="tap h-11 px-4 rounded-xl bg-segment text-sm font-bold">{t("Edit")}</button>
                 <button onClick={async () => { if (await confirm({ title: t("Delete this goal?"), text: g.title })) remove(g.id); }} className="tap h-11 px-3 ml-auto rounded-xl text-sm text-bad font-semibold hover:bg-bad-soft">{t("Delete")}</button>
               </div>
             </Card>

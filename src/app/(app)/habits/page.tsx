@@ -3,7 +3,10 @@
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useHabits } from "@/hooks/useHabits";
-import { addDays, toISODate } from "@/lib/dates";
+import { addDays, isDue, toISODate, weekdayNames } from "@/lib/dates";
+import HabitSheet, { type HabitDraft } from "@/components/HabitSheet";
+import { useToast } from "@/components/Toast";
+import type { Habit } from "@/lib/types";
 import HabitCheck from "@/components/HabitCheck";
 import { Card, EmptyState, LoadingRows, PageHeader, ProgressBar } from "@/components/ui";
 import { useConfirm } from "@/components/Confirm";
@@ -16,26 +19,34 @@ const DOW_TA = ["தி", "செ", "பு", "வி", "வெ", "ச", "ஞா
 export default function HabitsPage() {
   const { habits, loading, error, today, valueOn, stats, setValue, reload } = useHabits();
   const [showForm, setShowForm] = useState(false);
-  const [name, setName] = useState("");
-  const [target, setTarget] = useState(1);
-  const [unit, setUnit] = useState("");
+  const [editing, setEditing] = useState<Habit | null>(null);
+  const toast = useToast();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [month, setMonth] = useState(() => today.slice(0, 7)); // YYYY-MM
 
   const confirm = useConfirm();
   const selected = habits.find((h) => h.id === selectedId) ?? habits[0];
 
-  async function addHabit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return;
-    const { error } = await createClient().from("habits").insert({ name: name.trim(), target, unit: unit.trim() || null });
-    if (!error) {
-      setName("");
-      setTarget(1);
-      setUnit("");
-      setShowForm(false);
-      reload();
-    }
+  async function addHabit(d: HabitDraft) {
+    const sort = habits.reduce((m, h) => Math.max(m, h.sort ?? 0), 0) + 1;
+    const { error } = await createClient().from("habits").insert({ ...d, sort });
+    if (!error) reload();
+  }
+
+  async function saveHabit(id: string, d: HabitDraft) {
+    await createClient().from("habits").update(d).eq("id", id);
+    reload();
+  }
+
+  async function moveHabit(id: string, dir: -1 | 1) {
+    const i = habits.findIndex((h) => h.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= habits.length) return;
+    const list = [...habits];
+    [list[i], list[j]] = [list[j], list[i]];
+    const supabase = createClient();
+    await Promise.all(list.map((h, k) => (h.sort === k + 1 ? null : supabase.from("habits").update({ sort: k + 1 }).eq("id", h.id))));
+    reload();
   }
 
   async function archiveHabit(id: string, name: string) {
@@ -43,6 +54,10 @@ export default function HabitsPage() {
     await createClient().from("habits").update({ archived: true }).eq("id", id);
     setSelectedId(null);
     reload();
+    toast(t("Habit removed"), "success", { label: t("Undo"), run: async () => {
+      await createClient().from("habits").update({ archived: false }).eq("id", id);
+      reload();
+    } });
   }
 
   const calendar = useMemo(() => {
@@ -63,58 +78,42 @@ export default function HabitsPage() {
   const sel = selected ? stats[selected.id] : undefined;
   const monthPct = useMemo(() => {
     if (!sel) return 0;
-    const elapsed = calendar.cells.filter((c) => c && c.iso <= today).length;
+    const elapsed = calendar.cells.filter((c) => c && c.iso <= today && isDue(selected?.days, c.iso)).length;
     if (elapsed === 0) return 0;
-    const done = calendar.cells.filter((c) => c && c.iso <= today && sel.done.has(c.iso)).length;
+    const done = calendar.cells.filter((c) => c && c.iso <= today && isDue(selected?.days, c.iso) && sel.done.has(c.iso)).length;
     return Math.round((done / elapsed) * 100);
-  }, [sel, calendar, today]);
+  }, [sel, selected, calendar, today]);
 
-  const doneToday = habits.filter((h) => valueOn(h.id, today) >= h.target).length;
+  const dueToday = habits.filter((h) => isDue(h.days, today));
+  const doneToday = dueToday.filter((h) => valueOn(h.id, today) >= h.target).length;
+  const names = weekdayNames();
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
 
   return (
     <>
       <PageHeader title={t("Habits")} action={
-        <button onClick={() => setShowForm((s) => !s)} className={`tap h-11 px-4 rounded-full font-bold text-sm flex items-center gap-1.5 ${showForm ? "bg-segment text-ink" : "bg-brand text-white"}`}>
-          {!showForm && <Icon name="plus" size={18} />}{t(showForm ? "Cancel" : "New habit")}
+        <button onClick={() => setShowForm(true)} className="tap h-11 px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand text-white">
+          <Icon name="plus" size={18} />{t("New habit")}
         </button>
       } />
 
       {error && <p role="alert" className="text-sm text-bad mb-3">{error}</p>}
 
-      {showForm && (
-        <Card className="mb-4 sheet-in">
-          <form onSubmit={addHabit} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-sm font-semibold">{t("Habit name")}
-              <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder={t("e.g. Read 20 pages")}
-                className="h-12 rounded-xl border border-line bg-surface px-3 font-normal outline-none focus:border-brand" />
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="flex flex-col gap-1 text-sm font-semibold">{t("Daily target")}
-                <input type="number" min={1} max={100000} value={target} onChange={(e) => setTarget(Number(e.target.value) || 1)}
-                  className="h-12 rounded-xl border border-line bg-surface px-3 font-normal outline-none focus:border-brand" />
-              </label>
-              <label className="flex flex-col gap-1 text-sm font-semibold">{t("Unit (optional)")}
-                <input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={t("glasses, pages…")} maxLength={20}
-                  className="h-12 rounded-xl border border-line bg-surface px-3 font-normal outline-none focus:border-brand" />
-              </label>
-            </div>
-            <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t("Save habit")}</button>
-          </form>
-        </Card>
-      )}
+      {showForm && <HabitSheet onClose={() => setShowForm(false)} onSave={addHabit} />}
+      {editing && <HabitSheet key={editing.id} habit={editing} onClose={() => setEditing(null)} onSave={(d) => saveHabit(editing.id, d)}
+        onMove={(dir) => moveHabit(editing.id, dir)} onRemove={() => archiveHabit(editing.id, editing.name)} />}
 
       {loading ? <LoadingRows /> : habits.length === 0 ? (
         <Card><EmptyState emoji="🌱" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
-          action={!showForm && <button onClick={() => setShowForm(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button>} /></Card>
+          action={<button onClick={() => setShowForm(true)} className="tap mt-1 h-11 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button>} /></Card>
       ) : (
         <>
           <Card className="mb-3 flex items-center gap-4">
             <div className="flex-1">
               <p className="text-sm text-muted font-semibold">{t("Today")}</p>
-              <p className="text-xl font-extrabold">{t("{a} of {b} done", { a: doneToday, b: habits.length })}</p>
+              <p className="text-xl font-extrabold">{t("{a} of {b} done", { a: doneToday, b: dueToday.length })}</p>
             </div>
-            <div className="w-32"><ProgressBar value={(doneToday / habits.length) * 100} label={t("Today")} color="bg-good" /></div>
+            <div className="w-32"><ProgressBar value={dueToday.length ? (doneToday / dueToday.length) * 100 : 0} label={t("Today")} color="bg-good" /></div>
           </Card>
           <ul className="grid sm:grid-cols-2 gap-2.5">
             {habits.map((h) => {
@@ -125,13 +124,17 @@ export default function HabitsPage() {
                     <button onClick={() => setSelectedId(h.id)} aria-pressed={selected?.id === h.id} className="flex-1 min-w-0 text-left min-h-11">
                       <span className="block font-bold break-words">{h.name}</span>
                       <span className="block text-xs text-muted mt-0.5">
-                        {s.current > 0 ? `🔥 ${t("{n}-day streak", { n: s.current })}` : t("Daily habit")}{h.target > 1 ? ` · ${h.target}${h.unit ? ` ${h.unit}` : ""}` : ""}
+                        {s.current > 0 ? `🔥 ${t("{n}-day streak", { n: s.current })}` : h.days?.length ? h.days.map((d) => names[d]).join(" · ") : t("Daily habit")}{h.target > 1 ? ` · ${h.target}${h.unit ? ` ${h.unit}` : ""}` : ""}
                       </span>
                       <span className="flex gap-1 mt-2" aria-hidden="true">
-                        {week.map((d) => <span key={d} className={`h-1.5 flex-1 max-w-6 rounded-full ${s.done.has(d) ? "bg-good" : "bg-line"}`} />)}
+                        {week.map((d) => <span key={d} className={`h-1.5 flex-1 max-w-6 rounded-full ${s.done.has(d) ? "bg-good" : isDue(h.days, d) ? "bg-line" : "bg-line/40"}`} />)}
                       </span>
                     </button>
-                    <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
+                    <button onClick={() => setEditing(h)} aria-label={t("Edit {x}", { x: h.name })} className="tap size-10 shrink-0 rounded-full grid place-items-center text-faint hover:text-brand hover:bg-brand-soft">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
+                    </button>
+                    {isDue(h.days, today) ? <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
+                      : <span className="text-[11px] leading-tight text-muted font-semibold w-12 text-center">{t("Rest day")}</span>}
                   </Card>
                 </li>
               );

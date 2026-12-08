@@ -1,0 +1,80 @@
+"use client";
+
+import { useState } from "react";
+import type { Priority, Repeat, Task } from "@/lib/types";
+import Sheet, { Pills, field, labelCls } from "./Sheet";
+import { addDays, todayISO } from "@/lib/dates";
+import { t } from "@/lib/t";
+
+export const REPEATS: [Repeat, string][] = [["none", "Once"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]];
+export const REMINDS: [number, string][] = [[-1, "No reminder"], [0, "At start"], [10, "10 min before"], [30, "30 min before"], [60, "1 hour before"]];
+
+/** Edit a task: title, date, time, priority, repeat and reminder. */
+export default function TaskSheet({ task, onClose, onSave, onDelete }: {
+  task: Task;
+  onClose: () => void;
+  onSave: (patch: Partial<Task>) => void;
+  onDelete: () => void;
+}) {
+  const [title, setTitle] = useState(task.title);
+  const [date, setDate] = useState(task.task_date);
+  const [time, setTime] = useState(task.start_time?.slice(0, 5) ?? "");
+  const [priority, setPriority] = useState<Priority>(task.priority);
+  const [repeat, setRepeat] = useState<Repeat>(task.repeat ?? "none");
+  const [remind, setRemind] = useState<number>(task.remind_before ?? -1);
+
+  function save(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!title.trim()) return;
+    const patch: Partial<Task> = {};
+    if (title.trim() !== task.title) patch.title = title.trim();
+    if (date !== task.task_date) patch.task_date = date;
+    if ((time || null) !== (task.start_time?.slice(0, 5) ?? null)) patch.start_time = time || null;
+    if (priority !== task.priority) patch.priority = priority;
+    if (repeat !== (task.repeat ?? "none")) patch.repeat = repeat;
+    const rb = time && remind >= 0 ? remind : null;
+    if (rb !== (task.remind_before ?? null)) patch.remind_before = rb;
+    if (Object.keys(patch).length) onSave(patch);
+    onClose();
+  }
+
+  const tomorrow = addDays(todayISO(), 1);
+  return (
+    <Sheet open title={t("Edit task")} onClose={onClose}>
+      <form onSubmit={save} className="flex flex-col gap-4">
+        <label className={labelCls}>{t("Task title")}
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className={field} />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={labelCls}>{t("Date")}
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value || task.task_date)} className={field} />
+          </label>
+          <label className={labelCls}>{t("Time")}
+            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setDate(todayISO())} className="tap min-h-10 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>
+          <button type="button" onClick={() => setDate(tomorrow)} className="tap min-h-10 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Tomorrow")}</button>
+          <button type="button" onClick={() => setDate(addDays(date, 7))} className="tap min-h-10 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("+1 week")}</button>
+          {time && <button type="button" onClick={() => setTime("")} className="tap min-h-10 px-3.5 rounded-full bg-segment text-muted text-sm font-bold">{t("No time")}</button>}
+        </div>
+        <div className={labelCls}>{t("Priority")}
+          <Pills value={priority} onChange={setPriority} label={t("Priority")} options={[["high", t("high")], ["medium", t("medium")], ["low", t("low")]]} />
+        </div>
+        <div className={labelCls}>{t("Repeat")}
+          <Pills value={repeat} onChange={setRepeat} label={t("Repeat")} options={REPEATS.map(([k, l]) => [k, t(l)])} />
+        </div>
+        <div className={labelCls}>{t("Reminder")}
+          {time
+            ? <Pills value={remind} onChange={setRemind} label={t("Reminder")} options={REMINDS.map(([k, l]) => [k, t(l)])} />
+            : <p className="text-sm text-muted font-normal">{t("Set a time to get a reminder.")}</p>}
+        </div>
+        <div className="grid grid-cols-[auto_1fr] gap-2 pt-1">
+          <button type="button" onClick={() => { onDelete(); onClose(); }} className="tap h-12 px-4 rounded-2xl bg-bad-soft text-bad font-bold">{t("Delete")}</button>
+          <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t("Save")}</button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}

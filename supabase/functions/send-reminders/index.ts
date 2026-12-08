@@ -15,6 +15,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 type Msg = { title: string; body: string; url: string; tag: string };
+type TaskDue = { user_id: string; lang: string; title: string; start_time: string };
 type Due = { user_id: string; kind: "morning" | "evening"; lang: string; tasks_today: number; habits_total: number; habits_done: number };
 
 function message(d: Due): Msg | null {
@@ -56,6 +57,17 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.rpc("mlp_claim_due_reminders");
     if (error) return json({ error: error.message }, 500);
     jobs = ((data ?? []) as Due[]).map((d) => ({ user_id: d.user_id, msg: message(d) })).filter((j): j is { user_id: string; msg: Msg } => j.msg !== null);
+    // Per-task reminders ("remind me N minutes before").
+    const { data: tasks, error: tErr } = await admin.rpc("mlp_claim_due_task_reminders");
+    if (tErr) return json({ error: tErr.message }, 500);
+    for (const d of (tasks ?? []) as TaskDue[]) {
+      const at = d.start_time.slice(0, 5);
+      jobs.push({ user_id: d.user_id, msg: {
+        title: `⏰ ${d.title}`,
+        body: d.lang === "ta" ? `${at} மணிக்கு` : `At ${at}`,
+        url: "/planner", tag: `mlp-task-${d.title}-${at}`,
+      } });
+    }
   } else if (body?.test === true) {
     const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: u } = await admin.auth.getUser(jwt);

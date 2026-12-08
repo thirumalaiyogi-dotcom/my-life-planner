@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { Priority, Task } from "@/lib/types";
+import type { Priority, Repeat, Task } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { t as tr } from "@/lib/t";
+import { addDays, toISODate } from "@/lib/dates";
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
+export const TASK_FIELDS = "id,title,priority,task_date,start_time,done,repeat,remind_before";
 
 export function sortTasks(tasks: Task[]): Task[] {
   return [...tasks].sort((a, b) =>
@@ -14,6 +16,20 @@ export function sortTasks(tasks: Task[]): Task[] {
     (a.start_time ?? "99").localeCompare(b.start_time ?? "99") ||
     RANK[a.priority] - RANK[b.priority]);
 }
+
+/** The next date a repeating task falls on. */
+export function nextRepeatDate(iso: string, repeat: Repeat): string | null {
+  if (repeat === "daily") return addDays(iso, 1);
+  if (repeat === "weekly") return addDays(iso, 7);
+  if (repeat === "monthly") {
+    const [y, m, d] = iso.split("-").map(Number);
+    const last = new Date(y, m + 1, 0).getDate();
+    return toISODate(new Date(y, m, Math.min(d, last)));
+  }
+  return null;
+}
+
+export type NewTask = { title: string; priority: Priority; start_time: string | null; repeat?: Repeat; remind_before?: number | null };
 
 export function useTasks(date: string) {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -23,9 +39,9 @@ export function useTasks(date: string) {
 
   const load = useCallback(async () => {
     const { data, error } = await createClient()
-      .from("tasks").select("id,title,priority,task_date,start_time,done").eq("task_date", date).order("created_at");
+      .from("tasks").select(TASK_FIELDS).eq("task_date", date).order("created_at");
     if (error) setError(error.message);
-    setTasks(data ?? []);
+    setTasks((data ?? []) as Task[]);
     setLoading(false);
   }, [date]);
 
@@ -35,25 +51,42 @@ export function useTasks(date: string) {
   }, [load]);
 
   const update = useCallback(async (id: string, patch: Partial<Task>) => {
-    const next = tasks.map((t) => (t.id === id ? { ...t, ...patch } : t));
-    if (patch.done === true && next.length > 1 && next.every((t) => t.done)) toast(tr("All tasks done for the day. Well done!"));
+    const before = tasks.find((x) => x.id === id);
+    const next = tasks.map((x) => (x.id === id ? { ...x, ...patch } : x)).filter((x) => x.task_date === date);
+    if (patch.done === true && next.length > 1 && next.every((x) => x.done)) toast(tr("All tasks done for the day. Well done!"));
     else if (patch.done === true) toast(tr("Task completed"));
     setTasks(next);
-    const { error } = await createClient().from("tasks").update(patch).eq("id", id);
-    if (error) { setError(error.message); load(); }
-  }, [load, tasks, toast]);
+    const timing = "task_date" in patch || "start_time" in patch || "remind_before" in patch;
+    const supabase = createClient();
+    const { error } = await supabase.from("tasks").update(timing ? { ...patch, reminded_at: null } : patch).eq("id", id);
+    if (error) { setError(error.message); load(); return; }
+    // Completing a repeating task puts the next one on the calendar (once).
+    const rep = (patch.repeat ?? before?.repeat ?? "none") as Repeat;
+    if (patch.done === true && before && rep !== "none") {
+      const nd = nextRepeatDate(before.task_date, rep);
+      if (nd) {
+        const { count } = await supabase.from("tasks").select("id", { count: "exact", head: true }).eq("task_date", nd).eq("title", before.title);
+        if (!count) await supabase.from("tasks").insert({ title: before.title, priority: before.priority, start_time: before.start_time, repeat: rep, remind_before: before.remind_before ?? null, task_date: nd });
+      }
+    }
+  }, [date, load, tasks, toast]);
 
-  const add = useCallback(async (t: { title: string; priority: Priority; start_time: string | null }) => {
-    const { error } = await createClient().from("tasks").insert({ ...t, task_date: date });
+  const add = useCallback(async (x: NewTask) => {
+    const { error } = await createClient().from("tasks").insert({ ...x, task_date: date });
     if (error) setError(error.message);
     load();
   }, [date, load]);
 
   const remove = useCallback(async (id: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    const gone = tasks.find((x) => x.id === id);
+    setTasks((prev) => prev.filter((x) => x.id !== id));
     const { error } = await createClient().from("tasks").delete().eq("id", id);
-    if (error) { setError(error.message); load(); }
-  }, [load]);
+    if (error) { setError(error.message); load(); return; }
+    if (gone) toast(tr("Task deleted"), "success", { label: tr("Undo"), run: async () => {
+      await createClient().from("tasks").insert(gone);
+      load();
+    } });
+  }, [load, tasks, toast]);
 
-  return { tasks: sortTasks(tasks), loading, error, update, add, remove };
+  return { tasks: sortTasks(tasks), loading, error, update, add, remove, reload: load };
 }

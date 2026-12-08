@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { addDays, currentStreak, longestStreak, todayISO } from "@/lib/dates";
+import { addDays, currentStreakOn, longestStreakOn, todayISO } from "@/lib/dates";
 import type { Habit, HabitLog } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { t } from "@/lib/t";
@@ -21,7 +21,7 @@ export function useHabits() {
     const supabase = createClient();
     const since = addDays(todayISO(), -HISTORY_DAYS);
     const [h, l] = await Promise.all([
-      supabase.from("habits").select("id,name,target,unit,archived").eq("archived", false).order("created_at"),
+      supabase.from("habits").select("id,name,target,unit,archived,days,sort").eq("archived", false).order("sort").order("created_at"),
       supabase.from("habit_logs").select("habit_id,log_date,value").gte("log_date", since),
     ]);
     if (h.error || l.error) setError((h.error ?? l.error)!.message);
@@ -44,7 +44,7 @@ export function useHabits() {
     const out: Record<string, { done: Set<string>; current: number; longest: number }> = {};
     for (const h of habits) {
       const done = new Set(logs.filter((l) => l.habit_id === h.id && l.value >= h.target).map((l) => l.log_date));
-      out[h.id] = { done, current: currentStreak(done, today), longest: longestStreak(done) };
+      out[h.id] = { done, current: currentStreakOn(done, today, h.days), longest: longestStreakOn(done, h.days) };
     }
     return out;
   }, [habits, logs, today]);
@@ -58,7 +58,7 @@ export function useHabits() {
       if (before < habit.target) {
         const done = new Set(logs.filter((l) => l.habit_id === habitId && l.value >= habit.target).map((l) => l.log_date));
         done.add(date);
-        const streak = currentStreak(done, date);
+        const streak = currentStreakOn(done, date, habit.days);
         toast(streak > 1 ? t("{x} done · {n}-day streak!", { x: habit.name, n: streak }) : t("{x} done. Great start!", { x: habit.name }));
       }
     }

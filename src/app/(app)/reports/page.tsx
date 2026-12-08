@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { createClient } from "@/lib/supabase/client";
-import { addDays, todayISO, toISODate } from "@/lib/dates";
+import { addDays, isDue, todayISO, toISODate } from "@/lib/dates";
 import { CATEGORY_COLORS, inr } from "@/lib/money";
 import { Card, DayStepper, LoadingRows, PageHeader, ProgressBar, Segmented } from "@/components/ui";
 import { locale, t } from "@/lib/t";
@@ -32,7 +32,7 @@ function days(start: string, end: string) {
 
 type Data = {
   tasks: { task_date: string; done: boolean }[];
-  habits: { id: string; name: string; target: number }[];
+  habits: { id: string; name: string; target: number; days: number[] | null }[];
   logs: { habit_id: string; log_date: string; value: number }[];
   goals: { period: string; progress: number }[];
   health: { log_date: string; water_glasses: number; steps: number; sleep_hours: number; workout_min: number; meditation_min: number }[];
@@ -51,7 +51,7 @@ export default function ReportsPage() {
     const s = createClient();
     const [tk, h, l, g, he, gr, ex] = await Promise.all([
       s.from("tasks").select("task_date,done").gte("task_date", start).lte("task_date", end),
-      s.from("habits").select("id,name,target").eq("archived", false),
+      s.from("habits").select("id,name,target,days").eq("archived", false).order("sort"),
       s.from("habit_logs").select("habit_id,log_date,value").gte("log_date", start).lte("log_date", end),
       s.from("goals").select("period,progress"),
       s.from("health_logs").select("log_date,water_glasses,steps,sleep_hours,workout_min,meditation_min").gte("log_date", start).lte("log_date", end),
@@ -86,7 +86,8 @@ export default function ReportsPage() {
     const doneTasks = data.tasks.filter((x) => x.done).length;
     const habitRows = data.habits.map((h) => {
       const done = data.logs.filter((lg) => lg.habit_id === h.id && lg.value >= h.target && lg.log_date <= today).length;
-      return { name: h.name, pct: elapsed.length ? Math.round((done / elapsed.length) * 100) : 0, done };
+      const due = elapsed.filter((d) => isDue(h.days, d)).length;
+      return { name: h.name, pct: due ? Math.min(100, Math.round((done / due) * 100)) : 0, done };
     }).sort((a, b) => b.pct - a.pct);
     const goalPeriods = ["year", "month", "week", "day"].map((p) => {
       const list = data.goals.filter((g) => g.period === p);

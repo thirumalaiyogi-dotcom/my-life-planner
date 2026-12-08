@@ -38,7 +38,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={confirm}>
       {children}
       {ask && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40" onClick={() => close(false)}>
+        <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-4 bg-black/40" onClick={() => close(false)}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" onClick={(e) => e.stopPropagation()}
             className="sheet-in w-full max-w-sm bg-surface rounded-3xl p-5 flex flex-col gap-4 shadow-card pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <div>
