@@ -10,7 +10,8 @@ import { formatLong, greeting, isDue, missedLast, todayISO, weekdayNames } from 
 import type { TimeOfDay } from "@/lib/types";
 import { habitLook } from "@/lib/habitLook";
 import CarryOver from "@/components/CarryOver";
-import { Celebrate, HealthCards, QuickActions, UpcomingDates, WATER_GOAL, WeekStrip, useTodayHealth } from "@/components/HomeCards";
+import { Celebrate, HealthCards, QuickActions, UpcomingDates, WeekStrip, useTodayHealth } from "@/components/HomeCards";
+import { METRICS, useTrackerGoals } from "@/lib/trackers";
 import TaskRow from "@/components/TaskRow";
 import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
@@ -111,10 +112,12 @@ export default function TodayPage() {
 
   // Day score: tasks, planned habits and health (water + sleep) together.
   const health = useTodayHealth(today);
+  const { goal: trackerGoal } = useTrackerGoals();
+  const waterGoal = trackerGoal(METRICS[0]);
   const parts: [number, number][] = [];
   if (tasks.length) parts.push([doneTasks / tasks.length, 4]);
   if (habits.length) parts.push([doneHabits / habits.length, 4]);
-  parts.push([Math.min(1, health.water / WATER_GOAL) * 0.6 + (health.sleep > 0 ? 0.4 : 0), 2]);
+  parts.push([Math.min(1, health.water / waterGoal) * 0.6 + (health.sleep > 0 ? 0.4 : 0), 2]);
   const score = Math.round((parts.reduce((s, [v, w]) => s + v * w, 0) / parts.reduce((s, [, w]) => s + w, 0)) * 100);
   const focusToday = tasks.reduce((s, x) => s + (x.focus_min ?? 0), 0);
 
@@ -162,7 +165,7 @@ export default function TodayPage() {
 
       <UpcomingDates today={today} />
 
-      <HealthCards water={health.water} sleep={health.sleep} setWater={health.setWater} focusMin={focusToday} />
+      <HealthCards water={health.water} sleep={health.sleep} setWater={health.setWater} focusMin={focusToday} waterGoal={waterGoal} />
 
       <p className="mt-4 px-1 text-sm text-muted italic">“{t(quoteOfDay(today))}”</p>
 

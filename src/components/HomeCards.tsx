@@ -60,8 +60,8 @@ export function QuickActions({ onAdd }: { onAdd: () => void }) {
 }
 
 /** Water (tap + to add a glass), sleep and today's focus minutes. */
-export function HealthCards({ water, sleep, setWater, focusMin }: { water: number; sleep: number; setWater: (v: number) => void; focusMin: number }) {
-  const fill = Math.min(100, (water / WATER_GOAL) * 100);
+export function HealthCards({ water, sleep, setWater, focusMin, waterGoal = WATER_GOAL }: { water: number; sleep: number; setWater: (v: number) => void; focusMin: number; waterGoal?: number }) {
+  const fill = Math.min(100, (water / waterGoal) * 100);
   const FOCUS_GOAL = 120;
   return (
     <div className="grid grid-cols-2 gap-3 mt-4">
@@ -70,8 +70,8 @@ export function HealthCards({ water, sleep, setWater, focusMin }: { water: numbe
         <div className="relative flex flex-col h-full">
           <span className="size-9 rounded-full bg-surface shadow-card grid place-items-center" aria-hidden="true">💧</span>
           <p className="font-extrabold mt-2 leading-tight">{t("Water")}</p>
-          <p className="mt-auto text-3xl font-extrabold tabular-nums">{water}<span className="text-base text-[#2b8bd6]">/{WATER_GOAL}</span></p>
-          <p className="text-[10px] font-bold tracking-widest text-[#2b8bd6] uppercase">{water >= WATER_GOAL ? t("Hydrated") : t("glasses")}</p>
+          <p className="mt-auto text-3xl font-extrabold tabular-nums">{water}<span className="text-base text-[#2b8bd6]">/{waterGoal}</span></p>
+          <p className="text-[10px] font-bold tracking-widest text-[#2b8bd6] uppercase">{water >= waterGoal ? t("Hydrated") : t("glasses")}</p>
         </div>
         <button onClick={() => { try { navigator.vibrate?.(10); } catch {} setWater(water + 1); }} aria-label={t("Add a glass of water")}
           className="tap absolute right-3 bottom-3 size-12 rounded-full bg-surface shadow-card grid place-items-center text-[#2b8bd6] text-2xl font-bold">+</button>

@@ -2,27 +2,89 @@
 
 import { useState } from "react";
 import { addDays, formatLong, todayISO } from "@/lib/dates";
-import { DayStepper, PageHeader, Segmented } from "@/components/ui";
-import HealthTab from "@/components/track/HealthTab";
-import GrowthTab from "@/components/track/GrowthTab";
+import { Card, DayStepper, PageHeader } from "@/components/ui";
+import { useDailyLog } from "@/hooks/useDailyLog";
+import { METRICS, useTrackerGoals, type Metric } from "@/lib/trackers";
+import { LogSheet, RingTile } from "@/components/track/Rings";
+import TrendChart from "@/components/track/TrendChart";
+import { SaveStatus } from "@/components/track/fields";
 import { t } from "@/lib/t";
 
-type Tab = "health" | "growth";
+const HEALTH = { water_glasses: 0, steps: 0, workout_min: 0, workout_type: "", sleep_hours: 0, meditation_min: 0, healthy_meals: 0, food_note: "" };
+const GROWTH = { reading_pages: 0, book_title: "", learning_min: 0, learning_topic: "", skill_min: 0, skill_name: "", gratitude: "", reflection: "" };
 
+/** Health & growth: rings you tap to log, one-line gratitude, and trend charts. */
 export default function HealthPage() {
-  const [tab, setTab] = useState<Tab>("health");
   const [date, setDate] = useState(todayISO);
   const isToday = date === todayISO();
+  const health = useDailyLog("health_logs", date, HEALTH);
+  const growth = useDailyLog("growth_logs", date, GROWTH);
+  const { goal, setGoal } = useTrackerGoals();
+  const [open, setOpen] = useState<Metric | null>(null);
+  const [version, setVersion] = useState(0);
+  const [reflect, setReflect] = useState(false);
+
+  const log = (m: Metric) => (m.table === "health_logs" ? health : growth);
+  const value = (m: Metric) => Number((log(m).row as Record<string, unknown>)[m.field]) || 0;
+  const noteOf = (m: Metric) => (m.note ? String((log(m).row as Record<string, unknown>)[m.note.field] ?? "") : "");
+  async function save(m: Metric, patch: Record<string, unknown>) {
+    await (log(m).change as (p: Record<string, unknown>) => Promise<void>)(patch);
+    setVersion((v) => v + 1);
+  }
+
+  const status = health.status === "saving" || growth.status === "saving" ? "saving" : health.status === "error" || growth.status === "error" ? "error" : health.status === "saved" || growth.status === "saved" ? "saved" : "idle";
+  const metrics = (table: Metric["table"]) => METRICS.filter((m) => m.table === table);
+  const doneCount = METRICS.filter((m) => value(m) >= goal(m)).length;
+  const gratitude = String(growth.row.gratitude ?? "");
+  const reflection = String(growth.row.reflection ?? "");
 
   return (
     <>
       <PageHeader title={t("Health & growth")} back="/profile" />
-      <div className="mb-3"><Segmented label={t("Health & growth")} value={tab} onChange={setTab} options={[["health", t("Health")], ["growth", t("Growth")]]} /></div>
       <div className="mb-3">
         <DayStepper label={isToday ? t("Today") : formatLong(date)} onPrev={() => setDate((d) => addDays(d, -1))} onNext={() => setDate((d) => addDays(d, 1))} nextDisabled={isToday}
           sub={!isToday && <button onClick={() => setDate(todayISO())} className="text-xs text-brand font-semibold">{t("Back to today")}</button>} />
       </div>
-      {tab === "health" ? <HealthTab key={date} date={date} /> : <GrowthTab key={date} date={date} />}
+
+      <div className="flex items-center justify-between mb-2 min-h-6">
+        <p className="text-sm font-semibold text-muted">{t("{a} of {b} goals reached", { a: doneCount, b: METRICS.length })}</p>
+        <SaveStatus status={status} />
+      </div>
+
+      {(["health_logs", "growth_logs"] as const).map((table) => (
+        <section key={table} className="mb-5">
+          <h2 className="text-lg font-bold mb-2.5">{table === "health_logs" ? `💪 ${t("Health")}` : `🌱 ${t("Growth")}`}</h2>
+          <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {metrics(table).map((m) => (
+              <RingTile key={m.key} m={m} value={value(m)} goal={goal(m)} onOpen={() => setOpen(m)} />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <Card className="mb-5 flex flex-col gap-2">
+        <label htmlFor="gratitude" className="font-bold">🙏 {t("Gratitude journal")}</label>
+        <textarea id="gratitude" rows={2} defaultValue={gratitude} key={`g-${date}-${growth.loading}`} placeholder={t("3 things I'm grateful for today…")}
+          onBlur={(e) => e.target.value !== gratitude && growth.change({ gratitude: e.target.value })}
+          className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
+        {reflect || reflection ? (
+          <>
+            <label htmlFor="reflection" className="font-bold mt-2">💭 {t("Daily reflection")}</label>
+            <textarea id="reflection" rows={2} defaultValue={reflection} key={`r-${date}-${growth.loading}`} placeholder={t("What went well? What can I improve tomorrow?")}
+              onBlur={(e) => e.target.value !== reflection && growth.change({ reflection: e.target.value })}
+              className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
+          </>
+        ) : (
+          <button onClick={() => setReflect(true)} className="self-start text-sm text-brand font-semibold min-h-10">+ {t("Daily reflection")}</button>
+        )}
+      </Card>
+
+      <TrendChart goal={goal} version={version} />
+
+      {open && (
+        <LogSheet key={`${open.key}-${date}`} m={open} value={value(open)} note={noteOf(open)} goal={goal(open)} onClose={() => setOpen(null)}
+          onSet={(v) => save(open, { [open.field]: v })} onNote={(v) => open.note && save(open, { [open.note.field]: v })} onGoal={(v) => setGoal(open.key, v)} />
+      )}
     </>
   );
 }

@@ -243,6 +243,10 @@ const TA: Record<string, string> = {
   "Remind me the day before and on the day": "முந்தைய நாளும் அன்றும் நினைவூட்டு", "TAP +1": "+1 தட்டு", "Tap to log": "பதிவு செய்ய தட்டு", "Title": "தலைப்பு",
   "To (optional)": "வரை (விருப்பம்)", "Today!": "இன்று!", "Trip": "பயணம்", "Water": "தண்ணீர்", "What is it?": "என்ன நாள்?",
   "e.g. Amma's birthday, Trip to Ooty": "உதா. அம்மா பிறந்தநாள், ஊட்டி பயணம்", "in {n} days": "{n} நாளில்", "this week": "இந்த வாரம்",
+  // Health rings & trends
+  "Average": "சராசரி", "Best day": "சிறந்த நாள்", "Daily goal": "தினசரி இலக்கு", "Exact amount": "சரியான அளவு", "Goal reached": "இலக்கை அடைந்தது",
+  "Green line = your daily goal": "பச்சைக் கோடு = உங்கள் தினசரி இலக்கு", "Metric": "அளவீடு", "Trends": "போக்குகள்", "goal": "இலக்கு", "meals": "உணவுகள்",
+  "optional": "விருப்பம்", "{a} of {b} goals reached": "{b}-ல் {a} இலக்குகள் அடைந்தன",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",

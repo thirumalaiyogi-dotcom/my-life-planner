@@ -1,0 +1,80 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { createClient } from "@/lib/supabase/client";
+import { addDays, todayISO } from "@/lib/dates";
+import { METRICS, type Metric } from "@/lib/trackers";
+import { Card, Segmented } from "@/components/ui";
+import { cssVar } from "@/lib/theme";
+import { locale, t } from "@/lib/t";
+import { fmt } from "./Rings";
+
+/** Bar chart of one metric over the last 7 or 30 days, with the goal line, average and best day. */
+export default function TrendChart({ goal, version }: { goal: (m: Metric) => number; version: number }) {
+  const [key, setKey] = useState("water");
+  const [span, setSpan] = useState<"7" | "30">("7");
+  const [rows, setRows] = useState<Record<string, number>>({});
+  const m = METRICS.find((x) => x.key === key)!;
+  const today = todayISO();
+  const from = addDays(today, -(Number(span) - 1));
+
+  useEffect(() => {
+    let alive = true;
+    createClient().from(m.table).select(`log_date,${m.field}`).gte("log_date", from).lte("log_date", today).then(({ data }) => {
+      if (!alive) return;
+      const r: Record<string, number> = {};
+      ((data ?? []) as unknown as Record<string, number | string>[]).forEach((x) => { r[String(x.log_date)] = Number(x[m.field]) || 0; });
+      setRows(r);
+    });
+    return () => { alive = false; };
+  }, [m.table, m.field, from, today, version]);
+
+  const g = goal(m);
+  const data = useMemo(() => Array.from({ length: Number(span) }, (_, i) => {
+    const d = addDays(from, i);
+    const dt = new Date(d + "T00:00");
+    return { d, label: span === "7" ? dt.toLocaleDateString(locale(), { weekday: "short" }) : String(dt.getDate()), v: rows[d] ?? 0 };
+  }), [rows, from, span]);
+  const logged = data.filter((x) => x.v > 0);
+  const avg = logged.length ? logged.reduce((s, x) => s + x.v, 0) / logged.length : 0;
+  const best = logged.reduce<{ d: string; v: number } | null>((b, x) => (!b || x.v > b.v ? x : b), null);
+  const hit = data.filter((x) => x.v >= g).length;
+
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-bold">📈 {t("Trends")}</h2>
+        <div className="w-40"><Segmented label={t("Period")} value={span} onChange={setSpan} options={[["7", t("Week")], ["30", t("Month")]]} /></div>
+      </div>
+      <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1" role="tablist" aria-label={t("Metric")}>
+        {METRICS.map((x) => (
+          <button key={x.key} role="tab" aria-selected={x.key === key} onClick={() => setKey(x.key)}
+            className={`tap shrink-0 min-h-10 px-3 rounded-full text-sm font-semibold ${x.key === key ? "text-white" : "bg-segment text-muted"}`}
+            style={x.key === key ? { background: x.color } : undefined}>{x.emoji} {t(x.label)}</button>
+        ))}
+      </div>
+      <div className="h-52" role="img" aria-label={`${t(m.label)} · ${t("Average")} ${fmt(avg, m)}`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
+            <XAxis dataKey="label" tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} interval={span === "30" ? 4 : 0} />
+            <YAxis tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} width={44}
+              tickFormatter={(v: number) => fmt(v, m)} />
+            <Tooltip cursor={{ fill: cssVar("--segment", "#f6f5fb") }} formatter={(v) => [`${fmt(Number(v), m)} ${t(m.unit)}`, t(m.label)]}
+              contentStyle={{ background: cssVar("--surface", "#fff"), border: "none", borderRadius: 12, color: cssVar("--ink", "#1b1a2e") }} />
+            <ReferenceLine y={g} stroke={cssVar("--good", "#16a878")} strokeDasharray="5 4" />
+            <Bar dataKey="v" radius={[8, 8, 3, 3]} maxBarSize={36}>
+              {data.map((x) => <Cell key={x.d} fill={x.v >= g ? cssVar("--good", "#16a878") : m.color} fillOpacity={x.d === today ? 1 : 0.8} />)}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-2xl bg-segment py-2"><p className="text-lg font-extrabold">{fmt(avg, m)}</p><p className="text-[11px] text-muted">{t("Average")}</p></div>
+        <div className="rounded-2xl bg-segment py-2"><p className="text-lg font-extrabold">{best ? fmt(best.v, m) : "—"}</p><p className="text-[11px] text-muted">{t("Best day")}</p></div>
+        <div className="rounded-2xl bg-good-soft py-2"><p className="text-lg font-extrabold text-good">{hit}/{span}</p><p className="text-[11px] text-muted">{t("Goal reached")}</p></div>
+      </div>
+      <p className="text-xs text-muted">- - - {t("Green line = your daily goal")}</p>
+    </Card>
+  );
+}
