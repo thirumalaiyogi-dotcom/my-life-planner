@@ -13,7 +13,7 @@ export function useGoals() {
   const toast = useToast();
 
   const load = useCallback(async () => {
-    const { data, error } = await createClient().from("goals").select("id,title,period,progress").order("created_at");
+    const { data, error } = await createClient().from("goals").select("id,title,period,progress,target,done,unit").order("created_at");
     if (error) setError(error.message);
     setGoals(data ?? []);
     setLoading(false);
@@ -24,8 +24,8 @@ export function useGoals() {
     load();
   }, [load]);
 
-  const add = useCallback(async (title: string, period: GoalPeriod) => {
-    const { error } = await createClient().from("goals").insert({ title, period });
+  const add = useCallback(async (title: string, period: GoalPeriod, target?: number | null, unit?: string | null) => {
+    const { error } = await createClient().from("goals").insert({ title, period, target: target || null, unit: unit || null });
     if (error) setError(error.message);
     load();
   }, [load]);
@@ -37,7 +37,18 @@ export function useGoals() {
     if (error) { setError(error.message); load(); }
   }, [load]);
 
-  const edit = useCallback(async (id: string, patch: { title?: string; period?: GoalPeriod }) => {
+  /** Counted goals: set how many are done; the % follows. */
+  const setCount = useCallback(async (id: string, done: number) => {
+    const g = goals.find((x) => x.id === id);
+    if (!g?.target) return;
+    const d = Math.max(0, Math.min(g.target, done));
+    const progress = Math.round((d / g.target) * 100);
+    setGoals((prev) => prev.map((x) => (x.id === id ? { ...x, done: d, progress } : x)));
+    const { error } = await createClient().from("goals").update({ done: d, progress }).eq("id", id);
+    if (error) { setError(error.message); load(); }
+  }, [goals, load]);
+
+  const edit = useCallback(async (id: string, patch: { title?: string; period?: GoalPeriod; target?: number | null; done?: number; unit?: string | null; progress?: number }) => {
     setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, ...patch } : g)));
     const { error } = await createClient().from("goals").update(patch).eq("id", id);
     if (error) { setError(error.message); load(); }
@@ -53,5 +64,5 @@ export function useGoals() {
     } });
   }, [goals, load, toast]);
 
-  return { goals, loading, error, add, setProgress, edit, remove, reload: load };
+  return { goals, loading, error, add, setProgress, setCount, edit, remove, reload: load };
 }

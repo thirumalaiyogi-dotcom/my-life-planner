@@ -80,7 +80,7 @@ export default function ProgressPage() {
                 <li key={g.id} className="flex flex-col gap-1.5">
                   <div className="flex justify-between gap-2">
                     <span className="font-semibold min-w-0 break-words">{g.title}</span>
-                    <span className={`shrink-0 font-bold ${g.progress >= 100 ? "text-good" : "text-muted"}`}>{g.progress}%</span>
+                    <span className={`shrink-0 font-bold ${g.progress >= 100 ? "text-good" : "text-muted"}`}>{g.target ? `${Number(g.done ?? 0)}/${Number(g.target)}` : `${g.progress}%`}</span>
                   </div>
                   <ProgressBar value={g.progress} label={g.title} color={g.progress >= 100 ? "bg-good" : "bg-brand"} />
                 </li>

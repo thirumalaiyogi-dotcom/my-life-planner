@@ -45,4 +45,5 @@ export type HabitLog = { habit_id: string; log_date: string; value: number };
 
 export type GoalPeriod = "year" | "month" | "week" | "day";
 
-export type Goal = { id: string; title: string; period: GoalPeriod; progress: number };
+/** A goal is a percentage (slider) or, when target is set, a count: done / target unit (e.g. 8 / 24 books). */
+export type Goal = { id: string; title: string; period: GoalPeriod; progress: number; target?: number | null; done?: number | null; unit?: string | null };
