@@ -8,11 +8,17 @@ import { CATEGORY_COLORS, inr } from "@/lib/money";
 import { Card, DayStepper, LoadingRows, PageHeader, ProgressBar, Segmented } from "@/components/ui";
 import { locale, t } from "@/lib/t";
 import { cssVar } from "@/lib/theme";
+import ReportExport from "@/components/ReportExport";
+import type { ReportDoc } from "@/lib/reportExport";
 
-type Mode = "week" | "month";
+type Mode = "day" | "week" | "month";
 
 function rangeFor(mode: Mode, offset: number) {
   const now = new Date();
+  if (mode === "day") {
+    const d = toISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset));
+    return { start: d, end: d, label: new Date(d + "T00:00").toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) };
+  }
   if (mode === "week") {
     const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + offset * 7);
     const start = toISODate(monday);
@@ -31,7 +37,7 @@ function days(start: string, end: string) {
 }
 
 type Data = {
-  tasks: { task_date: string; done: boolean; focus_min: number }[];
+  tasks: { title: string; task_date: string; done: boolean; focus_min: number; start_time: string | null }[];
   habits: { id: string; name: string; target: number; days: number[] | null }[];
   logs: { habit_id: string; log_date: string; value: number }[];
   goals: { period: string; progress: number }[];
@@ -41,7 +47,7 @@ type Data = {
 };
 
 export default function ReportsPage() {
-  const [mode, setMode] = useState<Mode>("week");
+  const [mode, setMode] = useState<Mode>("day");
   const [offset, setOffset] = useState(0);
   const [data, setData] = useState<Data | null>(null);
   const { start, end, label } = rangeFor(mode, offset);
@@ -50,7 +56,7 @@ export default function ReportsPage() {
   const load = useCallback(async () => {
     const s = createClient();
     const [tk, h, l, g, he, gr, ex] = await Promise.all([
-      s.from("tasks").select("task_date,done,focus_min").gte("task_date", start).lte("task_date", end),
+      s.from("tasks").select("title,task_date,done,focus_min,start_time").gte("task_date", start).lte("task_date", end),
       s.from("habits").select("id,name,target,days").eq("archived", false).order("sort"),
       s.from("habit_logs").select("habit_id,log_date,value").gte("log_date", start).lte("log_date", end),
       s.from("goals").select("period,progress"),
@@ -71,7 +77,7 @@ export default function ReportsPage() {
     load();
   }, [load]);
 
-  const r = useMemo(() => {
+  const r = useMemo<R | null>(() => {
     if (!data) return null;
     const ds = days(start, end);
     const elapsed = ds.filter((d) => d <= today);
@@ -87,7 +93,7 @@ export default function ReportsPage() {
     const habitRows = data.habits.map((h) => {
       const done = data.logs.filter((lg) => lg.habit_id === h.id && lg.value >= h.target && lg.log_date <= today).length;
       const due = elapsed.filter((d) => isDue(h.days, d)).length;
-      return { name: h.name, pct: due ? Math.min(100, Math.round((done / due) * 100)) : 0, done };
+      return { name: h.name, pct: due ? Math.min(100, Math.round((done / due) * 100)) : 0, done, due };
     }).sort((a, b) => b.pct - a.pct);
     const goalPeriods = ["year", "month", "week", "day"].map((p) => {
       const list = data.goals.filter((g) => g.period === p);
@@ -99,6 +105,8 @@ export default function ReportsPage() {
     data.expenses.forEach((e) => spend.set(e.category, (spend.get(e.category) ?? 0) + e.amount));
     const spendTotal = data.expenses.reduce((s, e) => s + e.amount, 0);
     return {
+      taskList: [...data.tasks].sort((a, b) => (a.start_time ?? "99").localeCompare(b.start_time ?? "99")),
+      gratitude: data.growth.map((x) => x.gratitude?.trim()).filter(Boolean) as string[],
       chart, doneTasks, totalTasks: data.tasks.length, focus: data.tasks.reduce((s, x) => s + (x.focus_min ?? 0), 0), habitRows, goalPeriods,
       health: { days: hl.length, water: avg((x) => x.water_glasses), steps: avg((x) => x.steps), sleep: avg((x) => x.sleep_hours), workout: hl.reduce((s, x) => s + x.workout_min, 0), meditation: hl.reduce((s, x) => s + x.meditation_min, 0) },
       growth: { pages: data.growth.reduce((s, x) => s + x.reading_pages, 0), learning: data.growth.reduce((s, x) => s + x.learning_min + x.skill_min, 0), gratitude: data.growth.filter((x) => x.gratitude?.trim()).length },
@@ -109,11 +117,13 @@ export default function ReportsPage() {
   return (
     <>
       <PageHeader title={t("Reports")} back="/progress" />
-      <div className="mb-3"><Segmented label={t("Reports")} value={mode} onChange={(m) => { setMode(m); setOffset(0); }} options={[["week", t("Weekly")], ["month", t("Monthly")]]} /></div>
+      <div className="mb-3"><Segmented label={t("Reports")} value={mode} onChange={(m) => { setMode(m); setOffset(0); }} options={[["day", t("Daily")], ["week", t("Weekly")], ["month", t("Monthly")]]} /></div>
       <div className="mb-4"><DayStepper label={label} onPrev={() => setOffset((o) => o - 1)} onNext={() => setOffset((o) => o + 1)} nextDisabled={offset >= 0} /></div>
 
       {!r ? <LoadingRows rows={4} /> : (
         <div className="flex flex-col gap-3">
+          <ReportExport fileName={`my-life-planner-${mode === "day" ? start : mode === "week" ? "week-" + start : "month-" + start.slice(0, 7)}`}
+            build={() => buildDoc(mode, label, r)} />
           <Card>
             <div className="flex justify-between items-baseline mb-3">
               <h2 className="card-title">{t("Tasks completed")}</h2>
@@ -121,6 +131,19 @@ export default function ReportsPage() {
                 {t("{a} of {b}", { a: r.doneTasks, b: r.totalTasks })}{r.totalTasks ? ` · ${Math.round((r.doneTasks / r.totalTasks) * 100)}%` : ""}
               </span>
             </div>
+            {mode === "day" ? (
+              r.taskList.length === 0 ? <p className="text-muted text-sm">{t("No tasks for today")}</p> : (
+                <ul className="flex flex-col">
+                  {r.taskList.map((x, i) => (
+                    <li key={i} className="flex items-center gap-3 py-2 border-b border-line last:border-b-0 text-[15px]">
+                      <span className={`size-5 shrink-0 rounded-full grid place-items-center text-[11px] text-white ${x.done ? "bg-brand" : "border-[1.5px] border-check"}`} aria-hidden="true">{x.done ? "✓" : ""}</span>
+                      <span className={`flex-1 min-w-0 break-words ${x.done ? "text-muted" : ""}`}>{x.title}</span>
+                      {x.start_time && <span className="text-xs text-muted tabular-nums">{x.start_time.slice(0, 5)}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )
+            ) : (
             <div className="h-48" role="img" aria-label={`${t("Tasks completed")}: ${t("{a} of {b}", { a: r.doneTasks, b: r.totalTasks })}`}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={r.chart} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
@@ -133,6 +156,7 @@ export default function ReportsPage() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            )}
             {r.focus > 0 && <p className="text-sm font-semibold mt-3">⏱ {t("Focus time")}: {r.focus >= 60 ? `${Math.floor(r.focus / 60)}h ${r.focus % 60}m` : `${r.focus}m`}</p>}
           </Card>
 
@@ -140,7 +164,7 @@ export default function ReportsPage() {
             <h2 className="card-title">{t("Habit completion")}</h2>
             {r.habitRows.length === 0 ? <p className="text-muted text-sm">{t("No habits yet.")}</p> : r.habitRows.map((h) => (
               <div key={h.name} className="flex flex-col gap-1.5">
-                <div className="flex justify-between text-sm"><span>{h.name}</span><span className="font-bold">{h.pct}%</span></div>
+                <div className="flex justify-between gap-3 text-sm"><span className="min-w-0 break-words">{h.name}</span><span className="font-bold shrink-0">{mode === "day" ? (h.due ? (h.pct >= 100 ? "✓" : "–") : t("Rest day")) : `${h.pct}%`}</span></div>
                 <ProgressBar value={h.pct} label={h.name} color={h.pct >= 80 ? "bg-good" : "bg-brand"} />
               </div>
             ))}
@@ -197,4 +221,64 @@ export default function ReportsPage() {
       )}
     </>
   );
+}
+
+type R = {
+  chart: { day: string; Done: number; Pending: number }[]; doneTasks: number; totalTasks: number; focus: number;
+  habitRows: { name: string; pct: number; done: number; due: number }[];
+  goalPeriods: { p: string; total: number; done: number; avg: number }[];
+  health: { days: number; water: number; steps: number; sleep: number; workout: number; meditation: number };
+  growth: { pages: number; learning: number; gratitude: number };
+  spend: [string, number][]; spendTotal: number;
+  taskList: { title: string; done: boolean; start_time: string | null }[]; gratitude: string[];
+};
+
+function fmtMin(m: number) { return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; }
+
+/** The same numbers as the screen, laid out for the saved picture / PDF. */
+function buildDoc(mode: Mode, period: string, r: R): ReportDoc {
+  const kept = r.habitRows.filter((h) => h.due > 0);
+  const habitPct = kept.length ? Math.round(kept.reduce((s, h) => s + h.pct, 0) / kept.length) : 0;
+  const taskPct = r.totalTasks ? Math.round((r.doneTasks / r.totalTasks) * 100) : 0;
+  const sections: ReportDoc["sections"] = [
+    { type: "tiles", items: [
+      { value: `${r.doneTasks}/${r.totalTasks}`, label: `${t("Tasks completed")} · ${taskPct}%`, color: "#4F46E5" },
+      { value: `${habitPct}%`, label: t("Habit completion"), color: habitPct >= 80 ? "#1A7A35" : "#1D1D1F" },
+      { value: r.focus ? fmtMin(r.focus) : "–", label: t("Focus time") },
+      { value: inr(r.spendTotal), label: t("Spending") },
+    ] },
+  ];
+  if (mode === "day") {
+    sections.push({ type: "text", title: t("Tasks"), lines: r.taskList.length ? r.taskList.map((x) => `${x.done ? "✓" : "○"}  ${x.start_time ? x.start_time.slice(0, 5) + "  " : ""}${x.title}`) : [t("No tasks for today")] });
+  } else {
+    sections.push({ type: "chart", title: t("Tasks completed"), bars: r.chart.map((c) => ({ label: c.day, done: c.Done, pending: c.Pending })), legend: [t("Done"), t("Pending")], showEvery: mode === "month" ? 5 : 1 });
+  }
+  sections.push({ type: "rows", title: t("Habit completion"), empty: t("No habits yet."),
+    rows: r.habitRows.map((h) => ({ label: h.name, right: mode === "day" ? (h.due ? (h.pct >= 100 ? "✓" : "–") : t("Rest day")) : `${h.pct}%`, pct: h.pct, color: h.pct >= 80 ? "#34C759" : "#4F46E5" })) });
+  if (r.goalPeriods.length) {
+    sections.push({ type: "grid", title: t("Goal achievement"), empty: "", items: r.goalPeriods.map((g) => ({
+      value: `${t(({ year: "Yearly", month: "Monthly", week: "Weekly", day: "Daily" } as Record<string, string>)[g.p])}: ${t("{a} of {b}", { a: g.done, b: g.total })}`,
+      label: t("achieved · avg {n}%", { n: g.avg }) })) });
+  }
+  const hasHealth = r.health.days > 0 || r.growth.pages > 0 || r.growth.learning > 0;
+  sections.push({ type: "grid", title: t("Health & growth"), empty: t("Nothing tracked in this period yet."),
+    note: r.health.days > 1 ? t("Averages over {n} logged days.", { n: r.health.days }) : undefined,
+    items: hasHealth ? [
+      { value: r.health.water.toFixed(1), label: t("glasses water / day") },
+      { value: Math.round(r.health.steps).toLocaleString(locale()), label: t("steps / day") },
+      { value: `${r.health.sleep.toFixed(1)} h`, label: t("sleep / night") },
+      { value: `${r.health.workout} ${t("min")}`, label: t("workout total") },
+      { value: `${r.health.meditation} ${t("min")}`, label: t("meditation total") },
+      { value: String(r.growth.pages), label: t("pages read") },
+    ] : [] });
+  sections.push({ type: "rows", title: t("Spending"), right: inr(r.spendTotal), empty: t("No expenses in this period."),
+    rows: r.spend.map(([c, v]) => ({ label: t(c), right: inr(v), pct: r.spendTotal ? (v / r.spendTotal) * 100 : 0, color: CATEGORY_COLORS[c] ?? "#77768a" })) });
+  if (mode === "day" && r.gratitude.length) sections.push({ type: "text", title: t("Grateful for"), lines: r.gratitude });
+  return {
+    app: "2027 – My Life Planner",
+    title: t(mode === "day" ? "Daily report" : mode === "week" ? "Weekly report" : "Monthly report"),
+    period,
+    footer: t("Made with My Life Planner · {d}", { d: new Date().toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" }) }),
+    sections,
+  };
 }

@@ -332,6 +332,7 @@ const TA: Record<string, string> = {
   "Add many / type": "மொத்தமாகச் சேர் / எழுது",
   "Month calendar & streaks": "மாத நாட்காட்டி & தொடர்",
   "Don't miss twice": "இருமுறை தவறவிடாதீர்கள்",
+  "Daily report": "தினசரி அறிக்கை", "Weekly report": "வார அறிக்கை", "Monthly report": "மாத அறிக்கை", "Save image": "படமாகச் சேமி", "Save PDF": "PDF ஆகச் சேமி", "Share": "பகிர்", "Preparing…": "தயாராகிறது…", "PDF saved to your downloads.": "PDF உங்கள் Downloads-இல் சேமிக்கப்பட்டது.", "Image saved to your downloads.": "படம் உங்கள் Downloads-இல் சேமிக்கப்பட்டது.", "Could not save. Please try again.": "சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.", "Grateful for": "நன்றியுடன்", "Made with My Life Planner · {d}": "My Life Planner மூலம் உருவாக்கப்பட்டது · {d}",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",
