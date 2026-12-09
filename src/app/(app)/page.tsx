@@ -7,7 +7,8 @@ import { useTasks } from "@/hooks/useTasks";
 import { useHabits } from "@/hooks/useHabits";
 import { useGoals } from "@/hooks/useGoals";
 import { formatLong, greeting, isDue, missedLast, todayISO, weekdayNames } from "@/lib/dates";
-import type { TimeOfDay } from "@/lib/types";
+import type { Habit, TimeOfDay } from "@/lib/types";
+import CountSheet from "@/components/CountSheet";
 import { habitLook } from "@/lib/habitLook";
 import { Celebrate, NextEvent } from "@/components/HomeCards";
 import TaskRow from "@/components/TaskRow";
@@ -53,6 +54,7 @@ export default function TodayPage() {
   const { goals, loading: gLoading, reload: reloadGoals } = useGoals();
   const [onboarded, setOnboarded] = useState(readFlag);
   const [name, setName] = useState("");
+  const [counting, setCounting] = useState<Habit | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -101,6 +103,8 @@ export default function TodayPage() {
         <QuickAdd onTaskAdded={reloadTasks} onHabitAdded={reloadHabits} />
       </header>
 
+      {counting && <CountSheet title={counting.name} value={valueOn(counting.id, today)} target={counting.target} unit={counting.unit}
+        onSave={(v) => setValue(counting.id, today, v)} onClose={() => setCounting(null)} />}
       {party && <Celebrate onDone={() => setParty(false)} />}
       {showOnboarding && <div className="mb-4"><Onboarding name={name} onDone={finishOnboarding} /></div>}
 
@@ -175,7 +179,8 @@ export default function TodayPage() {
                                 <span className={`block font-semibold break-words line-clamp-2 ${done ? "text-faint line-through" : ""}`}><span className="min-[400px]:hidden mr-1" aria-hidden="true">{look.emoji}</span>{h.name}</span>
                                 {h.target > 1 && (
                                   <span className="flex items-center gap-2 my-1">
-                                    <span className={`text-sm font-bold tabular-nums ${done ? "text-good" : "text-ink"}`}>{valueOn(h.id, today)}/{h.target}{h.unit ? ` ${h.unit}` : ""}</span>
+                                    <button type="button" onClick={() => setCounting(h)} aria-label={t("Enter count for {x}", { x: h.name })}
+                                      className={`tap -my-2 min-h-12 px-2 -ml-2 rounded-xl text-sm font-bold tabular-nums underline decoration-dotted underline-offset-4 hover:bg-segment ${done ? "text-good" : "text-ink"}`}>{valueOn(h.id, today)}/{h.target}{h.unit ? ` ${h.unit}` : ""}</button>
                                     <span className="flex-1 max-w-24 h-1.5 rounded-full bg-segment overflow-hidden" aria-hidden="true">
                                       <span className={`block h-full rounded-full transition-[width] duration-500 ${done ? "bg-good" : "bg-brand"}`} style={{ width: `${Math.min(100, (valueOn(h.id, today) / h.target) * 100)}%` }} />
                                     </span>

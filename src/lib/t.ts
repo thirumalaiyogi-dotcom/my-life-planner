@@ -325,6 +325,11 @@ const TA: Record<string, string> = {
   "How many? (optional)": "எத்தனை? (விருப்பம்)",
   "Add goal": "இலக்கைச் சேர்",
   "Tip: put a number in the goal, like “Read 24 books”, and you can count it up one by one.": "குறிப்பு: “24 புத்தகம் படிக்க” என்பது போல எண்ணுடன் எழுதினால், ஒவ்வொன்றாக + தொட்டு எண்ணலாம்.",
+  "I did all {n}": "{n}-ம் முடித்துவிட்டேன்",
+  "Or type the number": "அல்லது எண்ணை எழுதுங்கள்",
+  "Reset to 0": "0-க்கு மாற்று",
+  "Enter count for {x}": "{x} எண்ணிக்கை போட",
+  "Add many / type": "மொத்தமாகச் சேர் / எழுது",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",

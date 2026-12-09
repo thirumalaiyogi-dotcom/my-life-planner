@@ -5,6 +5,7 @@ import { useGoals } from "@/hooks/useGoals";
 import type { GoalPeriod } from "@/lib/types";
 import { Card, EmptyState, LoadingRows, PageHeader, ProgressBar, Segmented } from "@/components/ui";
 import { haptic } from "@/lib/haptic";
+import CountSheet from "@/components/CountSheet";
 import { useConfirm } from "@/components/Confirm";
 import Icon from "@/components/Icon";
 import Sheet, { Pills, field, labelCls } from "@/components/Sheet";
@@ -88,13 +89,15 @@ function GoalSheet({ goal, onClose, onSave }: { goal: Goal; onClose: () => void;
 function GoalCounter({ goal, onSet }: { goal: Goal; onSet: (n: number) => void }) {
   const done = Number(goal.done ?? 0), target = Number(goal.target);
   const finished = done >= target;
+  const [sheet, setSheet] = useState(false);
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center gap-3">
-        <p className="flex-1 min-w-0">
-          <span className={`text-3xl font-extrabold tabular-nums ${finished ? "text-good" : ""}`}>{done}</span>
+        <button type="button" onClick={() => setSheet(true)} aria-label={t("Enter count for {x}", { x: goal.title })} className="tap flex-1 min-w-0 text-left rounded-xl -ml-1 px-1 hover:bg-segment">
+          <span className={`text-3xl font-extrabold tabular-nums underline decoration-dotted decoration-2 underline-offset-4 ${finished ? "text-good" : ""}`}>{done}</span>
           <span className="text-lg font-bold text-muted"> / {target}{goal.unit ? ` ${goal.unit}` : ""}</span>
-        </p>
+        </button>
+        {sheet && <CountSheet title={goal.title} value={done} target={target} unit={goal.unit} onSave={onSet} onClose={() => setSheet(false)} />}
         <button onClick={() => { haptic(); onSet(done - 1); }} disabled={done <= 0} aria-label={t("One less: {x}", { x: goal.title })}
           className="tap size-12 shrink-0 rounded-full border-2 border-check bg-surface text-muted grid place-items-center disabled:opacity-40">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>

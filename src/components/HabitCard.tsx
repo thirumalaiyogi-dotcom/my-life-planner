@@ -5,6 +5,7 @@ import type { Habit } from "@/lib/types";
 import { addDays, isDue, weekday, weekdayNames } from "@/lib/dates";
 import { habitLook } from "@/lib/habitLook";
 import { t } from "@/lib/t";
+import CountSheet from "./CountSheet";
 
 const WEEKS = 5;
 
@@ -39,6 +40,7 @@ export function BigDone({ habit, value, fg, onChange }: { habit: Habit; value: n
   const counter = habit.target > 1;
   const label = done ? t("DONE") : counter ? t("TAP +1") : t("MARK DONE");
   const ring = Array(3).fill(label).join(" • ") + " • ";
+  const [sheet, setSheet] = useState(false);
   function tap() {
     try { navigator.vibrate?.(done ? 10 : [15, 40, 25]); } catch {}
     onChange(counter ? (done ? 0 : value + 1) : done ? 0 : 1);
@@ -58,9 +60,10 @@ export function BigDone({ habit, value, fg, onChange }: { habit: Habit; value: n
             : <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>}
         </span>
       </button>
-      {counter && value > 0 && !done && (
-        <button onClick={() => onChange(value - 1)} className="tap text-xs font-bold text-muted min-h-8 px-2">− 1</button>
+      {counter && (
+        <button onClick={() => setSheet(true)} className="tap text-sm font-bold min-h-12 px-3 rounded-xl hover:bg-segment" style={{ color: fg }}>{t("Add many / type")}</button>
       )}
+      {sheet && <CountSheet title={habit.name} value={value} target={habit.target} unit={habit.unit} onSave={onChange} onClose={() => setSheet(false)} />}
     </div>
   );
 }
