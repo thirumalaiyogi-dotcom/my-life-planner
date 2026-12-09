@@ -80,10 +80,10 @@ export default function HabitCard({ habit, index, done, today, value, current, o
   const finished = value >= habit.target;
 
   return (
-    <div className={`rounded-3xl shadow-card overflow-hidden ${selected ? "ring-2" : ""}`} style={{ background: look.bg, ["--tw-ring-color" as string]: look.fg }}>
+    <div className={`rounded-3xl shadow-card overflow-hidden ${selected && open ? "ring-2" : ""}`} style={{ background: look.bg, ["--tw-ring-color" as string]: look.fg }}>
       <div className="flex items-center gap-3 p-3 bg-surface/70 rounded-3xl shadow-[0_4px_0_rgba(0,0,0,0.04)]">
         <span className="size-12 shrink-0 rounded-full grid place-items-center text-2xl" style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
-        <button onClick={() => { setOpen((o) => !o); onSelect(); }} aria-expanded={open} className="flex-1 min-w-0 text-left min-h-12">
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex-1 min-w-0 text-left min-h-12">
           <span className={`block font-extrabold break-words ${finished ? "line-through opacity-60" : ""}`}>{habit.name}</span>
           <span className="block text-xs text-muted">
             {current > 0 ? `🔥 ${t("{n}-day streak", { n: current })}` : habit.days?.length ? habit.days.map((d) => weekdayNames()[d]).join(" · ") : t("Daily habit")}
@@ -103,6 +103,10 @@ export default function HabitCard({ habit, index, done, today, value, current, o
           <div className="flex-1 min-w-[11rem] max-w-64"><Heatmap habit={habit} done={done} today={today} fg={look.fg} /></div>
           {due ? <BigDone habit={habit} value={value} fg={look.fg} onChange={onChange} />
             : <span className="w-32 text-center text-sm font-bold text-muted">😌 {t("Rest day")}</span>}
+          <button onClick={onSelect} aria-label={`${t("Month calendar & streaks")}: ${habit.name}`} className="tap basis-full min-h-12 rounded-2xl bg-surface/80 font-bold text-sm flex items-center justify-center gap-2" style={{ color: look.fg }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
+            {t("Month calendar & streaks")}
+          </button>
         </div>
       )}
     </div>

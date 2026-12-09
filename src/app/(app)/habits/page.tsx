@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useHabits } from "@/hooks/useHabits";
 import { isDue, toISODate } from "@/lib/dates";
+import Sheet from "@/components/Sheet";
+import { habitLook } from "@/lib/habitLook";
 import HabitSheet, { type HabitDraft } from "@/components/HabitSheet";
 import HabitPacks from "@/components/HabitPacks";
 import HabitCard from "@/components/HabitCard";
@@ -27,7 +29,7 @@ export default function HabitsPage() {
   const [month, setMonth] = useState(() => today.slice(0, 7)); // YYYY-MM
 
   const confirm = useConfirm();
-  const selected = habits.find((h) => h.id === selectedId) ?? habits[0];
+  const selected = habits.find((h) => h.id === selectedId);
 
   async function addHabit(d: HabitDraft) {
     const sort = habits.reduce((m, h) => Math.max(m, h.sort ?? 0), 0) + 1;
@@ -132,15 +134,8 @@ export default function HabitsPage() {
       )}
 
       {selected && sel && (
-        <>
-          <Card className="mt-5 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-xs text-muted font-semibold tracking-wide">{t("HABIT CALENDAR")}</p>
-                <h2 className="text-lg font-bold break-words">{selected.name}</h2>
-              </div>
-              <span className="text-xs font-bold text-warn bg-warn-soft px-2.5 py-1.5 rounded-xl shrink-0">🔥 {t("{n} days", { n: sel.current })}</span>
-            </div>
+        <Sheet open title={`${habitLook(selected, habits.indexOf(selected)).emoji} ${selected.name}`} onClose={() => setSelectedId(null)}>
+          <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="tap size-12 rounded-full text-brand font-bold text-xl hover:bg-brand-soft">‹</button>
               <span className="font-semibold">{calendar.label}</span>
@@ -168,16 +163,16 @@ export default function HabitsPage() {
               })}
             </div>
             <p className="text-xs text-muted">{t("Tap a past day to fix a missed check-in.")}</p>
-          </Card>
-          <div className="grid grid-cols-3 gap-2.5 mt-3">
-            <Card className="text-center"><p className="text-xl font-extrabold">{sel.current}</p><p className="text-xs text-muted">{t("Current streak")}</p></Card>
-            <Card className="text-center"><p className="text-xl font-extrabold">{sel.longest}</p><p className="text-xs text-muted">{t("Longest streak")}</p></Card>
-            <Card className="text-center"><p className="text-xl font-extrabold">{monthPct}%</p><p className="text-xs text-muted">{t("This month")}</p></Card>
           </div>
-          <button onClick={() => archiveHabit(selected.id, selected.name)} className="tap mt-4 px-3 rounded-xl text-sm text-bad font-semibold min-h-12 hover:bg-bad-soft">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-2xl bg-segment p-3 text-center"><p className="text-xl font-extrabold">🔥 {sel.current}</p><p className="text-xs text-muted">{t("Current streak")}</p></div>
+            <div className="rounded-2xl bg-segment p-3 text-center"><p className="text-xl font-extrabold">{sel.longest}</p><p className="text-xs text-muted">{t("Longest streak")}</p></div>
+            <div className="rounded-2xl bg-segment p-3 text-center"><p className="text-xl font-extrabold">{monthPct}%</p><p className="text-xs text-muted">{t("This month")}</p></div>
+          </div>
+          <button onClick={() => archiveHabit(selected.id, selected.name)} className="tap self-start px-3 rounded-xl text-sm text-bad font-semibold min-h-12 hover:bg-bad-soft">
             {t("Remove “{x}”", { x: selected.name })}
           </button>
-        </>
+        </Sheet>
       )}
     </>
   );
