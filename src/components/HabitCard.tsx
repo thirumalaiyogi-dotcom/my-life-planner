@@ -87,7 +87,7 @@ export default function HabitCard({ habit, index, done, today, value, current, o
           </span>
           {habit.cue && <span className="block text-xs font-semibold truncate" style={{ color: look.fg }}>↪ {t("after {x}", { x: habit.cue })}</span>}
         </button>
-        <span className="shrink-0 rounded-2xl px-2.5 py-1 text-center leading-none hidden min-[360px]:block" style={{ background: look.bg, color: look.fg }}>
+        <span className="shrink-0 rounded-2xl px-2.5 py-1 text-center leading-none hidden sm:block" style={{ background: look.bg, color: look.fg }}>
           <span className="block text-lg font-extrabold">{thisWeek}×</span>
           <span className="block text-[10px] font-bold uppercase tracking-wide">{t("this week")}</span>
         </span>
@@ -96,8 +96,8 @@ export default function HabitCard({ habit, index, done, today, value, current, o
         </button>
       </div>
       {open && (
-        <div className={`flex items-center gap-3 p-3 min-[360px]:gap-4 min-[360px]:p-4 ${index % 2 ? "flex-row-reverse" : ""}`}>
-          <div className="flex-1 min-w-0 max-w-64"><Heatmap habit={habit} done={done} today={today} fg={look.fg} /></div>
+        <div className={`flex flex-wrap items-center justify-center gap-3 p-3 min-[360px]:gap-4 min-[360px]:p-4 ${index % 2 ? "flex-row-reverse" : ""}`}>
+          <div className="flex-1 min-w-[11rem] max-w-64"><Heatmap habit={habit} done={done} today={today} fg={look.fg} /></div>
           {due ? <BigDone habit={habit} value={value} fg={look.fg} onChange={onChange} />
             : <span className="w-32 text-center text-sm font-bold text-muted">😌 {t("Rest day")}</span>}
         </div>

@@ -193,11 +193,10 @@ export function NextEvent({ today }: { today: string }) {
       <span className="size-11 shrink-0 rounded-2xl bg-brand-soft grid place-items-center text-xl" aria-hidden="true">{KIND_EMOJI[next.d.kind]}</span>
       <span className="flex-1 min-w-0">
         <span className="block text-xs font-semibold text-muted uppercase tracking-wide">{t("Coming up")}</span>
-        <span className="block font-bold truncate">{next.d.title}</span>
+        <span className="block font-bold break-words">{next.d.title}</span>
+        <span className={`block text-sm font-semibold ${n <= 1 ? "text-bad" : "text-muted"}`}>{n === 0 ? t("Today!") : n === 1 ? t("Tomorrow") : t("in {n} days", { n })}</span>
       </span>
-      <span className={`shrink-0 text-sm font-bold px-3 py-1.5 rounded-full ${n <= 1 ? "bg-bad-soft text-bad" : "bg-segment text-ink"}`}>
-        {n === 0 ? t("Today!") : n === 1 ? t("Tomorrow") : t("in {n} days", { n })}
-      </span>
+      <Icon name="chevron" size={20} className="text-faint shrink-0" />
     </Link>
   );
 }

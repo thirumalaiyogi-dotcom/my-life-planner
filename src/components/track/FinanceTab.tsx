@@ -306,8 +306,8 @@ export default function FinanceTab() {
             </ul>
           </>
         )}
-        <div className="flex gap-2 items-end pt-1">
-          <label className="flex-1 flex flex-col gap-1 text-sm font-semibold">{t("Monthly budget (₹)")}
+        <div className="flex flex-wrap gap-2 items-end pt-1">
+          <label className="flex-1 min-w-[10rem] flex flex-col gap-1 text-sm font-semibold">{t("Monthly budget (₹)")}
             <input type="number" inputMode="decimal" min="0" value={budgetDraft} onChange={(e) => setBudgetDraft(e.target.value)} placeholder={t("e.g. 20000")} className={input} />
           </label>
           <button onClick={saveBudget} className="tap h-12 px-4 rounded-xl bg-segment font-bold">{t("Save")}</button>
@@ -323,7 +323,7 @@ export default function FinanceTab() {
               <span className="text-muted shrink-0">{t("{a} of {b}", { a: inr(g.saved), b: inr(g.target) })}</span>
             </div>
             <ProgressBar value={(g.saved / g.target) * 100} label={g.title} color={g.saved >= g.target ? "bg-good" : "bg-streak"} />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <input type="number" inputMode="decimal" placeholder={t("Add ₹")} value={addTo[g.id] ?? ""} aria-label={`${t("Add ₹")} · ${g.title}`}
                 onChange={(e) => setAddTo((p) => ({ ...p, [g.id]: e.target.value }))} className={`${input} w-28`} />
               <button onClick={() => addToSaving(g)} className="tap h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Add")}</button>

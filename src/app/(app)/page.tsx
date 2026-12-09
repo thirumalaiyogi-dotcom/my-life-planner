@@ -105,9 +105,9 @@ export default function TodayPage() {
       {showOnboarding && <div className="mb-4"><Onboarding name={name} onDone={finishOnboarding} /></div>}
 
       <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
-        <Card className="flex items-center gap-4 min-[360px]:gap-5 !p-5">
+        <Card className="flex flex-wrap items-center gap-4 min-[360px]:gap-5 !p-5">
           <Ring pct={pct} />
-          <div className="flex flex-col gap-1 min-w-0">
+          <div className="flex flex-col gap-1 min-w-0 flex-1 basis-[9rem]">
             <span className="text-sm text-muted font-semibold">{t("Today's progress")}</span>
             <span className="text-xl font-extrabold leading-snug">
               {total === 0 ? t("Tap + Add to plan your day") : allDone ? t("All done! Great job") : t("{a} of {b} done", { a: doneTasks + doneHabits, b: total })}
@@ -169,15 +169,23 @@ export default function TodayPage() {
                           const slip = st && missedLast(st.done, today, h.days);
                           const look = habitLook(h, allHabits.indexOf(h));
                           return (
-                            <li key={h.id} className="item-in flex flex-wrap items-center gap-x-3 gap-y-2 min-h-16 py-2 border-b border-line last:border-b-0">
-                              <span className="size-11 shrink-0 rounded-2xl grid place-items-center text-xl" style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
-                              <span className="flex-1 basis-32 min-w-0">
-                                <span className={`block font-semibold truncate ${done ? "text-faint line-through" : ""}`}>{h.name}</span>
+                            <li key={h.id} className="item-in flex items-center gap-3 min-h-16 py-2.5 border-b border-line last:border-b-0">
+                              <span className="size-11 shrink-0 rounded-2xl hidden min-[400px]:grid place-items-center text-xl" style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
+                              <span className="flex-1 min-w-0">
+                                <span className={`block font-semibold break-words line-clamp-2 ${done ? "text-faint line-through" : ""}`}><span className="min-[400px]:hidden mr-1" aria-hidden="true">{look.emoji}</span>{h.name}</span>
+                                {h.target > 1 && (
+                                  <span className="flex items-center gap-2 my-1">
+                                    <span className={`text-sm font-bold tabular-nums ${done ? "text-good" : "text-ink"}`}>{valueOn(h.id, today)}/{h.target}{h.unit ? ` ${h.unit}` : ""}</span>
+                                    <span className="flex-1 max-w-24 h-1.5 rounded-full bg-segment overflow-hidden" aria-hidden="true">
+                                      <span className={`block h-full rounded-full transition-[width] duration-500 ${done ? "bg-good" : "bg-brand"}`} style={{ width: `${Math.min(100, (valueOn(h.id, today) / h.target) * 100)}%` }} />
+                                    </span>
+                                  </span>
+                                )}
                                 {h.cue && <span className="block text-xs text-brand font-semibold truncate">↪ {t("after {x}", { x: h.cue })}</span>}
                                 {slip && !done ? <span className="block text-xs font-semibold text-warn">{t("Missed last time. Don't miss twice!")}</span>
                                   : <span className="block text-xs text-muted">{streak > 0 ? `🔥 ${t("{n}-day streak", { n: streak })}` : h.days?.length ? h.days.map((d) => weekdayNames()[d]).join(" · ") : t("Daily habit")}</span>}
                               </span>
-                              <span className="ml-auto"><HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} /></span>
+                              <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
                             </li>
                           );
                         })}
@@ -191,6 +199,8 @@ export default function TodayPage() {
         </div>
       )}
 
+      {/* Room at the bottom so the floating "+ Add" button never covers the last row. */}
+      <div className="h-24 md:hidden" aria-hidden="true" />
     </>
   );
 }

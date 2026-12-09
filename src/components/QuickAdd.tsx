@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, todayISO } from "@/lib/dates";
 import Sheet, { Pills, field, labelCls } from "./Sheet";
@@ -65,10 +66,19 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
 
   return (
     <>
+      {/* Desktop: a normal button in the page header. */}
       <button onClick={open} aria-label={t("Add a task or habit")}
-        className="tap fixed md:static z-30 right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] shrink-0 h-14 md:h-12 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-float md:shadow-card flex items-center gap-2 hover:bg-brand-dark">
+        className="tap hidden md:flex shrink-0 h-12 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-card items-center gap-2 hover:bg-brand-dark">
         <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
       </button>
+      {/* Phone: floating button. Portalled to <body> so page animations can't move it. */}
+      {createPortal(
+        <button onClick={open} aria-label={t("Add a task or habit")}
+          className="tap md:hidden fixed z-30 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] h-14 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-float flex items-center gap-2">
+          <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
+        </button>,
+        document.body,
+      )}
 
       <Sheet open={mode === "task"} title={t("Add")} onClose={() => setMode("closed")}>
         {switcher("task")}
