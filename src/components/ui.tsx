@@ -61,17 +61,15 @@ export function ComingSoon({ title, items }: { title: string; items: string[] })
 }
 
 /** Section heading used inside every page, so all sections look the same. */
-export function SectionTitle({ icon, title, count, action, className = "" }: { icon?: IconName; title: React.ReactNode; count?: React.ReactNode; action?: React.ReactNode; className?: string }) {
+/** Section header in the Apple style: plain bold title + quiet count, action on the right. `icon` is kept for callers but no longer drawn. */
+export function SectionTitle({ title, count, action, className = "" }: { icon?: IconName; title: React.ReactNode; count?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={`flex items-center justify-between gap-3 mb-3 ${className}`}>
-      <h2 className="flex-1 min-w-0 text-lg font-bold flex items-center gap-2">
-        {icon && <span className="size-7 shrink-0 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name={icon} size={16} stroke={2.2} /></span>}
-        <span className="min-w-0 flex flex-wrap items-baseline gap-x-2">
-          <span className="min-w-0">{title}</span>
-          {count != null && <span className="text-muted font-semibold text-base">{count}</span>}
-        </span>
+    <div className={`flex items-end justify-between gap-3 mb-2 px-1 ${className}`}>
+      <h2 className="flex-1 min-w-0 text-[19px] leading-tight font-bold tracking-tight break-words">
+        {title}
+        {count != null && <span className="inline-block ml-2 text-muted font-medium text-[15px] tabular-nums">{count}</span>}
       </h2>
-      {action && <div className="shrink-0 whitespace-nowrap">{action}</div>}
+      {action && <div className="shrink-0 whitespace-nowrap text-[15px]">{action}</div>}
     </div>
   );
 }

@@ -91,7 +91,7 @@ export default function TodayPage() {
     if (prevAll === false && allDone) setParty(true);
     setPrevAll(allDone);
   }
-  const more = "tap text-sm font-bold text-brand min-h-12 px-3 -mr-3 rounded-xl grid place-items-center hover:bg-brand-soft";
+  const more = "tap text-[15px] font-semibold text-brand min-h-12 px-3 -mr-3 rounded-xl grid place-items-center hover:bg-brand-soft";
 
   return (
     <>
@@ -161,7 +161,7 @@ export default function TodayPage() {
                   {groups.map(([key, list]) => (
                     <div key={key}>
                       {groups.length > 1 && (
-                        <p className={`text-xs font-bold uppercase tracking-wide pt-3 pb-1 ${key === nowPart ? "text-brand" : "text-muted"}`}>
+                        <p className={`text-[11px] font-semibold uppercase tracking-wider pt-3 pb-0.5 ${key === nowPart ? "text-brand" : "text-muted"}`}>
                           {t(TIME_LABEL[key])}{key === nowPart ? ` · ${t("now")}` : ""}
                         </p>
                       )}
@@ -173,24 +173,22 @@ export default function TodayPage() {
                           const slip = st && missedLast(st.done, today, h.days);
                           const look = habitLook(h, allHabits.indexOf(h));
                           return (
-                            <li key={h.id} className="item-in flex items-center gap-3 min-h-16 py-2.5 border-b border-line last:border-b-0">
-                              <span className="size-11 shrink-0 rounded-2xl hidden min-[400px]:grid place-items-center text-xl" style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
+                            <li key={h.id} className="item-in flex items-center gap-3 min-h-16 py-2 border-b border-line last:border-b-0">
+                              <span className={`size-10 shrink-0 rounded-xl grid place-items-center text-lg transition-opacity ${done ? "opacity-60" : ""}`} style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
                               <span className="flex-1 min-w-0">
-                                <span className={`block font-semibold break-words line-clamp-2 ${done ? "text-faint line-through" : ""}`}><span className="min-[400px]:hidden mr-1" aria-hidden="true">{look.emoji}</span>{h.name}</span>
-                                {h.target > 1 && (
-                                  <span className="flex items-center gap-2 my-1">
+                                <span className={`block text-[15px] font-semibold leading-snug break-words line-clamp-2 transition-colors ${done ? "text-muted" : "text-ink"}`}>{h.name}</span>
+                                <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted mt-0.5 empty:hidden">
+                                  {h.target > 1 && (
                                     <button type="button" onClick={() => setCounting(h)} aria-label={t("Enter count for {x}", { x: h.name })}
-                                      className={`tap -my-2 min-h-12 px-2 -ml-2 rounded-xl text-sm font-bold tabular-nums underline decoration-dotted underline-offset-4 hover:bg-segment ${done ? "text-good" : "text-ink"}`}>{valueOn(h.id, today)}/{h.target}{h.unit ? ` ${h.unit}` : ""}</button>
-                                    <span className="flex-1 max-w-24 h-1.5 rounded-full bg-segment overflow-hidden" aria-hidden="true">
-                                      <span className={`block h-full rounded-full transition-[width] duration-500 ${done ? "bg-good" : "bg-brand"}`} style={{ width: `${Math.min(100, (valueOn(h.id, today) / h.target) * 100)}%` }} />
-                                    </span>
-                                  </span>
-                                )}
-                                {h.cue && <span className="block text-xs text-brand font-semibold truncate">↪ {t("after {x}", { x: h.cue })}</span>}
-                                {slip && !done ? <span className="block text-xs font-semibold text-warn">{t("Missed last time. Don't miss twice!")}</span>
-                                  : <span className="block text-xs text-muted">{streak > 0 ? `🔥 ${t("{n}-day streak", { n: streak })}` : h.days?.length ? h.days.map((d) => weekdayNames()[d]).join(" · ") : t("Daily habit")}</span>}
+                                      className={`tap -my-3 py-3 -mx-1 px-1 rounded-lg font-bold tabular-nums ${done ? "text-good" : "text-brand"}`}>{valueOn(h.id, today)}/{h.target}{h.unit ? ` ${h.unit}` : ""}</button>
+                                  )}
+                                  {slip && !done ? <span className="font-semibold text-warn">{t("Don't miss twice")}</span>
+                                    : streak > 0 ? <span>🔥 {t("{n}-day streak", { n: streak })}</span>
+                                    : h.days?.length ? <span>{h.days.map((d) => weekdayNames()[d]).join(" · ")}</span> : null}
+                                </span>
+                                {h.cue && <span className="block text-xs text-muted truncate mt-0.5">↪ {t("after {x}", { x: h.cue })}</span>}
                               </span>
-                              <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} />
+                              <HabitCheck habit={h} value={valueOn(h.id, today)} onChange={(v) => setValue(h.id, today, v)} onOpenCount={() => setCounting(h)} />
                             </li>
                           );
                         })}

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { Task } from "@/lib/types";
-import { PriorityChip } from "./ui";
 import TaskSheet from "./TaskSheet";
 import FocusTimer from "./FocusTimer";
 import { t } from "@/lib/t";
@@ -20,24 +19,31 @@ export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
   const [focusing, setFocusing] = useState(false);
   const meta = task.start_time || task.focus_min || task.priority === "high" || (task.repeat && task.repeat !== "none") || task.remind_before != null;
 
+  const repeat = task.repeat && task.repeat !== "none" ? t({ daily: "Every day", weekly: "Every week", monthly: "Every month" }[task.repeat]) : null;
+  const high = task.priority === "high";
+
   return (
-    <li className="item-in flex items-center gap-2 min-h-16 py-2 border-b border-line last:border-b-0">
+    <li className="item-in flex items-start gap-1 min-h-14 border-b border-line last:border-b-0">
       <button type="button" role="checkbox" aria-checked={task.done} onClick={() => { haptic(task.done ? "tap" : "success"); onToggle(); }} aria-label={t("Done: {x}", { x: task.title })}
-        className="tap size-12 -ml-1.5 shrink-0 grid place-items-center rounded-full">
-        <span className={`size-8 rounded-full grid place-items-center border-2 transition-colors ${task.done ? "pop bg-good border-good text-white" : "border-check hover:border-brand"}`}>
-          {task.done && <Icon name="tick" size={16} stroke={3.2} />}
+        className="tap size-12 -ml-2.5 mt-0.5 shrink-0 grid place-items-center rounded-full">
+        <span className={`size-[22px] rounded-full grid place-items-center border-[1.5px] transition-colors ${task.done ? "pop bg-brand border-brand text-white" : high ? "border-bad" : "border-check hover:border-brand"}`}>
+          {task.done && <Icon name="tick" size={13} stroke={3.4} />}
         </span>
       </button>
       <button type="button" onClick={() => onEdit && setEditing(true)} disabled={!onEdit} aria-label={onEdit ? t("Edit {x}", { x: task.title }) : undefined}
-        className="flex-1 min-w-0 text-left min-h-12 flex flex-col justify-center">
-        <span className={`text-base break-words ${task.done ? "line-through text-faint" : ""}`}>{task.starred && <Icon name="star" size={15} fill className="inline -mt-1 mr-1 text-streak sm:hidden" />}{task.title}</span>
+        className="flex-1 min-w-0 text-left min-h-12 py-3 flex flex-col justify-center gap-0.5">
+        <span className={`text-[15px] leading-snug break-words transition-colors ${task.done ? "text-faint" : "text-ink"}`}>
+          {task.starred && <Icon name="star" size={13} fill className="inline -mt-0.5 mr-1 text-streak sm:hidden" />}{task.title}
+        </span>
         {meta && (
-          <span className="flex flex-wrap items-center gap-1.5 mt-1">
-            {task.start_time && <span className="text-xs font-bold text-muted bg-segment px-2 py-0.5 rounded-md">{task.start_time.slice(0, 5)}{task.duration_min ? ` · ${task.duration_min}m` : ""}</span>}
-            {!!task.focus_min && <span className="text-xs font-bold text-good bg-good-soft px-2 py-0.5 rounded-md">⏱ {task.focus_min}m</span>}
-            {task.remind_before != null && <span className="text-muted bg-segment p-1 rounded-md" role="img" aria-label={t("Reminder")}><Icon name="bell" size={12} stroke={2.4} /></span>}
-            {task.repeat && task.repeat !== "none" && <span className="text-xs font-bold text-brand bg-brand-soft px-2 py-0.5 rounded-md">↻ {t({ daily: "Every day", weekly: "Every week", monthly: "Every month" }[task.repeat])}</span>}
-            {task.priority === "high" && <PriorityChip p={task.priority} />}
+          <span className={`flex flex-wrap items-center gap-x-1.5 text-xs ${task.done ? "text-faint" : "text-muted"}`}>
+            {[
+              task.start_time && <span key="t" className="tabular-nums">{task.start_time.slice(0, 5)}{task.duration_min ? ` · ${task.duration_min}m` : ""}</span>,
+              task.remind_before != null && <span key="b" role="img" aria-label={t("Reminder")}><Icon name="bell" size={12} stroke={2.2} className="-mt-0.5" /></span>,
+              repeat && <span key="r">↻ {repeat}</span>,
+              !!task.focus_min && <span key="f" className="text-good">⏱ {task.focus_min}m</span>,
+              high && <span key="p" className="font-semibold text-bad">{t("high")}</span>,
+            ].filter(Boolean).flatMap((el, i) => (i ? [<span key={"d" + i} aria-hidden="true" className="text-faint">·</span>, el] : [el]))}
           </span>
         )}
       </button>

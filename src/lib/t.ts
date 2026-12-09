@@ -331,6 +331,7 @@ const TA: Record<string, string> = {
   "Enter count for {x}": "{x} எண்ணிக்கை போட",
   "Add many / type": "மொத்தமாகச் சேர் / எழுது",
   "Month calendar & streaks": "மாத நாட்காட்டி & தொடர்",
+  "Don't miss twice": "இருமுறை தவறவிடாதீர்கள்",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",
