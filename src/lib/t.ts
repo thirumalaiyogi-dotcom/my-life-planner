@@ -333,6 +333,7 @@ const TA: Record<string, string> = {
   "Month calendar & streaks": "மாத நாட்காட்டி & தொடர்",
   "Don't miss twice": "இருமுறை தவறவிடாதீர்கள்",
   "Daily report": "தினசரி அறிக்கை", "Weekly report": "வார அறிக்கை", "Monthly report": "மாத அறிக்கை", "Save image": "படமாகச் சேமி", "Save PDF": "PDF ஆகச் சேமி", "Share": "பகிர்", "Preparing…": "தயாராகிறது…", "PDF saved to your downloads.": "PDF உங்கள் Downloads-இல் சேமிக்கப்பட்டது.", "Image saved to your downloads.": "படம் உங்கள் Downloads-இல் சேமிக்கப்பட்டது.", "Could not save. Please try again.": "சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.", "Grateful for": "நன்றியுடன்", "Made with My Life Planner · {d}": "My Life Planner மூலம் உருவாக்கப்பட்டது · {d}",
+  "Ate and left no crumbs 💅": "வேற லெவல் சம்பவம் 💅", "Main character energy ✨": "ஹீரோ மோட் ஆன் ✨", "Slow and steady wins 🐢": "மெதுவா, ஆனா உறுதியா 🐢", "Tomorrow we go again 💪": "நாளைக்கு கலக்குவோம் 💪", "tasks done": "பணிகள் முடிந்தது", "habits kept": "பழக்கங்கள்", "TODAY'S RECAP": "இன்றைய ரீகேப்", "THIS WEEK'S RECAP": "இந்த வார ரீகேப்", "THIS MONTH'S RECAP": "இந்த மாத ரீகேப்", "day score": "இன்றைய ஸ்கோர்", "score": "ஸ்கோர்", "made with My Life Planner": "My Life Planner-இல் உருவானது", "Status image": "ஸ்டேட்டஸ் படம்", "9:16 size, ready for WhatsApp or Instagram status.": "9:16 அளவு, WhatsApp / Instagram ஸ்டேட்டஸுக்கு ரெடி.", "Full report image": "முழு அறிக்கை படம்",
   // Profile
   "Signed in as": "உள்நுழைந்தவர்", "New password": "புதிய கடவுச்சொல்", "Change password": "கடவுச்சொல்லை மாற்று", "Password updated.": "கடவுச்சொல் மாற்றப்பட்டது.",
   "Log out": "வெளியேறு",

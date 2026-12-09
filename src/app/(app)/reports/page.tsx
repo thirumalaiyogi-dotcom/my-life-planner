@@ -9,7 +9,7 @@ import { Card, DayStepper, LoadingRows, PageHeader, ProgressBar, Segmented } fro
 import { locale, t } from "@/lib/t";
 import { cssVar } from "@/lib/theme";
 import ReportExport from "@/components/ReportExport";
-import type { ReportDoc } from "@/lib/reportExport";
+import type { ReportDoc, StoryDoc } from "@/lib/reportExport";
 
 type Mode = "day" | "week" | "month";
 
@@ -123,7 +123,7 @@ export default function ReportsPage() {
       {!r ? <LoadingRows rows={4} /> : (
         <div className="flex flex-col gap-3">
           <ReportExport fileName={`my-life-planner-${mode === "day" ? start : mode === "week" ? "week-" + start : "month-" + start.slice(0, 7)}`}
-            build={() => buildDoc(mode, label, r)} />
+            build={() => buildDoc(mode, label, r)} buildStory={() => buildStory(mode, start, r)} />
           <Card>
             <div className="flex justify-between items-baseline mb-3">
               <h2 className="card-title">{t("Tasks completed")}</h2>
@@ -280,5 +280,34 @@ function buildDoc(mode: Mode, period: string, r: R): ReportDoc {
     period,
     footer: t("Made with My Life Planner · {d}", { d: new Date().toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" }) }),
     sections,
+  };
+}
+
+/** The 9:16 status card: one big score, a Gen Z line, and up to four stickers. */
+function buildStory(mode: Mode, start: string, r: R): StoryDoc {
+  const kept = r.habitRows.filter((h) => h.due > 0);
+  const habitPct = kept.length ? Math.round(kept.reduce((s, h) => s + h.pct, 0) / kept.length) : null;
+  const taskPct = r.totalTasks ? Math.round((r.doneTasks / r.totalTasks) * 100) : null;
+  const parts = [taskPct, habitPct].filter((x): x is number => x != null);
+  const score = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : 0;
+  const headline = t(score >= 90 ? "Ate and left no crumbs 💅" : score >= 70 ? "Main character energy ✨" : score >= 40 ? "Slow and steady wins 🐢" : "Tomorrow we go again 💪");
+  const top = [...kept].sort((a, b) => b.pct - a.pct)[0];
+  const stickers: StoryDoc["stickers"] = [];
+  if (r.totalTasks) stickers.push({ emoji: "✅", value: `${r.doneTasks}/${r.totalTasks}`, label: t("tasks done") });
+  if (habitPct != null) stickers.push({ emoji: "🔁", value: `${habitPct}%`, label: t("habits kept") });
+  if (top && top.pct > 0) stickers.push({ emoji: "🏆", value: `${top.pct}%`, label: top.name });
+  if (r.focus) stickers.push({ emoji: "⏱", value: fmtMin(r.focus), label: t("Focus time") });
+  if (r.growth.pages) stickers.push({ emoji: "📖", value: String(r.growth.pages), label: t("pages read") });
+  if (r.health.water) stickers.push({ emoji: "💧", value: r.health.water.toFixed(0), label: t("glasses water / day") });
+  if (r.health.steps) stickers.push({ emoji: "👟", value: Math.round(r.health.steps).toLocaleString(locale()), label: t("steps / day") });
+  const d = new Date(start + "T00:00");
+  return {
+    tag: "MY LIFE PLANNER · 2027",
+    date: mode === "month" ? d.toLocaleDateString(locale(), { month: "short" }) : d.toLocaleDateString(locale(), { day: "numeric", month: "short" }),
+    kicker: t(mode === "day" ? "TODAY'S RECAP" : mode === "week" ? "THIS WEEK'S RECAP" : "THIS MONTH'S RECAP"),
+    headline, score, scoreLabel: t(mode === "day" ? "day score" : "score"),
+    stickers: stickers.slice(0, 4),
+    footer: t("made with My Life Planner"),
+    hashtag: "#2027goals #glowup",
   };
 }

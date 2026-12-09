@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import { t } from "@/lib/t";
 import { haptic } from "@/lib/haptic";
-import { canShareFiles, canvasToPdf, canvasToPng, renderReport, saveBlob, shareBlob, type ReportDoc } from "@/lib/reportExport";
+import { canShareFiles, canvasToPdf, canvasToPng, renderReport, renderStory, saveBlob, shareBlob, type ReportDoc, type StoryDoc } from "@/lib/reportExport";
 
-type Kind = "png" | "pdf" | "share";
+type Kind = "story" | "png" | "pdf" | "share";
 
 /** "Save image", "Save PDF" and (on phones that allow it) "Share" for the report on screen. */
-export default function ReportExport({ build, fileName }: { build: () => ReportDoc; fileName: string }) {
+export default function ReportExport({ build, buildStory, fileName }: { build: () => ReportDoc; buildStory: () => StoryDoc; fileName: string }) {
   const [busy, setBusy] = useState<Kind | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [share, setShare] = useState(false);
@@ -22,6 +22,14 @@ export default function ReportExport({ build, fileName }: { build: () => ReportD
     if (busy) return;
     setBusy(kind); setMsg(null); haptic("tap");
     try {
+      if (kind === "story") {
+        const png = await canvasToPng(await renderStory(buildStory()));
+        let shared = false;
+        try { shared = await shareBlob(png, fileName + "-status.png", "My Life Planner"); } catch (e) { if ((e as Error).name === "AbortError") shared = true; else throw e; }
+        if (!shared) { saveBlob(png, fileName + "-status.png"); setMsg({ ok: true, text: t("Image saved to your downloads.") }); }
+        haptic("success");
+        return;
+      }
       const doc = build();
       const canvas = await renderReport(doc);
       if (kind === "pdf") {
@@ -49,10 +57,15 @@ export default function ReportExport({ build, fileName }: { build: () => ReportD
 
   return (
     <div className="flex flex-col gap-2">
+      <button type="button" onClick={() => run("story")} disabled={!!busy}
+        className="tap min-h-14 w-full px-4 rounded-2xl font-bold text-white flex items-center justify-center gap-2 disabled:opacity-60 bg-[linear-gradient(110deg,#4F46E5,#9333EA_55%,#EC4899)] shadow-float">
+        <span aria-hidden="true">✨</span>{label("story", t("Status image"))}
+      </button>
+      <p className="text-xs text-muted -mt-0.5 px-1">{t("9:16 size, ready for WhatsApp or Instagram status.")}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => run("png")} disabled={!!busy} className={`${btn} bg-brand text-white`}>
+        <button type="button" onClick={() => run("png")} disabled={!!busy} className={`${btn} bg-surface text-brand shadow-card`}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 9" /></svg>
-          {label("png", t("Save image"))}
+          {label("png", t("Full report image"))}
         </button>
         <button type="button" onClick={() => run("pdf")} disabled={!!busy} className={`${btn} bg-surface text-brand shadow-card`}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 12v6M9.5 15.5 12 18l2.5-2.5" /></svg>

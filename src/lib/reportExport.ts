@@ -228,3 +228,106 @@ export function canShareFiles() {
   if (typeof navigator === "undefined" || !navigator.canShare) return false;
   try { return navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] }); } catch { return false; }
 }
+
+/* ---------- 9:16 "status" card (WhatsApp / Instagram story size) ---------- */
+
+export type StoryDoc = {
+  tag: string;        // e.g. "MY LIFE PLANNER · 2027"
+  date: string;       // short date sticker, e.g. "DEC 09"
+  kicker: string;     // e.g. "TODAY'S RECAP"
+  headline: string;   // the big Gen Z line
+  score: number;      // 0..100
+  scoreLabel: string; // under the ring
+  stickers: { emoji: string; value: string; label: string }[];
+  footer: string;
+  hashtag: string;
+};
+
+const SW = 1080, SH = 1920;
+const STICKER_COLORS = ["#FFFFFF", "#D9F99D", "#FDE68A", "#FBCFE8"];
+
+export async function renderStory(s: StoryDoc) {
+  if (document.fonts?.ready) await document.fonts.ready;
+  const ff = fontFamily();
+  const canvas = document.createElement("canvas");
+  canvas.width = SW; canvas.height = SH;
+  const ctx = canvas.getContext("2d")!;
+  const font = (size: number, weight = 800) => { ctx.font = `${weight} ${size}px ${ff}`; };
+
+  // Background: bold gradient + soft glowing blobs.
+  const g = ctx.createLinearGradient(0, 0, SW, SH);
+  g.addColorStop(0, "#4F46E5"); g.addColorStop(0.55, "#9333EA"); g.addColorStop(1, "#EC4899");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
+  const blob = (x: number, y: number, r: number, c: string) => {
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, c); rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, SW, SH);
+  };
+  blob(920, 260, 520, "rgba(217,249,157,0.55)");
+  blob(80, 1500, 620, "rgba(251,146,60,0.45)");
+  blob(980, 1700, 420, "rgba(56,189,248,0.35)");
+  // Sparkles
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  const star = (x: number, y: number, r: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+  };
+  star(150, 560, 26); star(950, 640, 18); star(880, 1180, 30); star(200, 1080, 14);
+
+  // Top row: app tag pill + date sticker
+  font(30, 700);
+  const tagW = ctx.measureText(s.tag).width + 56;
+  rr(ctx, 64, 90, tagW, 70, 35, "rgba(255,255,255,0.18)");
+  ctx.fillStyle = "#FFFFFF"; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillText(s.tag, 92, 126);
+  ctx.save(); ctx.translate(SW - 150, 140); ctx.rotate(0.12);
+  rr(ctx, -92, -62, 184, 124, 28, "#D9F99D");
+  font(46, 900); ctx.fillStyle = "#1D1D1F"; ctx.textAlign = "center"; ctx.fillText(s.date, 0, 4);
+  ctx.restore();
+
+  // Kicker + headline
+  ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  font(34, 800); ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.fillText(s.kicker, 64, 280);
+  font(92, 900);
+  const lines = wrap(ctx, s.headline, SW - 128).slice(0, 3);
+  ctx.fillStyle = "#FFFFFF";
+  lines.forEach((l, i) => ctx.fillText(l, 64, 384 + i * 104));
+  let y = 384 + (lines.length - 1) * 104;
+
+  // Score ring
+  const cx = SW / 2, cy = y + 330, R = 210;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 44;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#D9F99D";
+  ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * Math.max(0.001, Math.min(100, s.score))) / 100); ctx.stroke();
+  ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
+  font(150, 900); ctx.textBaseline = "middle"; ctx.fillText(`${Math.round(s.score)}%`, cx, cy - 10);
+  font(32, 700); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillText(s.scoreLabel, cx, cy + 92);
+  y = cy + R + 90;
+
+  // Stickers: 2 columns, slightly tilted like real stickers.
+  const cols = 2, gap = 36, w = (SW - 128 - gap) / cols, h = 200;
+  s.stickers.slice(0, 4).forEach((st, i) => {
+    const x = 64 + (i % cols) * (w + gap), sy = y + Math.floor(i / cols) * (h + gap);
+    ctx.save();
+    ctx.translate(x + w / 2, sy + h / 2); ctx.rotate(i % 2 ? 0.035 : -0.035);
+    ctx.shadowColor = "rgba(0,0,0,0.18)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+    rr(ctx, -w / 2, -h / 2, w, h, 40, STICKER_COLORS[i % STICKER_COLORS.length]);
+    ctx.shadowColor = "transparent";
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#1D1D1F";
+    font(56, 400); ctx.fillText(st.emoji, -w / 2 + 34, -h / 2 + 82);
+    font(64, 900); ctx.fillText(fit(ctx, st.value, w - 150), -w / 2 + 112, -h / 2 + 86);
+    font(30, 700); ctx.fillStyle = "#3A3A40"; ctx.fillText(fit(ctx, st.label, w - 68), -w / 2 + 34, -h / 2 + 152);
+    ctx.restore();
+  });
+
+  // Footer pill + hashtag
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  font(30, 800);
+  const fw = ctx.measureText(s.footer).width + 72;
+  rr(ctx, (SW - fw) / 2, SH - 210, fw, 76, 38, "#1D1D1F");
+  ctx.fillStyle = "#D9F99D"; ctx.fillText(s.footer, SW / 2, SH - 171);
+  font(30, 700); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillText(s.hashtag, SW / 2, SH - 90);
+  return canvas;
+}
