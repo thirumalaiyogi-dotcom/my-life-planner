@@ -20,7 +20,9 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
   onMove?: (dir: -1 | 1) => void;
 }) {
   const [name, setName] = useState(habit?.name ?? "");
-  const [target, setTarget] = useState(habit?.target ?? 1);
+  // Kept as text so the box can be emptied while typing (e.g. delete "1", type "25").
+  const [target, setTarget] = useState(String(habit?.target ?? 1));
+  const [targetTouched, setTargetTouched] = useState(!!habit);
   const [unit, setUnit] = useState(habit?.unit ?? "");
   const [days, setDays] = useState<number[]>(habit?.days?.length ? habit.days : [0, 1, 2, 3, 4, 5, 6]);
   const [time, setTime] = useState<TimeOfDay>(habit?.time_of_day ?? "any");
@@ -40,7 +42,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) { setErr(t("Please type a habit name.")); return; }
-    onSave({ name: name.trim(), target: Math.max(1, target), unit: unit.trim() || null, days: days.length === 7 ? null : days, time_of_day: time, cue: cue.trim() || null, color, emoji });
+    onSave({ name: name.trim(), target: Math.max(1, Math.round(Number(target)) || 1), unit: unit.trim() || null, days: days.length === 7 ? null : days, time_of_day: time, cue: cue.trim() || null, color, emoji });
     onClose();
   }
 
@@ -52,7 +54,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
           <button type="button" onClick={() => setEmojiOpen((o) => !o)} aria-label={t("Icon")} aria-expanded={emojiOpen}
             className="tap size-12 shrink-0 rounded-2xl text-2xl grid place-items-center" style={{ background: `var(--hc-${color})` }}>{emoji}</button>
           <label className={`${labelCls} flex-1`}>{t("Habit name")}
-            <input value={name} onChange={(e) => { setName(e.target.value); setErr(null); }} required maxLength={80} placeholder={t("e.g. Read 20 pages")} aria-invalid={!!err} className={`${field} ${err ? "border-bad" : ""}`} />
+            <input value={name} onChange={(e) => { setName(e.target.value); setErr(null); if (!targetTouched) { const m = e.target.value.match(/(\d+)/); setTarget(m && Number(m[1]) > 1 ? m[1] : "1"); } }} required maxLength={80} placeholder={t("e.g. Read 20 pages")} aria-invalid={!!err} className={`${field} ${err ? "border-bad" : ""}`} />
           </label>
         </div>
         {err && <p role="alert" className="text-sm font-semibold text-bad">{err}</p>}
@@ -75,11 +77,17 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
         </div>
         <div className="grid grid-cols-2 gap-3">
           <label className={labelCls}>{t("Daily target")}
-            <input type="number" min={1} max={100000} value={target} onChange={(e) => setTarget(Number(e.target.value) || 1)} className={field} />
+            <input type="number" inputMode="numeric" min={1} max={100000} value={target} onChange={(e) => { setTarget(e.target.value); setTargetTouched(true); }} onFocus={(e) => e.target.select()} placeholder="1" className={field} />
           </label>
           <label className={labelCls}>{t("Unit (optional)")}
             <input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={t("glasses, pages…")} maxLength={20} className={field} />
           </label>
+        </div>
+        <div className="flex flex-wrap gap-2 -mt-1" role="group" aria-label={t("Daily target")}>
+          {[1, 5, 10, 25, 50, 100].map((n) => (
+            <button key={n} type="button" onClick={() => { setTarget(String(n)); setTargetTouched(true); }} aria-pressed={Number(target) === n}
+              className={`tap min-h-12 min-w-12 px-3 rounded-full text-sm font-bold ${Number(target) === n ? "bg-ink text-canvas" : "bg-segment text-muted"}`}>{n}</button>
+          ))}
         </div>
         <div className={labelCls}>
           <span className="flex justify-between gap-2">{t("Which days?")}
