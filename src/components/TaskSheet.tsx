@@ -6,6 +6,7 @@ import Sheet, { Pills, field, labelCls } from "./Sheet";
 import { addDays, todayISO } from "@/lib/dates";
 import { t } from "@/lib/t";
 import { SwitchRow } from "./ui";
+import { useAppMode } from "@/lib/mode";
 
 export const REPEATS: [Repeat, string][] = [["none", "Once"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]];
 export const DURATIONS: [number, string][] = [[0, "—"], [15, "15m"], [30, "30m"], [45, "45m"], [60, "1h"], [90, "1½h"], [120, "2h"]];
@@ -27,6 +28,9 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
   const [remind, setRemind] = useState<number>(task.remind_before ?? -1);
   const [duration, setDuration] = useState<number>(task.duration_min ?? 0);
   const [starred, setStarred] = useState(!!task.starred);
+  const full = useAppMode() === "full";
+  const custom = (task.repeat ?? "none") !== "none" || task.remind_before != null || !!task.duration_min || task.priority !== "medium" || !!task.starred;
+  const [more, setMore] = useState(full || custom);
 
   function save(e?: React.FormEvent) {
     e?.preventDefault();
@@ -66,13 +70,12 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
           <button type="button" onClick={() => setDate(addDays(date, 7))} className="tap min-h-12 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("+1 week")}</button>
           {time && <button type="button" onClick={() => setTime("")} className="tap min-h-12 px-3.5 rounded-full bg-segment text-muted text-sm font-bold">{t("No time")}</button>}
         </div>
-        <div className={labelCls}>{t("How long?")}
-          <Pills value={duration} onChange={setDuration} label={t("How long?")} options={DURATIONS} />
-        </div>
-        <SwitchRow on={starred} onChange={setStarred} label={t("One of today's top 3")} icon="star" />
-        <div className={labelCls}>{t("Priority")}
-          <Pills value={priority} onChange={setPriority} label={t("Priority")} options={[["high", t("high")], ["medium", t("medium")], ["low", t("low")]]} />
-        </div>
+        <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
+          className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand flex items-center gap-1">
+          {more ? t("Fewer options") : t("More options (repeat, reminder, priority)")}
+          <span aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>▾</span>
+        </button>
+        {more && <>
         <div className={labelCls}>{t("Repeat")}
           <Pills value={repeat} onChange={setRepeat} label={t("Repeat")} options={REPEATS.map(([k, l]) => [k, t(l)])} />
         </div>
@@ -81,6 +84,14 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
             ? <Pills value={remind} onChange={setRemind} label={t("Reminder")} options={REMINDS.map(([k, l]) => [k, t(l)])} />
             : <p className="text-sm text-muted font-normal">{t("Set a time to get a reminder.")}</p>}
         </div>
+        <div className={labelCls}>{t("How long?")}
+          <Pills value={duration} onChange={setDuration} label={t("How long?")} options={DURATIONS} />
+        </div>
+        <SwitchRow on={starred} onChange={setStarred} label={t("One of today's top 3")} icon="star" />
+        <div className={labelCls}>{t("Priority")}
+          <Pills value={priority} onChange={setPriority} label={t("Priority")} options={[["high", t("high")], ["medium", t("medium")], ["low", t("low")]]} />
+        </div>
+        </>}
         {onFocus && !task.done && (
           <button type="button" onClick={() => { onClose(); onFocus(); }} className="tap h-12 rounded-2xl bg-ink text-canvas font-bold flex items-center justify-center gap-2">
             <span aria-hidden="true">▶</span>{t("Start 25 min focus")}{task.focus_min ? ` · ${task.focus_min}m` : ""}

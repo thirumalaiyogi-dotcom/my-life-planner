@@ -6,6 +6,7 @@ import { HABIT_COLORS, HABIT_EMOJIS, habitLook } from "@/lib/habitLook";
 import Sheet, { Pills, field, labelCls } from "./Sheet";
 import { weekdayNames } from "@/lib/dates";
 import { t } from "@/lib/t";
+import { useAppMode } from "@/lib/mode";
 
 export type HabitDraft = { name: string; target: number; unit: string | null; days: number[] | null; time_of_day: TimeOfDay; cue: string | null; color: HabitColor; emoji: string };
 export const TIMES: [TimeOfDay, string][] = [["any", "Any time"], ["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"]];
@@ -32,6 +33,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
   const [emoji, setEmoji] = useState(habit ? look.emoji : "✨");
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [more, setMore] = useState(useAppMode() === "full");
   const names = weekdayNames();
   const order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 
@@ -66,6 +68,24 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
             ))}
           </div>
         )}
+        <div className={labelCls}>{t("How many times a day?")}
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("Daily target")}>
+            {[1, 5, 10, 25, 50, 100].map((n) => (
+              <button key={n} type="button" onClick={() => { setTarget(String(n)); setTargetTouched(true); }} aria-pressed={Number(target) === n}
+                className={`tap min-h-12 min-w-12 px-3 rounded-full text-sm font-bold ${Number(target) === n ? "bg-ink text-canvas" : "bg-segment text-muted"}`}>{n}</button>
+            ))}
+            <input type="number" inputMode="numeric" min={1} max={100000} value={target} aria-label={t("Daily target")}
+              onChange={(e) => { setTarget(e.target.value); setTargetTouched(true); }} onFocus={(e) => e.target.select()} placeholder="1"
+              className={`${field} !w-24 !min-h-12 text-center font-bold`} />
+          </div>
+          <span className="text-xs text-muted font-normal">{t("1 = just tick it once. More = count it, like 8 glasses of water.")}</span>
+        </div>
+        <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
+          className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand flex items-center gap-1">
+          {more ? t("Fewer options") : t("More options (colour, days, time)")}
+          <span aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>▾</span>
+        </button>
+        {more && <>
         <div className="flex gap-2" role="radiogroup" aria-label={t("Colour")}>
           {HABIT_COLORS.map((c) => (
             <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => setColor(c)}
@@ -75,20 +95,9 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <label className={labelCls}>{t("Daily target")}
-            <input type="number" inputMode="numeric" min={1} max={100000} value={target} onChange={(e) => { setTarget(e.target.value); setTargetTouched(true); }} onFocus={(e) => e.target.select()} placeholder="1" className={field} />
-          </label>
-          <label className={labelCls}>{t("Unit (optional)")}
-            <input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={t("glasses, pages…")} maxLength={20} className={field} />
-          </label>
-        </div>
-        <div className="flex flex-wrap gap-2 -mt-1" role="group" aria-label={t("Daily target")}>
-          {[1, 5, 10, 25, 50, 100].map((n) => (
-            <button key={n} type="button" onClick={() => { setTarget(String(n)); setTargetTouched(true); }} aria-pressed={Number(target) === n}
-              className={`tap min-h-12 min-w-12 px-3 rounded-full text-sm font-bold ${Number(target) === n ? "bg-ink text-canvas" : "bg-segment text-muted"}`}>{n}</button>
-          ))}
-        </div>
+        <label className={labelCls}>{t("Unit (optional)")}
+          <input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder={t("glasses, pages…")} maxLength={20} className={field} />
+        </label>
         <div className={labelCls}>
           <span className="flex justify-between gap-2">{t("Which days?")}
             <button type="button" onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])} className="text-brand text-sm font-semibold">{t("Every day")}</button>
@@ -113,6 +122,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
             <button type="button" onClick={() => onMove(1)} className="tap flex-1 h-12 rounded-xl bg-segment font-semibold text-sm">↓ {t("Move down")}</button>
           </div>
         )}
+        </>}
         <div className={`grid ${onRemove ? "grid-cols-[auto_1fr]" : ""} gap-2 pt-1`}>
           {onRemove && <button type="button" onClick={() => { onRemove(); onClose(); }} className="tap h-12 px-4 rounded-2xl bg-bad-soft text-bad font-bold">{t("Remove")}</button>}
           <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t(habit ? "Save" : "Save habit")}</button>

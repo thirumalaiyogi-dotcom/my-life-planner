@@ -10,6 +10,7 @@ import { inr } from "@/lib/money";
 import { Card, EmptyState, LoadingRows, PageHeader, ProgressBar, SectionTitle } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { t } from "@/lib/t";
+import { useAppMode } from "@/lib/mode";
 
 const link = "tap text-sm font-bold text-brand min-h-12 px-3 -mr-3 rounded-xl grid place-items-center hover:bg-brand-soft";
 
@@ -37,6 +38,7 @@ function useMoneySummary() {
 
 /** Progress tab: goals, money and reports together. */
 export default function ProgressPage() {
+  const simple = useAppMode() === "simple";
   const { goals, loading } = useGoals();
   const { habits, stats, today } = useHabits();
   const money = useMoneySummary();
@@ -53,7 +55,7 @@ export default function ProgressPage() {
 
   return (
     <>
-      <PageHeader title={t("Progress")} />
+      <PageHeader title={t("Progress")} back={simple ? "/profile" : undefined} />
 
       <div className="grid grid-cols-2 gap-3 mb-6">
         <Card className="flex flex-col gap-1">

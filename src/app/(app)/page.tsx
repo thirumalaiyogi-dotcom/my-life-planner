@@ -14,6 +14,8 @@ import { Celebrate, NextEvent } from "@/components/HomeCards";
 import TaskRow from "@/components/TaskRow";
 import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
+import Tour from "@/components/Tour";
+import HelpButton from "@/components/HelpButton";
 import QuickAdd from "@/components/QuickAdd";
 import { Card, EmptyState, LoadingRows, SectionTitle } from "@/components/ui";
 import Onboarding from "@/components/Onboarding";
@@ -100,16 +102,17 @@ export default function TodayPage() {
           <p className="text-sm text-muted font-semibold">{formatLong(today)}</p>
           <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">{greeting()}{name ? `, ${name}` : ""}</h1>
         </div>
-        <QuickAdd onTaskAdded={reloadTasks} onHabitAdded={reloadHabits} />
+        <div className="flex items-center gap-1 shrink-0"><HelpButton /><QuickAdd onTaskAdded={reloadTasks} onHabitAdded={reloadHabits} /></div>
       </header>
 
       {counting && <CountSheet title={counting.name} value={valueOn(counting.id, today)} target={counting.target} unit={counting.unit}
         onSave={(v) => setValue(counting.id, today, v)} onClose={() => setCounting(null)} />}
       {party && <Celebrate onDone={() => setParty(false)} />}
+      <Tour ready={!loading && !showOnboarding} />
       {showOnboarding && <div className="mb-4"><Onboarding name={name} onDone={finishOnboarding} /></div>}
 
       <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
-        <Card className="flex flex-wrap items-center gap-4 min-[360px]:gap-5 !p-5">
+        <Card className="flex flex-wrap items-center gap-4 min-[360px]:gap-5 !p-5" tour="ring">
           <Ring pct={pct} />
           <div className="flex flex-col gap-1 min-w-0 flex-1 basis-[9rem]">
             <span className="text-sm text-muted font-semibold">{t("Today's progress")}</span>
@@ -130,7 +133,7 @@ export default function TodayPage() {
 
       {loading ? <div className="mt-6"><LoadingRows rows={4} /></div> : (
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start [&>section]:min-w-0">
-          <section>
+          <section data-tour="list">
             <SectionTitle icon="check" title={t("Today's tasks")} count={tasks.length ? `${doneTasks}/${tasks.length}` : undefined}
               action={<Link href="/planner" className={more}>{t("See all")}</Link>} />
             <Card className="py-1.5">

@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import Sheet from "./Sheet";
+import { t } from "@/lib/t";
+
+/** Two or three plain lines per screen: what it is for and what to tap. */
+export const HELP: Record<string, { title: string; lines: string[] }> = {
+  "/": { title: "Home", lines: ["Your day on one page: today's tasks and habits.", "Tap the circle when you finish something.", "Tap + Add to add a task or a habit."] },
+  "/habits": { title: "Habits", lines: ["Things you want to do every day, like reading or walking.", "Tick it each day to grow your 🔥 streak.", "Tap a habit to see its calendar."] },
+  "/track": { title: "Health & growth", lines: ["Log water, sleep, steps, reading and more.", "Tap a circle to add today's number."] },
+  "/planner": { title: "Plan", lines: ["Pick a day at the top to see or add its tasks.", "Use Important dates for birthdays, exams and trips."] },
+  "/progress": { title: "Progress", lines: ["How your week is going: habits, goals and money.", "Open Reports to save or share your report."] },
+  "/goals": { title: "Goals", lines: ["Big things you want to reach, like \"Read 24 books\".", "Put a number in the name and tap +1 each time you do one."] },
+  "/money": { title: "Money", lines: ["Add what you spend with two taps.", "Set a monthly budget to see how much is left."] },
+  "/reports": { title: "Reports", lines: ["Choose Daily, Weekly or Monthly.", "Status image makes a picture for WhatsApp status. You can also save a PDF."] },
+  "/profile": { title: "Profile", lines: ["Language, look and text size are here.", "All other screens (money, goals, health, reports) open from the cards here."] },
+  "/settings": { title: "Reminders & account", lines: ["Turn on morning and evening reminders.", "Change your name or password."] },
+};
+
+export default function HelpButton() {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const h = HELP[path];
+  if (!h) return null;
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-label={t("Help: what is this page?")}
+        className="tap size-12 shrink-0 rounded-full grid place-items-center text-muted hover:bg-segment">
+        <span className="size-7 rounded-full border-2 border-current grid place-items-center text-sm font-extrabold" aria-hidden="true">?</span>
+      </button>
+      <Sheet open={open} title={t(h.title)} onClose={() => setOpen(false)}>
+        <ul className="flex flex-col gap-3 text-[15px] leading-relaxed">
+          {h.lines.map((l, i) => (
+            <li key={i} className="flex gap-3"><span className="size-7 shrink-0 rounded-full bg-brand-soft text-brand grid place-items-center text-sm font-bold">{i + 1}</span><span className="pt-0.5">{t(l)}</span></li>
+          ))}
+        </ul>
+        <button type="button" onClick={() => setOpen(false)} className="tap h-12 rounded-2xl bg-brand text-white font-bold mt-2">{t("Got it")}</button>
+      </Sheet>
+    </>
+  );
+}

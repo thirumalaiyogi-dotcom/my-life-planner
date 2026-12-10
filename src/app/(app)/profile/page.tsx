@@ -11,6 +11,8 @@ import Icon, { type IconName } from "@/components/Icon";
 import { Card, PageHeader } from "@/components/ui";
 import { LangSwitch } from "@/lib/i18n";
 import { TextSizeSwitch, ThemeSwitch } from "@/lib/theme";
+import { setAppMode, useAppMode } from "@/lib/mode";
+import { SwitchRow } from "@/components/ui";
 
 const LINKS: { href: string; icon: IconName; title: string; text: string }[] = [
   { href: "/settings", icon: "settings", title: "Reminders & account", text: "Notifications, your name, password" },
@@ -18,7 +20,18 @@ const LINKS: { href: string; icon: IconName; title: string; text: string }[] = [
   { href: "/track", icon: "heart", title: "Health & growth", text: "Water, walking, sleep, reading, gratitude" },
 ];
 
+/** Simple mode: every other screen as a big picture card, so nothing is hidden. */
+const CARDS: { href: string; emoji: string; title: string; text: string; bg: string }[] = [
+  { href: "/progress", emoji: "📈", title: "Progress", text: "How your week is going", bg: "var(--hc-violet)" },
+  { href: "/reports", emoji: "📊", title: "Reports", text: "Save or share as image", bg: "var(--hc-blue)" },
+  { href: "/goals", emoji: "🎯", title: "Goals", text: "Big things to reach", bg: "var(--hc-pink)" },
+  { href: "/money", emoji: "💰", title: "Money", text: "Spending and savings", bg: "var(--hc-amber)" },
+  { href: "/track", emoji: "❤️", title: "Health & growth", text: "Water, sleep, reading", bg: "var(--hc-green)" },
+  { href: "/settings", emoji: "🔔", title: "Reminders", text: "Notifications, account", bg: "var(--hc-teal)" },
+];
+
 export default function ProfilePage() {
+  const simple = useAppMode() === "simple";
   const signOut = useSignOut();
   const { habits, stats } = useHabits();
   const { goals } = useGoals();
@@ -60,15 +73,39 @@ export default function ProfilePage() {
         </dl>
       </Card>
 
+      {simple && (
+        <>
+          <h2 className="text-sm font-bold text-muted uppercase tracking-wide px-1 mb-2">{t("Everything else")}</h2>
+          <ul className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 mb-6">
+            {CARDS.map((c) => (
+              <li key={c.href}>
+                <Link href={c.href} className="tap h-full min-h-20 bg-surface shadow-card rounded-3xl p-4 flex items-center gap-4 hover:bg-segment">
+                  <span className="size-12 shrink-0 rounded-2xl grid place-items-center text-2xl" style={{ background: c.bg }} aria-hidden="true">{c.emoji}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-bold leading-snug">{t(c.title)}</span>
+                    <span className="block text-sm text-muted leading-snug">{t(c.text)}</span>
+                  </span>
+                  <Icon name="chevron" className="text-faint shrink-0" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <h2 className="text-sm font-bold text-muted uppercase tracking-wide px-1 mb-2">{t("Preferences")}</h2>
       <div className="flex flex-col gap-2.5 mb-6">
         <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="sparkle" size={18} className="text-brand" />{t("Language")}</span><LangSwitch /></div>
         <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="moon" size={18} className="text-brand" />{t("Appearance")}</span><ThemeSwitch /></div>
         <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="pen" size={18} className="text-brand" />{t("Text size")}</span><TextSizeSwitch /></div>
+        <div className="bg-surface shadow-card rounded-3xl p-2">
+          <SwitchRow on={!simple} onChange={(v) => setAppMode(v ? "full" : "simple")} icon="sparkle"
+            label={<span className="flex flex-col"><span>{t("Full mode")}</span><span className="text-xs text-muted font-normal">{t("Show all tabs and every option. Off = simple mode.")}</span></span>} />
+        </div>
       </div>
 
-      <h2 className="text-sm font-bold text-muted uppercase tracking-wide px-1 mb-2">{t("More")}</h2>
-      <ul className="bg-surface shadow-card rounded-3xl overflow-hidden">
+      {!simple && <h2 className="text-sm font-bold text-muted uppercase tracking-wide px-1 mb-2">{t("More")}</h2>}
+      {!simple && <ul className="bg-surface shadow-card rounded-3xl overflow-hidden">
         {LINKS.map((l) => (
           <li key={l.href} className="border-b border-line last:border-b-0">
             <Link href={l.href} className="tap flex items-center gap-4 p-4 min-h-16 hover:bg-segment">
@@ -81,7 +118,7 @@ export default function ProfilePage() {
             </Link>
           </li>
         ))}
-      </ul>
+      </ul>}
 
       <button onClick={signOut} className="tap w-full h-14 rounded-2xl bg-surface shadow-card text-bad font-bold mt-6 flex items-center justify-center gap-2">
         <Icon name="logout" size={20} />{t("Log out")}

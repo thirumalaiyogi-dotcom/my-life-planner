@@ -11,6 +11,8 @@ import Icon from "./Icon";
 import { useToast } from "./Toast";
 import { haptic } from "@/lib/haptic";
 import { t } from "@/lib/t";
+import { parseTask } from "@/lib/parseTask";
+import { useAppMode } from "@/lib/mode";
 
 /** One-tap ideas, so a student (or anyone) can add a common task without typing much. */
 const IDEAS = ["Homework", "Study for 1 hour", "Revise today's notes", "Prepare for exam", "Project work", "Pay a bill", "Call family", "Buy groceries"];
@@ -26,22 +28,29 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
   const [time, setTime] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [more, setMore] = useState(false);
+  const [whenTouched, setWhenTouched] = useState(false);
   const toast = useToast();
+  const simple = useAppMode() === "simple";
+  // "நாளை 5 மணிக்கு Tuition" → day + time are picked up from the words (unless set by hand below).
+  const parsed = parseTask(title);
+  const effWhen: When = whenTouched || !parsed.day ? when : parsed.day;
+  const effTime = time || parsed.time || "";
 
   function open() {
     haptic("tap");
-    setTitle(""); setWhen("today"); setDate(todayISO()); setTime(""); setError(null);
+    setTitle(""); setWhen("today"); setDate(todayISO()); setTime(""); setError(null); setWhenTouched(false); setMore(!simple);
     setMode("task");
   }
 
   async function saveTask(e: React.FormEvent) {
     e.preventDefault();
-    const name = title.trim();
+    const name = (parsed.title || title).trim();
     if (!name) { setError(t("Please type what you need to do.")); haptic("warn"); return; }
-    const day = when === "today" ? todayISO() : when === "tomorrow" ? addDays(todayISO(), 1) : date;
+    const day = effWhen === "today" ? todayISO() : effWhen === "tomorrow" ? addDays(todayISO(), 1) : date;
     if (!day) { setError(t("Please pick a date.")); return; }
     setBusy(true);
-    const { error: err } = await createClient().from("tasks").insert({ title: name, priority: "medium", start_time: time || null, task_date: day });
+    const { error: err } = await createClient().from("tasks").insert({ title: name, priority: "medium", start_time: effTime || null, task_date: day });
     setBusy(false);
     if (err) { setError(err.message); return; }
     haptic("success");
@@ -67,13 +76,13 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
   return (
     <>
       {/* Desktop: a normal button in the page header. */}
-      <button onClick={open} aria-label={t("Add a task or habit")}
+      <button onClick={open} aria-label={t("Add a task or habit")} data-tour="add"
         className="tap hidden md:flex shrink-0 h-12 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-card items-center gap-2 hover:bg-brand-dark">
         <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
       </button>
       {/* Phone: floating button. Portalled to <body> so page animations can't move it. */}
       {createPortal(
-        <button onClick={open} aria-label={t("Add a task or habit")}
+        <button onClick={open} aria-label={t("Add a task or habit")} data-tour="add"
           className="tap md:hidden fixed z-30 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] h-14 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-float flex items-center gap-2">
           <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
         </button>,
@@ -85,7 +94,7 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
         <form onSubmit={saveTask} noValidate className="flex flex-col gap-4">
           <label className={labelCls}>{t("What do you need to do?")}
             <input autoFocus value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} maxLength={200}
-              placeholder={t("e.g. Maths homework")} aria-invalid={!!error} aria-describedby={error ? "qa-err" : undefined}
+              placeholder={t("e.g. Tomorrow 5pm tuition")} aria-invalid={!!error} aria-describedby={error ? "qa-err" : undefined}
               className={`${field} font-normal ${error ? "border-bad" : ""}`} />
           </label>
           <div className="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1 [scrollbar-width:none]" role="group" aria-label={t("Ideas")}>
@@ -94,14 +103,29 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
                 className="tap shrink-0 whitespace-nowrap min-h-12 px-4 rounded-full bg-segment text-sm font-semibold text-ink">{t(x)}</button>
             ))}
           </div>
-          <div className={labelCls}>
-            <span>{t("When?")}</span>
-            <Pills label={t("When?")} value={when} onChange={setWhen} options={[["today", t("Today")], ["tomorrow", t("Tomorrow")], ["pick", t("Pick a date")]]} />
-            {when === "pick" && <input type="date" value={date} min={todayISO()} onChange={(e) => setDate(e.target.value)} aria-label={t("Date")} className={`${field} font-normal`} />}
-          </div>
-          <label className={labelCls}>{t("Time (optional)")}
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`${field} font-normal`} />
-          </label>
+          {(parsed.day || parsed.time) && !more && (
+            <p className="-mt-2 text-sm font-semibold text-brand flex flex-wrap gap-x-3" aria-live="polite">
+              <span>📅 {t(effWhen === "tomorrow" ? "Tomorrow" : effWhen === "pick" ? "Pick a date" : "Today")}</span>
+              {effTime && <span>🕔 {effTime}</span>}
+            </p>
+          )}
+          <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
+            className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand flex items-center gap-1">
+            {more ? t("Fewer options") : t("More options (day, time)")}
+            <span aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>▾</span>
+          </button>
+          {more && (
+            <>
+              <div className={labelCls}>
+                <span>{t("When?")}</span>
+                <Pills label={t("When?")} value={effWhen} onChange={(v) => { setWhen(v); setWhenTouched(true); }} options={[["today", t("Today")], ["tomorrow", t("Tomorrow")], ["pick", t("Pick a date")]]} />
+                {effWhen === "pick" && <input type="date" value={date} min={todayISO()} onChange={(e) => setDate(e.target.value)} aria-label={t("Date")} className={`${field} font-normal`} />}
+              </div>
+              <label className={labelCls}>{t("Time (optional)")}
+                <input type="time" value={effTime} onChange={(e) => setTime(e.target.value)} className={`${field} font-normal`} />
+              </label>
+            </>
+          )}
           {error && <p id="qa-err" role="alert" className="text-sm font-semibold text-bad">{error}</p>}
           <button disabled={busy} className="tap h-14 rounded-2xl bg-brand text-white font-bold text-base disabled:opacity-60">{busy ? t("Saving…") : t("Add task")}</button>
         </form>

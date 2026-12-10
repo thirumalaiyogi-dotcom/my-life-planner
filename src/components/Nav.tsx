@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { t } from "@/lib/t";
+import { useAppMode } from "@/lib/mode";
 
 /** Short tab labels (Tamil words are long); falls back to the normal word in English. */
 const tn = (label: string) => { const v = t(`nav:${label}`); return v.startsWith("nav:") ? t(label) : v; };
@@ -18,6 +19,13 @@ const MAIN: Item[] = [
   { href: "/habits", label: "Habits", icon: "habits", also: ["/track"] },
   { href: "/progress", label: "Progress", icon: "reports", also: ["/goals", "/money", "/reports"] },
   { href: "/profile", label: "Profile", icon: "user", also: ["/settings", "/more"] },
+];
+/** Simple mode: 4 tabs. Progress, money, health, goals and reports open from Profile ("Me"). */
+const SIMPLE: Item[] = [
+  { href: "/", label: "Home", icon: "today" },
+  { href: "/habits", label: "Habits", icon: "habits", also: ["/track"] },
+  { href: "/planner", label: "Plan", icon: "planner" },
+  { href: "/profile", label: "Profile", icon: "user", also: ["/settings", "/more", "/progress", "/goals", "/money", "/reports"] },
 ];
 /** Desktop sidebar also lists the screens inside the tabs. */
 const SECONDARY: Item[] = [
@@ -36,13 +44,16 @@ function useActive() {
 
 export default function Nav() {
   const isActive = useActive();
+  const simple = useAppMode() === "simple";
+  const tabs = simple ? SIMPLE : MAIN;
+  const sidebar = simple ? [SIMPLE] : [MAIN, SECONDARY];
   return (
     <>
       {/* Phone and tablet: bottom bar */}
       <nav aria-label={t("Main")}
         className="tabbar md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface/90 backdrop-blur-xl border-t border-line pb-[env(safe-area-inset-bottom)]">
-        <ul className="grid grid-cols-5 px-1 pt-1.5 pb-1.5 max-w-xl mx-auto">
-          {MAIN.map((it) => {
+        <ul className={`grid ${simple ? "grid-cols-4" : "grid-cols-5"} px-1 pt-1.5 pb-1.5 max-w-xl mx-auto`}>
+          {tabs.map((it) => {
             const active = isActive(it, false);
             return (
               <li key={it.href}>
@@ -66,7 +77,7 @@ export default function Nav() {
           <Image src="/icon.svg" alt="" width={36} height={36} className="rounded-xl" />
           <div><p className="text-[11px] font-bold tracking-[0.15em] text-brand">2027</p><p className="font-extrabold leading-tight">My Life Planner</p></div>
         </div>
-        {[MAIN, SECONDARY].map((group, gi) => (
+        {sidebar.map((group, gi) => (
           <ul key={gi} className={`flex flex-col gap-1 ${gi ? "mt-6 pt-6 border-t border-line" : ""}`}>
             {group.map((it) => {
               const active = isActive(it, true);

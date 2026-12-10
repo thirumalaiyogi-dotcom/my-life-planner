@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { t } from "@/lib/t";
 import Icon, { type IconName } from "@/components/Icon";
+import HelpButton from "@/components/HelpButton";
+import { useAppMode } from "@/lib/mode";
 
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`bg-surface rounded-3xl p-4 shadow-card ${className}`}>{children}</div>;
+export function Card({ children, className = "", tour }: { children: React.ReactNode; className?: string; tour?: string }) {
+  return <div data-tour={tour} className={`bg-surface rounded-3xl p-4 shadow-card ${className}`}>{children}</div>;
 }
 
 export function ProgressBar({ value, color = "bg-brand", label }: { value: number; color?: string; label: string }) {
@@ -16,11 +20,14 @@ export function ProgressBar({ value, color = "bg-brand", label }: { value: numbe
 }
 
 export function PageHeader({ title, sub, action, back }: { title: string; sub?: string; action?: React.ReactNode; back?: string }) {
+  // In simple mode these screens open from Profile, so "back" goes there.
+  const simple = useAppMode() === "simple";
+  const to = simple && back === "/progress" ? "/profile" : back;
   return (
-    <header className="flex items-center justify-between gap-3 mb-5">
+    <header className="flex items-center justify-between gap-2 mb-5">
       <div className="flex items-center gap-2 min-w-0">
-        {back && (
-          <Link href={back} aria-label={t("Back")} className="tap size-12 -ml-2 rounded-full grid place-items-center text-ink hover:bg-segment shrink-0">
+        {to && (
+          <Link href={to} aria-label={t("Back")} className="tap size-12 -ml-2 rounded-full grid place-items-center text-ink hover:bg-segment shrink-0">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </Link>
         )}
@@ -29,7 +36,7 @@ export function PageHeader({ title, sub, action, back }: { title: string; sub?: 
           <h1 className="text-[1.65rem] leading-tight font-extrabold tracking-tight">{title}</h1>
         </div>
       </div>
-      {action}
+      <div className="flex items-center gap-1 shrink-0"><HelpButton />{action}</div>
     </header>
   );
 }
