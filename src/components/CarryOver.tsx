@@ -8,7 +8,7 @@ import { t } from "@/lib/t";
 
 type Old = { id: string; title: string; task_date: string };
 
-/** "3 unfinished tasks from earlier days · Move to today". */
+/** "3 unfinished tasks from earlier days · Move to today". Repeating tasks are left out: they come back on their own. */
 export default function CarryOver({ today, onMoved }: { today: string; onMoved: () => void }) {
   const [old, setOld] = useState<Old[]>([]);
   const [open, setOpen] = useState(false);
@@ -16,7 +16,7 @@ export default function CarryOver({ today, onMoved }: { today: string; onMoved: 
 
   const load = useCallback(async () => {
     const { data } = await createClient().from("tasks").select("id,title,task_date")
-      .lt("task_date", today).gte("task_date", addDays(today, -30)).eq("done", false).order("task_date").limit(50);
+      .lt("task_date", today).gte("task_date", addDays(today, -30)).eq("done", false).eq("repeat", "none").order("task_date").limit(50);
     setOld(data ?? []);
   }, [today]);
 

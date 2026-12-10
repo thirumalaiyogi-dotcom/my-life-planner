@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Priority, Repeat, Task } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { t as tr } from "@/lib/t";
-import { addDays, toISODate } from "@/lib/dates";
+import { addDays, toISODate, todayISO } from "@/lib/dates";
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
 export const TASK_FIELDS = "id,title,priority,task_date,start_time,done,repeat,remind_before,duration_min,starred,focus_min";
@@ -30,6 +30,42 @@ export function nextRepeatDate(iso: string, repeat: Repeat): string | null {
   return null;
 }
 
+/**
+ * Keeps repeating tasks to one copy a day:
+ * - a repeating task left unfinished on an earlier day moves to its next day on or after today
+ *   (unless that day already has it), so it never needs "carry over";
+ * - if a day ended up with two copies of the same repeating task, the extra copy is removed
+ *   (the finished one is kept, else the oldest).
+ * Returns true when something changed.
+ */
+async function tidyRepeating(today: string) {
+  const s = createClient();
+  let changed = false;
+  const { data: old } = await s.from("tasks").select("id,title,task_date,repeat")
+    .lt("task_date", today).gte("task_date", addDays(today, -60)).eq("done", false).neq("repeat", "none")
+    .order("task_date", { ascending: false });
+  const seen = new Set<string>();
+  for (const x of old ?? []) {
+    if (seen.has(x.title)) continue; // only the latest unfinished copy of each series rolls forward
+    seen.add(x.title);
+    let d = x.task_date as string;
+    for (let i = 0; i < 400 && d < today; i++) d = nextRepeatDate(d, x.repeat as Repeat) ?? today;
+    const { count } = await s.from("tasks").select("id", { count: "exact", head: true }).eq("task_date", d).eq("title", x.title);
+    if (!count) { await s.from("tasks").update({ task_date: d, reminded_at: null }).eq("id", x.id); changed = true; }
+  }
+  const { data: todays } = await s.from("tasks").select("id,title,done,repeat").eq("task_date", today).neq("repeat", "none").order("created_at");
+  const groups = new Map<string, { id: string; done: boolean }[]>();
+  for (const x of todays ?? []) groups.set(x.title, [...(groups.get(x.title) ?? []), x]);
+  const extra: string[] = [];
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const keep = list.find((x) => x.done) ?? list[0];
+    extra.push(...list.filter((x) => x.id !== keep.id && !x.done).map((x) => x.id));
+  }
+  if (extra.length) { await s.from("tasks").delete().in("id", extra); changed = true; }
+  return changed;
+}
+
 export type NewTask = { title: string; priority: Priority; start_time: string | null; repeat?: Repeat; remind_before?: number | null; duration_min?: number | null };
 
 export function useTasks(date: string) {
@@ -39,6 +75,7 @@ export function useTasks(date: string) {
   const toast = useToast();
 
   const load = useCallback(async () => {
+    if (date === todayISO()) { try { await tidyRepeating(date); } catch { /* best effort */ } }
     const { data, error } = await createClient()
       .from("tasks").select(TASK_FIELDS).eq("task_date", date).order("created_at");
     if (error) setError(error.message);
