@@ -15,6 +15,7 @@ import TaskRow from "@/components/TaskRow";
 import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
 import Tour from "@/components/Tour";
+import GrowPlant from "@/components/GrowPlant";
 import HelpButton from "@/components/HelpButton";
 import QuickAdd from "@/components/QuickAdd";
 import { Card, EmptyState, LoadingRows, SectionTitle } from "@/components/ui";
@@ -128,6 +129,7 @@ export default function TodayPage() {
         </Card>
         <NextEvent today={today} />
       </div>
+      {!showOnboarding && <div className="mt-3"><GrowPlant todayDone={doneTasks + doneHabits} /></div>}
 
       {!showOnboarding && !loading && total > 0 && <ReminderNudge />}
 
