@@ -16,6 +16,9 @@ import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
 import Tour from "@/components/Tour";
 import GrowPlant from "@/components/GrowPlant";
+import RolePrompt from "@/components/RolePicker";
+import ReviewCard from "@/components/ReviewCard";
+import { useFlag } from "@/lib/pref";
 import HelpButton from "@/components/HelpButton";
 import QuickAdd from "@/components/QuickAdd";
 import { Card, EmptyState, LoadingRows, SectionTitle } from "@/components/ui";
@@ -69,6 +72,7 @@ export default function TodayPage() {
   }, []);
 
   const doneTasks = tasks.filter((t) => t.done).length;
+  const plantOn = useFlag("mlp-plant", true);
   // Important (starred) tasks first, finished ones last.
   const ordered = [...tasks].sort((x, y) => Number(x.done) - Number(y.done) || Number(!!y.starred) - Number(!!x.starred));
   const doneHabits = habits.filter((h) => valueOn(h.id, today) >= h.target).length;
@@ -129,7 +133,9 @@ export default function TodayPage() {
         </Card>
         <NextEvent today={today} />
       </div>
-      {!showOnboarding && <div className="mt-3"><GrowPlant todayDone={doneTasks + doneHabits} /></div>}
+      {!showOnboarding && !loading && <RolePrompt />}
+      {!showOnboarding && <ReviewCard />}
+      {!showOnboarding && plantOn && <div className="mt-3"><GrowPlant todayDone={doneTasks + doneHabits} /></div>}
 
       {!showOnboarding && !loading && total > 0 && <ReminderNudge />}
 
@@ -140,7 +146,7 @@ export default function TodayPage() {
               action={<Link href="/planner" className={more}>{t("See all")}</Link>} />
             <Card className="py-1.5">
               {tasks.length === 0 ? (
-                <EmptyState icon="check" title={t("No tasks for today")} text={t("Tap + Add below to add homework, study time or anything you need to do.")} />
+                <EmptyState icon="check" title={t("No tasks for today")} text={t("Tap + Add to add anything you need to do today.")} />
               ) : (
                 <ul>
                   {ordered.map((task) => (

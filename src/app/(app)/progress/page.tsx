@@ -117,6 +117,11 @@ export default function ProgressPage() {
         </Link>
       </section>
 
+      <Link href="/review" className="tap flex items-center gap-4 rounded-3xl bg-surface shadow-card p-4 min-h-20 mb-3">
+        <span className="size-11 rounded-2xl grid place-items-center shrink-0 bg-brand-soft text-2xl" aria-hidden="true">🗓️</span>
+        <span className="flex-1 min-w-0"><span className="block font-semibold">{t("Weekly review")}</span><span className="block text-sm text-muted">{t("See the week, plan the next")}</span></span>
+        <Icon name="chevron" className="text-faint shrink-0" />
+      </Link>
       <Link href="/reports" className="tap flex items-center gap-4 rounded-3xl bg-surface shadow-card p-4 min-h-20">
         <span className="size-12 shrink-0 rounded-2xl bg-brand-soft text-brand grid place-items-center"><Icon name="trend" size={22} /></span>
         <span className="flex-1 min-w-0">

@@ -5,15 +5,24 @@ import { createClient } from "@/lib/supabase/client";
 import Sheet from "./Sheet";
 import type { TimeOfDay } from "@/lib/types";
 import { t } from "@/lib/t";
+import { useRole } from "@/lib/role";
 
 type H = { name: string; target: number; unit: string | null; time_of_day: TimeOfDay; cue: string | null };
 const h = (name: string, time_of_day: TimeOfDay, target = 1, unit: string | null = null, cue: string | null = null): H => ({ name, target, unit, time_of_day, cue });
 
 /** Ready-made habit sets. Each habit starts tiny (2-minute rule) so it is easy to begin. */
 const PACKS: { emoji: string; title: string; text: string; habits: H[] }[] = [
-  { emoji: "🎒", title: "Student", text: "Homework, study time and good sleep.", habits: [
-    h("Finish today's homework", "evening", 1, null, "I come home from school"), h("Study for 1 hour", "evening"),
-    h("Revise today's lessons", "evening", 1, null, "dinner"), h("Pack my school bag", "evening"), h("Sleep by 10 pm", "evening"),
+  { emoji: "🎓", title: "Student", text: "Study time, revision and good sleep.", habits: [
+    h("Study for 1 hour", "evening", 1, null, "I come back from college"), h("Revise today's notes", "evening", 1, null, "dinner"),
+    h("Practise one coding / aptitude problem", "any"), h("No phone after 10 pm", "evening"), h("Sleep before 11 pm", "evening"),
+  ] },
+  { emoji: "💼", title: "Work", text: "Focus, fewer late nights, a clear plan.", habits: [
+    h("Plan tomorrow's top 3", "evening", 1, null, "I finish work"), h("90 minutes of deep work", "morning"),
+    h("No phone for the first hour", "morning"), h("Walk after lunch", "afternoon"),
+  ] },
+  { emoji: "🏪", title: "Business", text: "Money, customers and growth every day.", habits: [
+    h("Review the day's accounts", "evening", 1, null, "I close the shop"), h("Follow up with 3 customers", "afternoon", 3, "customers"),
+    h("Post once on social media", "any"), h("Learn 20 minutes", "morning"),
   ] },
   { emoji: "🌅", title: "Morning routine", text: "Start the day calm and fresh.", habits: [
     h("Wake up by 6 am", "morning"), h("Drink a glass of water", "morning", 1, null, "I wake up"),
@@ -37,6 +46,10 @@ export default function HabitPacks({ onClose, onAdded }: { onClose: () => void; 
   const [pick, setPick] = useState<number | null>(null);
   const [chosen, setChosen] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
+  // The pack that fits the person comes first.
+  const role = useRole();
+  const first = role === "student" ? 0 : role === "work" ? 1 : role === "business" ? 2 : -1;
+  const order = PACKS.map((_, i) => i).sort((a, b) => Number(b === first) - Number(a === first));
 
   function open(i: number) {
     setPick(i);
@@ -57,13 +70,13 @@ export default function HabitPacks({ onClose, onAdded }: { onClose: () => void; 
     <Sheet open title={pick === null ? t("Ready habit packs") : `${PACKS[pick].emoji} ${t(PACKS[pick].title)}`} onClose={onClose}>
       {pick === null ? (
         <div className="grid grid-cols-2 gap-2.5">
-          {PACKS.map((p, i) => (
+          {order.map((i) => PACKS[i]).map((p, k) => { const i = order[k]; return (
             <button key={p.title} onClick={() => open(i)} className="tap rounded-2xl bg-segment p-4 text-left flex flex-col gap-1 min-h-32">
               <span className="text-3xl" aria-hidden="true">{p.emoji}</span>
               <span className="font-bold leading-tight">{t(p.title)}</span>
               <span className="text-xs text-muted">{t(p.text)}</span>
             </button>
-          ))}
+          ); })}
         </div>
       ) : (
         <>

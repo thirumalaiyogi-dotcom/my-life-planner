@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { addDays } from "@/lib/dates";
+import { useToast } from "./Toast";
 import type { Task } from "@/lib/types";
 import TaskSheet from "./TaskSheet";
 import FocusTimer from "./FocusTimer";
@@ -17,13 +19,58 @@ export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
 }) {
   const [editing, setEditing] = useState(false);
   const [focusing, setFocusing] = useState(false);
+  const toast = useToast();
+  // Swipe right = done, swipe left = move to tomorrow (like Mail / Things on iPhone).
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ x: number; y: number; on: boolean; moved: boolean } | null>(null);
+  const LIMIT = 84;
+  function down(e: React.PointerEvent) {
+    if (e.pointerType === "mouse") return;
+    drag.current = { x: e.clientX, y: e.clientY, on: false, moved: false };
+  }
+  function move(e: React.PointerEvent) {
+    const d = drag.current; if (!d) return;
+    const mx = e.clientX - d.x, my = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.abs(my) > 12 && Math.abs(my) > Math.abs(mx)) { drag.current = null; return; }
+      if (Math.abs(mx) < 12) return;
+      d.on = true; setDragging(true);
+    }
+    d.moved = true;
+    setDx(Math.max(onEdit ? -130 : 0, Math.min(130, mx)));
+  }
+  function up() {
+    const d = drag.current; drag.current = null;
+    setDragging(false);
+    if (!d?.on) { setDx(0); return; }
+    if (dx > LIMIT) { haptic(task.done ? "tap" : "success"); onToggle(); }
+    else if (dx < -LIMIT && onEdit) {
+      haptic("select");
+      onEdit({ task_date: addDays(task.task_date, 1) });
+      toast(t("Moved to tomorrow"));
+    }
+    setDx(0);
+    setTimeout(() => { swallow.current = false; }, 50);
+    swallow.current = true;
+  }
+  const swallow = useRef(false);
   const meta = task.start_time || task.focus_min || task.priority === "high" || (task.repeat && task.repeat !== "none") || task.remind_before != null;
 
   const repeat = task.repeat && task.repeat !== "none" ? t({ daily: "Every day", weekly: "Every week", monthly: "Every month" }[task.repeat]) : null;
   const high = task.priority === "high";
 
   return (
-    <li className="item-in flex items-start gap-1 min-h-14 border-b border-line last:border-b-0">
+    <li className="item-in relative overflow-hidden border-b border-line last:border-b-0 touch-pan-y"
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      onClickCapture={(e) => { if (swallow.current) { e.stopPropagation(); e.preventDefault(); } }}>
+      {dx !== 0 && (
+        <div aria-hidden="true" className={`absolute inset-0 flex items-center px-4 text-white font-bold text-sm ${dx > 0 ? "justify-start bg-good" : "justify-end bg-brand"}`}
+          style={{ opacity: Math.min(1, Math.abs(dx) / LIMIT) }}>
+          {dx > 0 ? (task.done ? `↺ ${t("Not done")}` : `✓ ${t("Done")}`) : `→ ${t("Tomorrow")}`}
+        </div>
+      )}
+      <div className="relative bg-surface flex items-start gap-1 min-h-14" style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dragging ? "none" : "transform 200ms ease" }}>
       <button type="button" role="checkbox" aria-checked={task.done} onClick={() => { haptic(task.done ? "tap" : "success"); onToggle(); }} aria-label={t("Done: {x}", { x: task.title })}
         className="tap size-12 -ml-2.5 mt-0.5 shrink-0 grid place-items-center rounded-full">
         <span className={`size-[22px] rounded-full grid place-items-center border-[1.5px] transition-colors ${task.done ? "pop bg-brand border-brand text-white" : high ? "border-bad" : "border-check hover:border-brand"}`}>
@@ -53,6 +100,7 @@ export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
           <Icon name="star" size={20} fill={!!task.starred} className={task.starred ? "pop" : ""} />
         </button>
       )}
+      </div>
       {editing && onEdit && (
         <TaskSheet task={task} onClose={() => setEditing(false)} onSave={onEdit} onDelete={() => onDelete?.()} onFocus={() => setFocusing(true)} />
       )}

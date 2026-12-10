@@ -8,7 +8,7 @@ import { haptic } from "@/lib/haptic";
 const KEY = "mlp-tour";
 /** Three bubbles on Home, shown once: add → tick → score. Each points at an element with data-tour="…". */
 const STEPS: { target: string; title: string; text: string }[] = [
-  { target: "add", title: "1. Add", text: "Tap here to add a task (like homework) or a habit (like reading)." },
+  { target: "add", title: "1. Add", text: "Tap here to add a task (like a call or study time) or a habit (like reading)." },
   { target: "list", title: "2. Tick", text: "Done with something? Tap its circle. That's it!" },
   { target: "ring", title: "3. Your score", text: "This circle fills up as you finish things today. Try to reach 100%!" },
 ];

@@ -13,6 +13,8 @@ import { LangSwitch } from "@/lib/i18n";
 import { TextSizeSwitch, ThemeSwitch } from "@/lib/theme";
 import { setAppMode, useAppMode } from "@/lib/mode";
 import { SwitchRow } from "@/components/ui";
+import { RoleChips } from "@/components/RolePicker";
+import { setFlag, useFlag } from "@/lib/pref";
 
 const LINKS: { href: string; icon: IconName; title: string; text: string }[] = [
   { href: "/settings", icon: "settings", title: "Reminders & account", text: "Notifications, your name, password" },
@@ -23,6 +25,7 @@ const LINKS: { href: string; icon: IconName; title: string; text: string }[] = [
 /** Simple mode: every other screen as a big picture card, so nothing is hidden. */
 const CARDS: { href: string; emoji: string; title: string; text: string; bg: string }[] = [
   { href: "/progress", emoji: "📈", title: "Progress", text: "How your week is going", bg: "var(--hc-violet)" },
+  { href: "/review", emoji: "🗓️", title: "Weekly review", text: "See the week, plan the next", bg: "var(--hc-teal)" },
   { href: "/reports", emoji: "📊", title: "Reports", text: "Save or share as image", bg: "var(--hc-blue)" },
   { href: "/goals", emoji: "🎯", title: "Goals", text: "Big things to reach", bg: "var(--hc-pink)" },
   { href: "/money", emoji: "💰", title: "Money", text: "Spending and savings", bg: "var(--hc-amber)" },
@@ -32,6 +35,7 @@ const CARDS: { href: string; emoji: string; title: string; text: string; bg: str
 
 export default function ProfilePage() {
   const simple = useAppMode() === "simple";
+  const plantOn = useFlag("mlp-plant", true);
   const signOut = useSignOut();
   const { habits, stats } = useHabits();
   const { goals } = useGoals();
@@ -95,10 +99,14 @@ export default function ProfilePage() {
 
       <h2 className="text-sm font-bold text-muted uppercase tracking-wide px-1 mb-2">{t("Preferences")}</h2>
       <div className="flex flex-col gap-2.5 mb-6">
+        <div className="bg-surface shadow-card rounded-3xl p-4 flex flex-col gap-3"><span className="font-semibold flex items-center gap-2"><Icon name="user" size={18} className="text-brand" />{t("I am a…")}</span><RoleChips /></div>
         <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="sparkle" size={18} className="text-brand" />{t("Language")}</span><LangSwitch /></div>
         <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="moon" size={18} className="text-brand" />{t("Appearance")}</span><ThemeSwitch /></div>
         <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="pen" size={18} className="text-brand" />{t("Text size")}</span><TextSizeSwitch /></div>
         <div className="bg-surface shadow-card rounded-3xl p-2">
+          <SwitchRow on={plantOn} onChange={(v) => setFlag("mlp-plant", v)} icon="leaf"
+            label={<span className="flex flex-col"><span>{t("Growing plant on Home")}</span><span className="text-xs text-muted font-normal">{t("Every ✓ waters it. Turn off for a cleaner Home.")}</span></span>} />
+          <div className="h-2" />
           <SwitchRow on={!simple} onChange={(v) => setAppMode(v ? "full" : "simple")} icon="sparkle"
             label={<span className="flex flex-col"><span>{t("Full mode")}</span><span className="text-xs text-muted font-normal">{t("Show all tabs and every option. Off = simple mode.")}</span></span>} />
         </div>

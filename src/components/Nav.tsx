@@ -17,7 +17,7 @@ const MAIN: Item[] = [
   { href: "/", label: "Home", icon: "today" },
   { href: "/planner", label: "Plan", icon: "planner" },
   { href: "/habits", label: "Habits", icon: "habits", also: ["/track"] },
-  { href: "/progress", label: "Progress", icon: "reports", also: ["/goals", "/money", "/reports"] },
+  { href: "/progress", label: "Progress", icon: "reports", also: ["/goals", "/money", "/reports", "/review"] },
   { href: "/profile", label: "Profile", icon: "user", also: ["/settings", "/more"] },
 ];
 /** Simple mode: 4 tabs. Progress, money, health, goals and reports open from Profile ("Me"). */
@@ -25,7 +25,7 @@ const SIMPLE: Item[] = [
   { href: "/", label: "Home", icon: "today" },
   { href: "/habits", label: "Habits", icon: "habits", also: ["/track"] },
   { href: "/planner", label: "Plan", icon: "planner" },
-  { href: "/profile", label: "Profile", icon: "user", also: ["/settings", "/more", "/progress", "/goals", "/money", "/reports"] },
+  { href: "/profile", label: "Profile", icon: "user", also: ["/settings", "/more", "/progress", "/goals", "/money", "/reports", "/review"] },
 ];
 /** Desktop sidebar also lists the screens inside the tabs. */
 const SECONDARY: Item[] = [

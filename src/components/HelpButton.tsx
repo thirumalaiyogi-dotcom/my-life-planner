@@ -7,7 +7,7 @@ import { t } from "@/lib/t";
 
 /** Two or three plain lines per screen: what it is for and what to tap. */
 export const HELP: Record<string, { title: string; lines: string[] }> = {
-  "/": { title: "Home", lines: ["Your day on one page: today's tasks and habits.", "Tap the circle when you finish something.", "Tap + Add to add a task or a habit."] },
+  "/": { title: "Home", lines: ["Your day on one page: today's tasks and habits.", "Tap the circle when you finish something.", "Tap + Add to add a task or a habit.", "Swipe a task right to finish it, left to move it to tomorrow."] },
   "/habits": { title: "Habits", lines: ["Things you want to do every day, like reading or walking.", "Tick it each day to grow your 🔥 streak.", "Tap a habit to see its calendar."] },
   "/track": { title: "Health & growth", lines: ["Log water, sleep, steps, reading and more.", "Tap a circle to add today's number."] },
   "/planner": { title: "Plan", lines: ["Pick a day at the top to see or add its tasks.", "Use Important dates for birthdays, exams and trips."] },
@@ -16,6 +16,7 @@ export const HELP: Record<string, { title: string; lines: string[] }> = {
   "/money": { title: "Money", lines: ["Add what you spend with two taps.", "Set a monthly budget to see how much is left."] },
   "/reports": { title: "Reports", lines: ["Choose Daily, Weekly or Monthly.", "Status image makes a picture for WhatsApp status. You can also save a PDF."] },
   "/profile": { title: "Profile", lines: ["Language, look and text size are here.", "All other screens (money, goals, health, reports) open from the cards here."] },
+  "/review": { title: "Weekly review", lines: ["How your week went, in one screen.", "Pick next week's top 3 and they are added as starred tasks."] },
   "/settings": { title: "Reminders & account", lines: ["Turn on morning and evening reminders.", "Change your name or password."] },
 };
 

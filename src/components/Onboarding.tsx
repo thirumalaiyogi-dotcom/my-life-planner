@@ -5,25 +5,34 @@ import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/t";
 import { LangSwitch } from "@/lib/i18n";
 import Icon from "./Icon";
+import { ROLES, STARTER_PICKS, setRole, useRole, type Role } from "@/lib/role";
 
 const STARTERS = [
   { name: "Drink 8 glasses of water", target: 8, unit: "glasses" },
-  { name: "Finish today's homework", target: 1, unit: null },
   { name: "Study for 1 hour", target: 1, unit: null },
+  { name: "Plan tomorrow's top 3", target: 1, unit: null },
+  { name: "Review the day's accounts", target: 1, unit: null },
+  { name: "Sleep before 11 pm", target: 1, unit: null },
   { name: "Walk 30 minutes", target: 1, unit: null },
   { name: "Read 10 pages", target: 1, unit: null },
   { name: "Meditate 10 minutes", target: 1, unit: null },
   { name: "Exercise", target: 1, unit: null },
-  { name: "Sleep before 10:30 pm", target: 1, unit: null },
   { name: "Write 3 things I'm grateful for", target: 1, unit: null },
   { name: "No sugar after 7 pm", target: 1, unit: null },
 ];
 
-const GOAL_IDEAS = ["Score above 90% in exams", "Read 24 books in 2027", "Save ₹1,00,000", "Learn a new skill"];
+const GOAL_IDEAS: Record<Role, string[]> = {
+  student: ["Score above 90% in exams", "Get an internship", "Read 24 books in 2027", "Learn a new skill"],
+  work: ["Get a promotion", "Save ₹1,00,000", "Read 24 books in 2027", "Run a 10K"],
+  business: ["Double monthly sales", "Save ₹5,00,000", "Hire 2 people", "Learn digital marketing"],
+  other: ["Read 24 books in 2027", "Save ₹1,00,000", "Lose 5 kg", "Learn a new skill"],
+};
 
 export default function Onboarding({ name, onDone }: { name: string; onDone: () => void }) {
   const [step, setStep] = useState(0);
-  const [picked, setPicked] = useState<string[]>([STARTERS[0].name, STARTERS[1].name, STARTERS[2].name]);
+  const role = useRole();
+  const [picked, setPicked] = useState<string[]>(STARTER_PICKS[role ?? "other"]);
+  function chooseRole(r: Role) { setRole(r); setPicked(STARTER_PICKS[r]); }
   const [goal, setGoal] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +75,17 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
             <span className="text-sm font-semibold">{t("Language")}</span>
             <LangSwitch />
           </div>
+          <div className="flex flex-col gap-2">
+            <h2 className="text-lg font-extrabold">{t("I am a…")}</h2>
+            <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2" role="radiogroup" aria-label={t("I am a…")}>
+              {ROLES.map(([r, e, l]) => (
+                <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => chooseRole(r)}
+                  className={`tap min-h-14 rounded-2xl border-2 font-semibold text-sm flex items-center justify-center gap-2 ${role === r ? "border-brand bg-brand-soft text-brand" : "border-line"}`}>
+                  <span aria-hidden="true">{e}</span>{t(l)}
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <h2 className="text-xl font-extrabold">{name ? t("Welcome, {name}! Pick your first habits", { name }) : t("Welcome! Pick your first habits")}</h2>
             <p className="text-sm text-muted mt-1">{t("Start small. You can add, change or remove habits any time.")}</p>
@@ -96,7 +116,7 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
           <input value={goal} onChange={(e) => setGoal(e.target.value)} maxLength={200} placeholder={t("Type your goal…")} aria-label={t("Yearly goal")}
             className="h-12 rounded-xl border border-line px-4" />
           <div className="flex flex-wrap gap-2">
-            {GOAL_IDEAS.map((g) => (
+            {GOAL_IDEAS[role ?? "other"].map((g) => (
               <button key={g} onClick={() => setGoal(t(g))} className="min-h-12 px-3 rounded-xl bg-brand-soft text-brand text-sm font-semibold">{t(g)}</button>
             ))}
           </div>
