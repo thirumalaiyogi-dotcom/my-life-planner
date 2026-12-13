@@ -21,6 +21,7 @@ import ReviewCard from "@/components/ReviewCard";
 import { useFlag } from "@/lib/pref";
 import HelpButton from "@/components/HelpButton";
 import QuickAdd from "@/components/QuickAdd";
+import OverdueNudge from "@/components/OverdueNudge";
 import { Card, EmptyState, LoadingRows, SectionTitle } from "@/components/ui";
 import Onboarding from "@/components/Onboarding";
 import { ReminderNudge } from "@/components/Reminders";
@@ -138,6 +139,7 @@ export default function TodayPage() {
       {!showOnboarding && plantOn && <div className="mt-3"><GrowPlant todayDone={doneTasks + doneHabits} /></div>}
 
       {!showOnboarding && !loading && total > 0 && <ReminderNudge />}
+      {!showOnboarding && !loading && <OverdueNudge today={today} className="mt-3" />}
 
       {loading ? <div className="mt-6"><LoadingRows rows={4} /></div> : (
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start [&>section]:min-w-0">

@@ -12,7 +12,13 @@ export type Task = {
   duration_min?: number | null;
   starred?: boolean;
   focus_min?: number;
+  category?: TaskCategory | null;
+  /** Small steps inside the task (subtasks). */
+  subtasks?: Step[];
 };
+
+export type TaskCategory = "work" | "study" | "home" | "health" | "personal";
+export type Step = { t: string; d: boolean };
 
 export type Repeat = "none" | "daily" | "weekly" | "monthly";
 

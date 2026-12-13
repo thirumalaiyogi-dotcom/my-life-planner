@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { Priority, Repeat, Task } from "@/lib/types";
+import type { Priority, Repeat, Step, Task, TaskCategory } from "@/lib/types";
+import Steps from "./Steps";
+import { TASK_CATS } from "@/lib/taskCats";
 import Sheet, { Pills, field, labelCls } from "./Sheet";
 import { addDays, todayISO } from "@/lib/dates";
 import { t } from "@/lib/t";
@@ -28,8 +30,10 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
   const [remind, setRemind] = useState<number>(task.remind_before ?? -1);
   const [duration, setDuration] = useState<number>(task.duration_min ?? 0);
   const [starred, setStarred] = useState(!!task.starred);
+  const [category, setCategory] = useState<TaskCategory | "">(task.category ?? "");
+  const [steps, setSteps] = useState<Step[]>(task.subtasks ?? []);
   const full = useAppMode() === "full";
-  const custom = (task.repeat ?? "none") !== "none" || task.remind_before != null || !!task.duration_min || task.priority !== "medium" || !!task.starred;
+  const custom = (task.repeat ?? "none") !== "none" || task.remind_before != null || !!task.duration_min || task.priority !== "medium" || !!task.starred || !!task.category;
   const [more, setMore] = useState(full || custom);
 
   function save(e?: React.FormEvent) {
@@ -45,6 +49,8 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
     if (rb !== (task.remind_before ?? null)) patch.remind_before = rb;
     if ((duration || null) !== (task.duration_min ?? null)) patch.duration_min = duration || null;
     if (starred !== !!task.starred) patch.starred = starred;
+    if ((category || null) !== (task.category ?? null)) patch.category = category || null;
+    if (JSON.stringify(steps) !== JSON.stringify(task.subtasks ?? [])) patch.subtasks = steps;
     if (Object.keys(patch).length) onSave(patch);
     onClose();
   }
@@ -70,12 +76,16 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
           <button type="button" onClick={() => setDate(addDays(date, 7))} className="tap min-h-12 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("+1 week")}</button>
           {time && <button type="button" onClick={() => setTime("")} className="tap min-h-12 px-3.5 rounded-full bg-segment text-muted text-sm font-bold">{t("No time")}</button>}
         </div>
+        <Steps steps={steps} onChange={setSteps} />
         <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
           className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand flex items-center gap-1">
-          {more ? t("Fewer options") : t("More options (repeat, reminder, priority)")}
+          {more ? t("Fewer options") : t("More options (category, repeat, reminder)")}
           <span aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>▾</span>
         </button>
         {more && <>
+        <div className={labelCls}>{t("Category")}
+          <CategoryPills value={category} onChange={setCategory} />
+        </div>
         <div className={labelCls}>{t("Repeat")}
           <Pills value={repeat} onChange={setRepeat} label={t("Repeat")} options={REPEATS.map(([k, l]) => [k, t(l)])} />
         </div>
@@ -104,4 +114,10 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
       </form>
     </Sheet>
   );
+}
+
+/** Category chips: none, or one of the five. */
+export function CategoryPills({ value, onChange }: { value: TaskCategory | ""; onChange: (v: TaskCategory | "") => void }) {
+  return <Pills value={value} onChange={onChange} label={t("Category")}
+    options={[["", t("None")], ...TASK_CATS.map(([k, l, e]) => [k, `${e} ${t(l)}`] as [TaskCategory, string])]} />;
 }

@@ -172,3 +172,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 @keyframes drop { 0% { transform: translateY(-6px); opacity: 0; } 30% { opacity: 1; } 60% { transform: translateY(2px); } 100% { transform: none; } }
 .drop { animation: drop 900ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .drop { animation: none; } }
+
+/* Horizontal chip rows scroll without a visible bar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

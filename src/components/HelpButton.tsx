@@ -10,7 +10,7 @@ export const HELP: Record<string, { title: string; lines: string[] }> = {
   "/": { title: "Home", lines: ["Your day on one page: today's tasks and habits.", "Tap the circle when you finish something.", "Tap + Add to add a task or a habit.", "Swipe a task right to finish it, left to move it to tomorrow."] },
   "/habits": { title: "Habits", lines: ["Things you want to do every day, like reading or walking.", "Tick it each day to grow your 🔥 streak.", "Tap a habit to see its calendar."] },
   "/track": { title: "Health & growth", lines: ["Log water, sleep, steps, reading and more.", "Tap a circle to add today's number."] },
-  "/planner": { title: "Plan", lines: ["Pick a day at the top to see or add its tasks.", "Use Important dates for birthdays, exams and trips."] },
+  "/planner": { title: "Plan", lines: ["Day: pick a day on the calendar to see or add its tasks.", "Upcoming: every open task in one list, with overdue ones on top.", "Tap a task to add steps or a category.", "Use Important dates for birthdays, exams and trips."] },
   "/progress": { title: "Progress", lines: ["How your week is going: habits, goals and money.", "Open Reports to save or share your report."] },
   "/goals": { title: "Goals", lines: ["Big things you want to reach, like \"Read 24 books\".", "Put a number in the name and tap +1 each time you do one."] },
   "/money": { title: "Money", lines: ["Add what you spend with two taps.", "Set a monthly budget to see how much is left."] },

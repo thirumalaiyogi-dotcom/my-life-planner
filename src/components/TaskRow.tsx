@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { addDays } from "@/lib/dates";
+import { addDays, todayISO } from "@/lib/dates";
 import { useToast } from "./Toast";
 import type { Task } from "@/lib/types";
 import TaskSheet from "./TaskSheet";
@@ -9,10 +9,14 @@ import FocusTimer from "./FocusTimer";
 import { t } from "@/lib/t";
 import Icon from "./Icon";
 import { haptic } from "@/lib/haptic";
+import { catInfo } from "@/lib/taskCats";
 
 /** One task: tick it, or tap it to edit (title, date, time, repeat, reminder) or delete. */
-export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
+export default function TaskRow({ task, onToggle, onEdit, onDelete, dateLabel, overdue }: {
   task: Task;
+  /** Shown in lists that mix days (Upcoming), e.g. "Wed 17". */
+  dateLabel?: string;
+  overdue?: boolean;
   onToggle: () => void;
   onEdit?: (patch: Partial<Task>) => void;
   onDelete?: () => void;
@@ -47,7 +51,7 @@ export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
     if (dx > LIMIT) { haptic(task.done ? "tap" : "success"); onToggle(); }
     else if (dx < -LIMIT && onEdit) {
       haptic("select");
-      onEdit({ task_date: addDays(task.task_date, 1) });
+      onEdit({ task_date: addDays(task.task_date > todayISO() ? task.task_date : todayISO(), 1) });
       toast(t("Moved to tomorrow"));
     }
     setDx(0);
@@ -55,7 +59,9 @@ export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
     swallow.current = true;
   }
   const swallow = useRef(false);
-  const meta = task.start_time || task.focus_min || task.priority === "high" || (task.repeat && task.repeat !== "none") || task.remind_before != null;
+  const cat = catInfo(task.category);
+  const steps = task.subtasks ?? [];
+  const meta = cat || steps.length > 0 || dateLabel || task.start_time || task.focus_min || task.priority === "high" || (task.repeat && task.repeat !== "none") || task.remind_before != null;
 
   const repeat = task.repeat && task.repeat !== "none" ? t({ daily: "Every day", weekly: "Every week", monthly: "Every month" }[task.repeat]) : null;
   const high = task.priority === "high";
@@ -85,10 +91,13 @@ export default function TaskRow({ task, onToggle, onEdit, onDelete }: {
         {meta && (
           <span className={`flex flex-wrap items-center gap-x-1.5 text-xs ${task.done ? "text-faint" : "text-muted"}`}>
             {[
+              dateLabel && <span key="w" className={overdue && !task.done ? "font-semibold text-bad" : ""}>{dateLabel}</span>,
               task.start_time && <span key="t" className="tabular-nums">{task.start_time.slice(0, 5)}{task.duration_min ? ` · ${task.duration_min}m` : ""}</span>,
               task.remind_before != null && <span key="b" role="img" aria-label={t("Reminder")}><Icon name="bell" size={12} stroke={2.2} className="-mt-0.5" /></span>,
               repeat && <span key="r">↻ {repeat}</span>,
               !!task.focus_min && <span key="f" className="text-good">⏱ {task.focus_min}m</span>,
+              steps.length > 0 && <span key="s" className="tabular-nums">☑ {steps.filter((x) => x.d).length}/{steps.length}</span>,
+              cat && <span key="c">{cat.emoji} {t(cat.label)}</span>,
               high && <span key="p" className="font-semibold text-bad">{t("high")}</span>,
             ].filter(Boolean).flatMap((el, i) => (i ? [<span key={"d" + i} aria-hidden="true" className="text-faint">·</span>, el] : [el]))}
           </span>

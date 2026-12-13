@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useTasks } from "@/hooks/useTasks";
 import { addDays, formatLong, toISODate, todayISO } from "@/lib/dates";
-import type { Priority, Repeat } from "@/lib/types";
+import type { Priority, Repeat, TaskCategory } from "@/lib/types";
 import { Pills } from "@/components/Sheet";
 import { REMINDS, REPEATS } from "@/components/TaskSheet";
 import TaskSearch from "@/components/TaskSearch";
@@ -13,7 +13,11 @@ import ImportantDates, { KIND_COLOR, datesOn } from "@/components/ImportantDates
 import type { ImportantDate } from "@/lib/types";
 import { DURATIONS } from "@/components/TaskSheet";
 import TaskRow from "@/components/TaskRow";
-import CarryOver from "@/components/CarryOver";
+import OverdueNudge from "@/components/OverdueNudge";
+import Upcoming from "@/components/Upcoming";
+import { CategoryPills } from "@/components/TaskSheet";
+import { parseTask } from "@/lib/parseTask";
+import { useToast } from "@/components/Toast";
 import { Card, DayStepper, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { getLang, locale, t } from "@/lib/t";
@@ -39,7 +43,14 @@ export default function PlannerPage() {
   const [duration, setDuration] = useState(0);
   const [layout, setLayout] = useState<"list" | "timeline">(() => { try { return localStorage.getItem("mlp-plan-layout") === "timeline" ? "timeline" : "list"; } catch { return "list"; } });
   const [searching, setSearching] = useState(false);
-  const [tab, setTab] = useState<"tasks" | "dates">(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "dates" ? "dates" : "tasks"));
+  const [tab, setTab] = useState<"day" | "upcoming" | "dates">(() => {
+    const q = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tab") : null;
+    return q === "dates" || q === "upcoming" ? q : "day";
+  });
+  const [category, setCategory] = useState<TaskCategory | "">("");
+  // Coming back to Day after changes in Upcoming shows them straight away.
+  const openTab = (v: "day" | "upcoming" | "dates") => { setTab(v); if (v === "day") reload(); };
+  const toast = useToast();
   const [dates, setDates] = useState<ImportantDate[]>([]);
   const [datesVer, setDatesVer] = useState(0);
   useEffect(() => {
@@ -97,15 +108,22 @@ export default function PlannerPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    await add({ title: title.trim(), priority, start_time: time || null, repeat, remind_before: time && remind >= 0 ? remind : null, duration_min: duration || null });
+    // "நாளை 5 மணிக்கு X" works here too; without a day word the task goes on the day being viewed.
+    const p = parseTask(title);
+    const day = p.day === "today" ? today : p.day === "tomorrow" ? addDays(today, 1) : date;
+    const tm = time || p.time || "";
+    await add({ title: (p.title || title).trim(), priority, start_time: tm || null, repeat, remind_before: tm && remind >= 0 ? remind : null, duration_min: duration || null, category: category || null, task_date: day });
+    if (day !== date) toast(t("Added to {d}", { d: formatLong(day) }));
     setTitle("");
     setTime("");
     setRepeat("none");
     setDuration(0);
     setRemind(-1);
+    setCategory("");
   }
 
   const isToday = date === today;
+  const parsed = parseTask(title);
   const done = doneCount;
   const dow = getLang() === "ta" ? DOW_TA : DOW_EN;
   const monthLabel = new Date(date + "T00:00").toLocaleDateString(locale(), { month: "long", year: "numeric" });
@@ -125,8 +143,13 @@ export default function PlannerPage() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           </button>
         </div>} />
-      {searching && <TaskSearch onClose={() => setSearching(false)} onPick={(d) => { setDate(d); setSearching(false); }} />}
+      {searching && <TaskSearch onClose={() => setSearching(false)} onPick={(d) => { setDate(d); setTab("day"); setSearching(false); }} />}
 
+      <div className="mb-4">
+        <Segmented label={t("Plan")} value={tab} onChange={openTab} options={[["day", t("Day")], ["upcoming", t("Upcoming")], ["dates", t("Dates")]]} />
+      </div>
+
+      {tab === "upcoming" ? <Upcoming onOpenDay={(d) => { setDate(d); openTab("day"); }} /> : (<>
       <Card className="mb-4 flex flex-col gap-3">
         <Segmented label={t("Calendar")} value={view} onChange={setView} options={[["week", t("Week")], ["month", t("Month")]]} />
         <DayStepper label={view === "week" ? `${short(range.start)} – ${short(range.end)}` : monthLabel}
@@ -162,12 +185,8 @@ export default function PlannerPage() {
         </div>
       )}
 
-      <div className="mb-4">
-        <Segmented label={t("Plan")} value={tab} onChange={setTab} options={[["tasks", t("Daily tasks")], ["dates", t("Important dates")]]} />
-      </div>
-
       {tab === "dates" ? <ImportantDates list={dates} onChange={() => setDatesVer((v) => v + 1)} /> : (<>
-      {isToday && <div className="mb-4"><CarryOver today={today} onMoved={reload} /></div>}
+      {isToday && <div className="mb-4"><OverdueNudge today={today} onOpen={() => openTab("upcoming")} /></div>}
       <Card className="mb-4">
         <form onSubmit={submit} className="flex flex-col gap-3">
           <div className="flex gap-2">
@@ -176,23 +195,28 @@ export default function PlannerPage() {
               className="flex-1 min-w-0 h-12 rounded-xl border border-line bg-surface px-4 outline-none focus:border-brand" />
             <button disabled={!title.trim()} aria-label={t("Add")} className="tap size-12 rounded-xl bg-brand text-white grid place-items-center shrink-0 disabled:opacity-50"><Icon name="plus" /></button>
           </div>
-          <div className="flex flex-wrap gap-2 items-center">
-            <fieldset className="flex flex-wrap gap-1.5">
-              <legend className="sr-only">{t("Priority")}</legend>
-              {(["high", "medium", "low"] as Priority[]).map((p) => (
-                <button key={p} type="button" onClick={() => setPriority(p)} aria-pressed={priority === p}
-                  className={`tap h-12 px-3.5 rounded-full text-sm font-semibold capitalize ${priority === p ? "bg-ink text-surface" : "bg-segment text-muted"}`}>
-                  {t(p)}
-                </button>
-              ))}
-            </fieldset>
-            <label className="flex items-center gap-2 text-sm text-muted">{t("Time")}
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-12 rounded-xl border border-line bg-surface px-2 text-ink" />
-            </label>
-            {!more && <button type="button" onClick={() => setMore(true)} className="text-sm text-brand font-semibold min-h-12">{t("+ Duration / repeat / reminder")}</button>}
-          </div>
+          {(parsed.day || parsed.time) && (
+            <p className="-mt-1 text-sm font-semibold text-brand flex flex-wrap gap-x-3" aria-live="polite">
+              {parsed.day && <span>📅 {t(parsed.day === "tomorrow" ? "Tomorrow" : "Today")}</span>}
+              {parsed.time && !time && <span>🕔 {parsed.time}</span>}
+            </p>
+          )}
+          <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
+            className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand flex items-center gap-1">
+            {more ? t("Fewer options") : t("More options (time, priority, category)")}
+            <span aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>▾</span>
+          </button>
           {more && (
             <div className="flex flex-col gap-3">
+              <label className="flex flex-col gap-1.5 text-sm font-semibold">{t("Time")}
+                <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-12 w-40 rounded-xl border border-line bg-surface px-3 text-ink font-normal" />
+              </label>
+              <div className="flex flex-col gap-1.5 text-sm font-semibold">{t("Priority")}
+                <Pills value={priority} onChange={setPriority} label={t("Priority")} options={[["high", t("high")], ["medium", t("medium")], ["low", t("low")]]} />
+              </div>
+              <div className="flex flex-col gap-1.5 text-sm font-semibold">{t("Category")}
+                <CategoryPills value={category} onChange={setCategory} />
+              </div>
               <div className="flex flex-col gap-1.5 text-sm font-semibold">{t("How long?")}
                 <Pills value={duration} onChange={setDuration} label={t("How long?")} options={DURATIONS} />
               </div>
@@ -200,7 +224,7 @@ export default function PlannerPage() {
                 <Pills value={repeat} onChange={setRepeat} label={t("Repeat")} options={REPEATS.map(([k, l]) => [k, t(l)])} />
               </div>
               <div className="flex flex-col gap-1.5 text-sm font-semibold">{t("Reminder")}
-                {time ? <Pills value={remind} onChange={setRemind} label={t("Reminder")} options={REMINDS.map(([k, l]) => [k, t(l)])} />
+                {(time || parsed.time) ? <Pills value={remind} onChange={setRemind} label={t("Reminder")} options={REMINDS.map(([k, l]) => [k, t(l)])} />
                   : <p className="text-sm text-muted font-normal">{t("Set a time to get a reminder.")}</p>}
               </div>
             </div>
@@ -255,6 +279,7 @@ export default function PlannerPage() {
         <textarea id="day-note" value={note} onChange={(e) => { setNote(e.target.value); setNoteState("idle"); }} onBlur={saveNote}
           rows={4} placeholder={t("Personal notes for this day…")} className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
       </Card>
+      </>)}
       </>)}
     </>
   );

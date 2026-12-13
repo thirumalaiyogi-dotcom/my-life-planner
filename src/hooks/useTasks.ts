@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { Priority, Repeat, Task } from "@/lib/types";
+import type { Priority, Repeat, Task, TaskCategory } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { t as tr } from "@/lib/t";
 import { addDays, toISODate, todayISO } from "@/lib/dates";
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
-export const TASK_FIELDS = "id,title,priority,task_date,start_time,done,repeat,remind_before,duration_min,starred,focus_min";
+export const TASK_FIELDS = "id,title,priority,task_date,start_time,done,repeat,remind_before,duration_min,starred,focus_min,category,subtasks";
 
 export function sortTasks(tasks: Task[]): Task[] {
   return [...tasks].sort((a, b) =>
@@ -66,7 +66,18 @@ async function tidyRepeating(today: string) {
   return changed;
 }
 
-export type NewTask = { title: string; priority: Priority; start_time: string | null; repeat?: Repeat; remind_before?: number | null; duration_min?: number | null };
+/** Completing a repeating task puts the next one on the calendar (once). */
+export async function addNextRepeat(before: Task, repeat?: Repeat) {
+  const rep = (repeat ?? before.repeat ?? "none") as Repeat;
+  if (rep === "none") return;
+  const nd = nextRepeatDate(before.task_date, rep);
+  if (!nd) return;
+  const supabase = createClient();
+  const { count } = await supabase.from("tasks").select("id", { count: "exact", head: true }).eq("task_date", nd).eq("title", before.title);
+  if (!count) await supabase.from("tasks").insert({ title: before.title, priority: before.priority, start_time: before.start_time, repeat: rep, remind_before: before.remind_before ?? null, duration_min: before.duration_min ?? null, category: before.category ?? null, subtasks: (before.subtasks ?? []).map((x) => ({ ...x, d: false })), task_date: nd });
+}
+
+export type NewTask = { title: string; priority: Priority; start_time: string | null; repeat?: Repeat; remind_before?: number | null; duration_min?: number | null; category?: TaskCategory | null; task_date?: string };
 
 export function useTasks(date: string) {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -102,19 +113,11 @@ export function useTasks(date: string) {
     const supabase = createClient();
     const { error } = await supabase.from("tasks").update(timing ? { ...patch, reminded_at: null } : patch).eq("id", id);
     if (error) { setError(error.message); load(); return; }
-    // Completing a repeating task puts the next one on the calendar (once).
-    const rep = (patch.repeat ?? before?.repeat ?? "none") as Repeat;
-    if (patch.done === true && before && rep !== "none") {
-      const nd = nextRepeatDate(before.task_date, rep);
-      if (nd) {
-        const { count } = await supabase.from("tasks").select("id", { count: "exact", head: true }).eq("task_date", nd).eq("title", before.title);
-        if (!count) await supabase.from("tasks").insert({ title: before.title, priority: before.priority, start_time: before.start_time, repeat: rep, remind_before: before.remind_before ?? null, duration_min: before.duration_min ?? null, task_date: nd });
-      }
-    }
+    if (patch.done === true && before) await addNextRepeat(before, patch.repeat);
   }, [date, load, tasks, toast]);
 
   const add = useCallback(async (x: NewTask) => {
-    const { error } = await createClient().from("tasks").insert({ ...x, task_date: date });
+    const { error } = await createClient().from("tasks").insert({ task_date: date, ...x });
     if (error) setError(error.message);
     load();
   }, [date, load]);
