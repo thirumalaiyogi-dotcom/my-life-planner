@@ -19,7 +19,7 @@ export function ProgressBar({ value, color = "bg-brand", label }: { value: numbe
   );
 }
 
-export function PageHeader({ title, sub, action, back }: { title: string; sub?: string; action?: React.ReactNode; back?: string }) {
+export function PageHeader({ title, sub, action, back, fit }: { title: string; sub?: string; action?: React.ReactNode; back?: string; /** Shrink a long title on narrow phones so it never runs under the buttons. */ fit?: boolean }) {
   // In simple mode these screens open from Profile, so "back" goes there.
   const simple = useAppMode() === "simple";
   const to = simple && back === "/progress" ? "/profile" : back;
@@ -33,7 +33,7 @@ export function PageHeader({ title, sub, action, back }: { title: string; sub?: 
         )}
         <div className="min-w-0">
           {sub && <p className="text-sm text-muted font-medium">{sub}</p>}
-          <h1 className="text-[1.65rem] leading-tight font-extrabold tracking-tight">{title}</h1>
+          <h1 className={`${fit ? "text-[clamp(1.2rem,6.2vw,1.65rem)]" : "text-[1.65rem]"} leading-tight font-extrabold tracking-tight`}>{title}</h1>
         </div>
       </div>
       <div className="flex items-center gap-1 shrink-0"><HelpButton />{action}</div>

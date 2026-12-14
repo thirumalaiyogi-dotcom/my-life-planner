@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, currentStreakOn, longestStreakOn, todayISO } from "@/lib/dates";
+import { inRow } from "@/lib/habitStats";
 import type { Habit, HabitLog } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { t } from "@/lib/t";
@@ -21,8 +22,8 @@ export function useHabits() {
     const supabase = createClient();
     const since = addDays(todayISO(), -HISTORY_DAYS);
     const [h, l] = await Promise.all([
-      supabase.from("habits").select("id,name,target,unit,archived,days,sort,time_of_day,cue,color,emoji").eq("archived", false).order("sort").order("created_at"),
-      supabase.from("habit_logs").select("habit_id,log_date,value").gte("log_date", since),
+      supabase.from("habits").select("id,name,target,unit,archived,days,sort,time_of_day,cue,color,emoji,created_at").eq("archived", false).order("sort").order("created_at"),
+      supabase.from("habit_logs").select("habit_id,log_date,value,goal").gte("log_date", since),
     ]);
     if (h.error || l.error) setError((h.error ?? l.error)!.message);
     setHabits(h.data ?? []);
@@ -41,10 +42,16 @@ export function useHabits() {
   );
 
   const stats = useMemo(() => {
-    const out: Record<string, { done: Set<string>; current: number; longest: number }> = {};
+    const out: Record<string, { done: Set<string>; current: number; longest: number; inRow: number; start: string }> = {};
     for (const h of habits) {
-      const done = new Set(logs.filter((l) => l.habit_id === h.id && l.value >= h.target).map((l) => l.log_date));
-      out[h.id] = { done, current: currentStreakOn(done, today, h.days), longest: longestStreakOn(done, h.days) };
+      // A past day is done when it reached the target that applied that day, so editing the target keeps history.
+      // Today always uses the current target.
+      const done = new Set(logs.filter((l) => l.habit_id === h.id && l.value >= (l.log_date === today ? h.target : l.goal ?? h.target)).map((l) => l.log_date));
+      // Tracking starts the day the habit was made (or its earliest check-in, if filled in for earlier days).
+      const first = [...done].sort()[0];
+      const made = h.created_at ? h.created_at.slice(0, 10) : first ?? today;
+      const start = first && first < made ? first : made;
+      out[h.id] = { done, current: currentStreakOn(done, today, h.days), longest: longestStreakOn(done, h.days), inRow: inRow(done, today, h.days, start), start };
     }
     return out;
   }, [habits, logs, today]);
@@ -56,7 +63,7 @@ export function useHabits() {
     if (habit && date === todayISO() && v >= habit.target) {
       const before = logs.find((l) => l.habit_id === habitId && l.log_date === date)?.value ?? 0;
       if (before < habit.target) {
-        const done = new Set(logs.filter((l) => l.habit_id === habitId && l.value >= habit.target).map((l) => l.log_date));
+        const done = new Set(logs.filter((l) => l.habit_id === habitId && l.value >= (l.log_date === date ? habit.target : l.goal ?? habit.target)).map((l) => l.log_date));
         done.add(date);
         const streak = currentStreakOn(done, date, habit.days);
         toast(streak > 1 ? t("{x} done · {n}-day streak!", { x: habit.name, n: streak }) : t("{x} done. Great start!", { x: habit.name }));
@@ -64,11 +71,11 @@ export function useHabits() {
     }
     setLogs((prev) => {
       const rest = prev.filter((l) => !(l.habit_id === habitId && l.log_date === date));
-      return v > 0 ? [...rest, { habit_id: habitId, log_date: date, value: v }] : rest;
+      return v > 0 ? [...rest, { habit_id: habitId, log_date: date, value: v, goal: habit?.target ?? null }] : rest;
     });
     const supabase = createClient();
     const res = v > 0
-      ? await supabase.from("habit_logs").upsert({ habit_id: habitId, log_date: date, value: v }, { onConflict: "habit_id,log_date" })
+      ? await supabase.from("habit_logs").upsert({ habit_id: habitId, log_date: date, value: v, ...(habit ? { goal: habit.target } : {}) }, { onConflict: "habit_id,log_date" })
       : await supabase.from("habit_logs").delete().eq("habit_id", habitId).eq("log_date", date);
     if (res.error) {
       setError(res.error.message);

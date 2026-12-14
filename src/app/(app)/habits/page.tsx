@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useHabits } from "@/hooks/useHabits";
-import { isDue, toISODate } from "@/lib/dates";
+import { formatLong, toISODate } from "@/lib/dates";
 import Sheet from "@/components/Sheet";
 import { habitLook } from "@/lib/habitLook";
 import HabitSheet, { type HabitDraft } from "@/components/HabitSheet";
@@ -11,9 +11,14 @@ import HabitPacks from "@/components/HabitPacks";
 import HabitCard from "@/components/HabitCard";
 import { useToast } from "@/components/Toast";
 import type { Habit } from "@/lib/types";
-import { Card, EmptyState, LoadingRows, PageHeader, ProgressBar, SubTabs } from "@/components/ui";
+import { Card, EmptyState, LoadingRows, PageHeader, SubTabs } from "@/components/ui";
 import { useConfirm } from "@/components/Confirm";
 import Icon from "@/components/Icon";
+import HabitDashboard from "@/components/habits/HabitDashboard";
+import HabitWeek from "@/components/habits/HabitWeek";
+import DayDot, { DayLegend, STATE_LABEL } from "@/components/habits/DayDot";
+import { dayState } from "@/lib/habitStats";
+import { Segmented } from "@/components/ui";
 import { getLang, locale, t } from "@/lib/t";
 
 const DOW_EN = ["M", "T", "W", "T", "F", "S", "S"];
@@ -27,6 +32,7 @@ export default function HabitsPage() {
   const toast = useToast();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [month, setMonth] = useState(() => today.slice(0, 7)); // YYYY-MM
+  const [view, setView] = useState<"today" | "week">(() => { try { return localStorage.getItem("mlp-habit-view") === "week" ? "week" : "today"; } catch { return "today"; } });
 
   const confirm = useConfirm();
   const selected = habits.find((h) => h.id === selectedId);
@@ -80,20 +86,25 @@ export default function HabitsPage() {
   }
 
   const sel = selected ? stats[selected.id] : undefined;
-  const monthPct = useMemo(() => {
-    if (!sel) return 0;
-    const elapsed = calendar.cells.filter((c) => c && c.iso <= today && isDue(selected?.days, c.iso)).length;
-    if (elapsed === 0) return 0;
-    const done = calendar.cells.filter((c) => c && c.iso <= today && isDue(selected?.days, c.iso) && sel.done.has(c.iso)).length;
-    return Math.round((done / elapsed) * 100);
+  // The shown month: planned days so far, done, missed (only days since the habit started count).
+  const monthStats = useMemo(() => {
+    if (!sel || !selected) return { pct: 0, done: 0, missed: 0 };
+    let due = 0, done = 0, missed = 0;
+    for (const c of calendar.cells) {
+      if (!c) continue;
+      const st = dayState(selected, sel.done, sel.start, c.iso, today);
+      if (st === "done") done++;
+      if (st === "missed") missed++;
+      if (st === "done" || st === "missed" || st === "open") due++;
+    }
+    const counted = due - (calendar.cells.some((c) => c?.iso === today) && dayState(selected, sel.done, sel.start, today, today) === "open" ? 1 : 0);
+    return { pct: counted ? Math.round((done / counted) * 100) : 0, done, missed };
   }, [sel, selected, calendar, today]);
 
-  const dueToday = habits.filter((h) => isDue(h.days, today));
-  const doneToday = dueToday.filter((h) => valueOn(h.id, today) >= h.target).length;
 
   return (
     <>
-      <PageHeader title={t("Habits")} action={
+      <PageHeader fit title={t("Habits")} action={
         <div className="flex gap-2 shrink-0">
           <button onClick={() => setPacks(true)} aria-label={t("Ready habit packs")} className="tap size-12 rounded-full grid place-items-center bg-surface shadow-card text-brand"><Icon name="sparkle" size={20} /></button>
           <button onClick={() => setShowForm(true)} aria-label={t("New habit")} className="tap h-12 px-3 sm:px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand text-white">
@@ -115,13 +126,14 @@ export default function HabitsPage() {
           action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-12 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button></div>} /></Card>
       ) : (
         <>
-          <Card className="mb-3 flex items-center gap-4">
-            <div className="flex-1">
-              <p className="text-sm text-muted font-semibold">{t("Today")}</p>
-              <p className="text-xl font-extrabold">{t("{a} of {b} done", { a: doneToday, b: dueToday.length })}</p>
-            </div>
-            <div className="w-32"><ProgressBar value={dueToday.length ? (doneToday / dueToday.length) * 100 : 0} label={t("Today")} color="bg-good" /></div>
-          </Card>
+          <HabitDashboard habits={habits} info={stats} today={today} />
+          <div className="mb-3">
+            <Segmented label={t("View")} value={view} onChange={(v) => { setView(v); try { localStorage.setItem("mlp-habit-view", v); } catch {} }}
+              options={[["today", t("Today")], ["week", t("Week")]]} />
+          </div>
+          {view === "week" ? (
+            <HabitWeek habits={habits} info={stats} today={today} onSet={(h, d, on) => setValue(h.id, d, on ? h.target : 0)} />
+          ) : (
           <ul className="stagger grid lg:grid-cols-2 gap-3 items-start">
             {habits.map((h, i) => (
               <li key={h.id}>
@@ -130,6 +142,7 @@ export default function HabitsPage() {
               </li>
             ))}
           </ul>
+          )}
         </>
       )}
 
@@ -147,28 +160,38 @@ export default function HabitsPage() {
             <div className="grid grid-cols-7 gap-1.5">
               {calendar.cells.map((c, i) => {
                 if (!c) return <span key={i} />;
-                const done = sel.done.has(c.iso);
-                const future = c.iso > today;
-                const isToday = c.iso === today;
+                const st = dayState(selected, sel.done, sel.start, c.iso, today);
+                const fg = habitLook(selected, habits.indexOf(selected)).fg;
                 return (
-                  <button key={i} disabled={future}
-                    onClick={() => setValue(selected.id, c.iso, done ? 0 : selected.target)}
-                    aria-label={`${c.iso}: ${t(done ? "done" : "not done")}`}
-                    className={`tap h-12 rounded-full text-xs font-bold
-                      ${done ? "bg-good text-white" : future ? "text-faint" : "bg-segment text-muted"}
-                      ${isToday ? "ring-2 ring-streak" : ""}`}>
-                    {c.day}
+                  <button key={i} disabled={c.iso > today}
+                    onClick={() => setValue(selected.id, c.iso, st === "done" ? 0 : selected.target)}
+                    aria-label={`${formatLong(c.iso)}: ${t(STATE_LABEL[st])}`} aria-pressed={st === "done"}
+                    className={`tap h-12 flex flex-col items-center justify-center gap-0.5 rounded-xl ${c.iso === today ? "bg-brand-soft" : ""}`}>
+                    <span className={`text-[11px] font-bold leading-none ${c.iso === today ? "text-brand" : "text-muted"}`}>{c.day}</span>
+                    <DayDot state={st} fg={fg} size="size-6" />
                   </button>
                 );
               })}
             </div>
+            <DayLegend fg={habitLook(selected, habits.indexOf(selected)).fg} />
             <p className="text-xs text-muted">{t("Tap a past day to fix a missed check-in.")}</p>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-2xl bg-segment p-3 text-center"><p className="text-xl font-extrabold">🔥 {sel.current}</p><p className="text-xs text-muted">{t("Current streak")}</p></div>
-            <div className="rounded-2xl bg-segment p-3 text-center"><p className="text-xl font-extrabold">{sel.longest}</p><p className="text-xs text-muted">{t("Longest streak")}</p></div>
-            <div className="rounded-2xl bg-segment p-3 text-center"><p className="text-xl font-extrabold">{monthPct}%</p><p className="text-xs text-muted">{t("This month")}</p></div>
+            {([
+              [`🔥 ${sel.current}`, t("Current streak")],
+              [`🏆 ${sel.longest}`, t("Best streak")],
+              [String(sel.inRow), t("Days in a row")],
+              [`${monthStats.pct}%`, calendar.label],
+              [String(monthStats.done), t("Done days")],
+              [String(monthStats.missed), t("Missed days")],
+            ] as [string, string][]).map(([v, l]) => (
+              <div key={l} className="rounded-2xl bg-segment px-1 py-3 text-center">
+                <p className="text-xl font-extrabold tabular-nums">{v}</p>
+                <p className="text-[11px] text-muted leading-tight">{l}</p>
+              </div>
+            ))}
           </div>
+          <p className="text-xs text-muted">{t("Current streak forgives one missed day; two missed days in a row end it. Days in a row counts only unbroken days.")}</p>
           <button onClick={() => archiveHabit(selected.id, selected.name)} className="tap self-start px-3 rounded-xl text-sm text-bad font-semibold min-h-12 hover:bg-bad-soft">
             {t("Remove “{x}”", { x: selected.name })}
           </button>

@@ -36,6 +36,7 @@ export type Habit = {
   cue?: string | null;
   color?: HabitColor | null;
   emoji?: string | null;
+  created_at?: string;
 };
 
 export type HabitColor = "violet" | "green" | "blue" | "pink" | "amber" | "teal";
@@ -47,7 +48,8 @@ export type ImportantDate = {
 
 export type TimeOfDay = "any" | "morning" | "afternoon" | "evening";
 
-export type HabitLog = { habit_id: string; log_date: string; value: number };
+/** goal = the daily target when the check-in was made (older rows may not have it). */
+export type HabitLog = { habit_id: string; log_date: string; value: number; goal?: number | null };
 
 export type GoalPeriod = "year" | "month" | "week" | "day";
 
