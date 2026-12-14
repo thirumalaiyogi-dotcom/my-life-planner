@@ -13,7 +13,7 @@ export const HELP: Record<string, { title: string; lines: string[] }> = {
   "/planner": { title: "Plan", lines: ["Day: pick a day on the calendar to see or add its tasks.", "Upcoming: every open task in one list, with overdue ones on top.", "Tap a task to add steps or a category.", "Use Important dates for birthdays, exams and trips."] },
   "/progress": { title: "Progress", lines: ["How your week is going: habits, goals and money.", "Open Reports to save or share your report."] },
   "/goals": { title: "Goals", lines: ["Big things you want to reach, like \"Read 24 books\".", "Put a number in the name and tap +1 each time you do one."] },
-  "/money": { title: "Money", lines: ["Add what you spend with two taps.", "Set a monthly budget to see how much is left."] },
+  "/money": { title: "Money", lines: ["Tap − Expense, type the amount, tap a category: saved.", "Accounts keep each bank, cash and card balance. ⇄ moves money between them.", "Plan: budgets, bills, money lent or borrowed, and savings goals.", "Export & backup saves a PDF, an Excel file or a full backup."] },
   "/reports": { title: "Reports", lines: ["Choose Daily, Weekly or Monthly.", "Status image makes a picture for WhatsApp status. You can also save a PDF."] },
   "/profile": { title: "Profile", lines: ["Language, look and text size are here.", "All other screens (money, goals, health, reports) open from the cards here."] },
   "/review": { title: "Weekly review", lines: ["How your week went, in one screen.", "Pick next week's top 3 and they are added as starred tasks."] },

@@ -10,6 +10,7 @@
   --good-soft: #e8f8ec; --warn-soft: #fff4e5; --bad-soft: #fdecee; --water-soft: #e8f2fd;
   --toast: #1d1d1f; --water: #0a64c2; --rose: #c8325e;
   --hero-a: #4f46e5; --hero-b: #4f46e5;
+  --chart-in: #1098ad; --chart-out: #4f46e5;
   /* Habit colours: soft card background + strong accent. */
   --hc-violet: #eef0ff; --hc-violet-s: #4f46e5; --hc-green: #e8f8ec; --hc-green-s: #1e8e3e;
   --hc-blue: #e8f2fd; --hc-blue-s: #0a64c2; --hc-pink: #fdebf3; --hc-pink-s: #c2185b;
@@ -26,6 +27,7 @@
   --streak: #ff9f0a; --good: #30d158; --good-ink: #30d158; --warn: #ffb340; --bad: #ff6961;
   --good-soft: #0f2a17; --warn-soft: #33240b; --bad-soft: #3a1414; --water-soft: #0d2540;
   --toast: #2c2c2e; --water: #64b5ff; --rose: #ff6b9a;
+  --chart-in: #15aabf; --chart-out: #7c74f7;
   --hero-a: #4f46e5; --hero-b: #4f46e5;
   --hc-violet: #23224a; --hc-violet-s: #a5a1ff; --hc-green: #0f2a17; --hc-green-s: #30d158;
   --hc-blue: #0d2540; --hc-blue-s: #64b5ff; --hc-pink: #3a1428; --hc-pink-s: #ff6b9a;
