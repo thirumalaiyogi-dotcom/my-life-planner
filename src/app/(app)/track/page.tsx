@@ -8,6 +8,7 @@ import { useDailyLog } from "@/hooks/useDailyLog";
 import { METRICS, useTrackerGoals, type Metric } from "@/lib/trackers";
 import { LogSheet, RingTile } from "@/components/track/Rings";
 import TrendChart from "@/components/track/TrendChart";
+import Achievements from "@/components/track/Achievements";
 import { SaveStatus } from "@/components/track/fields";
 import { t } from "@/lib/t";
 
@@ -67,7 +68,7 @@ export default function HealthPage() {
       <Card className="mb-5 flex flex-col gap-2">
         <label htmlFor="gratitude" className="card-title"><span className="size-7 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name="hands" size={16} stroke={2.2} /></span>{t("Gratitude journal")}</label>
         <textarea id="gratitude" rows={2} defaultValue={gratitude} key={`g-${date}-${growth.loading}`} placeholder={t("3 things I'm grateful for today…")}
-          onBlur={(e) => e.target.value !== gratitude && growth.change({ gratitude: e.target.value })}
+          onBlur={(e) => { if (e.target.value !== gratitude) growth.change({ gratitude: e.target.value }).then(() => setVersion((v) => v + 1)); }}
           className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
         {reflect || reflection ? (
           <>
@@ -80,6 +81,8 @@ export default function HealthPage() {
           <button onClick={() => setReflect(true)} className="self-start text-sm text-brand font-semibold min-h-12">+ {t("Daily reflection")}</button>
         )}
       </Card>
+
+      <Achievements goal={goal} version={version} />
 
       <TrendChart goal={goal} version={version} />
 

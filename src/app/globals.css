@@ -178,3 +178,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* Horizontal chip rows scroll without a visible bar. */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Badge medals: a slow light sweep on earned medals, a bounce when one is just earned. */
+@keyframes medal-shine { 0%, 70% { transform: translateX(-120%) rotate(20deg); } 100% { transform: translateX(220%) rotate(20deg); } }
+.medal-shine { position: absolute; inset: -20% auto -20% 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: medal-shine 5s ease-in-out infinite; pointer-events: none; }
+@keyframes medal-new { 0% { transform: scale(.6) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: none; } }
+.medal-new { animation: medal-new 700ms cubic-bezier(.2,.9,.3,1.2) both; }
+@media (prefers-reduced-motion: reduce) { .medal-shine, .medal-new { animation: none; } .medal-shine { display: none; } }
