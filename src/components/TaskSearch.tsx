@@ -1,4 +1,5 @@
 "use client";
+import { Art } from "@/components/art/Art";
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -30,7 +31,7 @@ export default function TaskSearch({ onClose, onPick }: { onClose: () => void; o
   return (
     <Sheet open title={t("Search tasks")} onClose={onClose}>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Type a word, e.g. doctor")} className={field} />
-      {list && list.length === 0 && <p className="text-sm text-muted">{t("Nothing found.")}</p>}
+      {list && list.length === 0 && <div className="flex flex-col items-center gap-2 py-3"><Art name="search-empty" width={120} className="h-auto w-28" /><p className="text-sm font-semibold text-muted">{t("Nothing found.")}</p></div>}
       {list && list.length > 0 && (
         <ul className="flex flex-col">
           {list.map((h) => (

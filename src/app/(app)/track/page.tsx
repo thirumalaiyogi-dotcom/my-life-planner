@@ -7,6 +7,7 @@ import Icon from "@/components/Icon";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import { METRICS, useTrackerGoals, type Metric } from "@/lib/trackers";
 import { LogSheet, RingTile } from "@/components/track/Rings";
+import { Art } from "@/components/art/Art";
 import TrendChart from "@/components/track/TrendChart";
 import Achievements from "@/components/track/Achievements";
 import { SaveStatus } from "@/components/track/fields";
@@ -49,10 +50,14 @@ export default function HealthPage() {
           sub={!isToday && <button onClick={() => setDate(todayISO())} className="text-xs text-brand font-semibold">{t("Back to today")}</button>} />
       </div>
 
-      <div className="flex items-center justify-between mb-2 min-h-6">
-        <p className="text-sm font-semibold text-muted">{t("{a} of {b} goals reached", { a: doneCount, b: METRICS.length })}</p>
+      <Card className="mb-4 !py-3 flex items-center gap-3 overflow-hidden">
+        <Art name="meena-water" width={84} className="h-auto w-20 -mb-4 self-end shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="font-display font-bold text-lg leading-tight">{t("{a} of {b} goals reached", { a: doneCount, b: METRICS.length })}</p>
+          <p className="text-sm text-muted">{t("Small steps every day.")}</p>
+        </div>
         <SaveStatus status={status} />
-      </div>
+      </Card>
 
       {(["health_logs", "growth_logs"] as const).map((table) => (
         <section key={table} className="mb-5">

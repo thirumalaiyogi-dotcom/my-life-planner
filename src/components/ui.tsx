@@ -4,6 +4,7 @@ import Link from "next/link";
 import { t } from "@/lib/t";
 import Icon, { type IconName } from "@/components/Icon";
 import HelpButton from "@/components/HelpButton";
+import { Art, type ArtName } from "@/components/art/Art";
 import { useAppMode } from "@/lib/mode";
 
 export function Card({ children, className = "", tour }: { children: React.ReactNode; className?: string; tour?: string }) {
@@ -81,18 +82,17 @@ export function SectionTitle({ title, count, action, className = "" }: { icon?: 
   );
 }
 
-/** Friendly message for a list with nothing in it yet: a small drawing, one line of help and one button. */
-export function EmptyState({ icon = "inbox", title, text, action }: { icon?: IconName; emoji?: string; title: string; text?: string; action?: React.ReactNode }) {
+/** Pictures for empty lists, picked from the list's icon. */
+const EMPTY_ART: Partial<Record<IconName, ArtName>> = {
+  calendar: "priya-freeday", party: "priya-cheer", leaf: "arun-thumbs", target: "arun-stairs", wallet: "arun-beanbag", hands: "arun-beanbag", inbox: "arun-beanbag",
+};
+
+/** Friendly message for a list with nothing in it yet: a character drawing, one line of help and one button. */
+export function EmptyState({ icon = "inbox", art, title, text, action }: { icon?: IconName; art?: ArtName; emoji?: string; title: string; text?: string; action?: React.ReactNode }) {
+  const pic = art ?? EMPTY_ART[icon] ?? "arun-beanbag";
   return (
-    <div className="flex flex-col items-center text-center gap-2 py-7 px-4 fade-up">
-      <div className="relative mb-2" aria-hidden="true">
-        <div className="size-20 rounded-[24px] bg-brand-soft shadow-card grid place-items-center text-brand rotate-[-6deg]">
-          <div className="rotate-[6deg]"><Icon name={icon} size={34} stroke={1.8} /></div>
-        </div>
-        <span className="absolute -top-1.5 -right-2 size-4 rounded-full bg-accent/60" />
-        <span className="absolute -bottom-1 -left-2.5 size-2.5 rounded-full bg-streak/70" />
-        <span className="absolute top-3 -left-4 size-1.5 rounded-full bg-brand/50" />
-      </div>
+    <div className="flex flex-col items-center text-center gap-2 py-5 px-4 fade-up">
+      <Art name={pic} width={150} className="h-auto max-h-36 w-auto mb-1" />
       <p className="font-bold text-ink">{title}</p>
       {text && <p className="text-sm text-muted max-w-xs leading-relaxed">{text}</p>}
       {action}

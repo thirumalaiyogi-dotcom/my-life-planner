@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Art } from "@/components/art/Art";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, weekday, weekdayNames } from "@/lib/dates";
@@ -135,7 +136,7 @@ export function UpcomingDates({ today }: { today: string }) {
   );
 }
 
-const CONFETTI = ["#4f46e5", "#818cf8", "#34c759", "#f59e0b", "#db2777", "#2b8bd6"];
+const CONFETTI = ["#111111", "#ff5a4e", "#2f9e44", "#ffc93c", "#8fd3ff", "#c9b8ff"];
 
 /** Confetti burst + message when everything for the day is done. */
 export function Celebrate({ onDone }: { onDone: () => void }) {
@@ -153,8 +154,8 @@ export function Celebrate({ onDone }: { onDone: () => void }) {
         <span key={i} className="confetti-piece" style={{ left: `${p.left}%`, background: p.color, animationDelay: `${p.delay}s`, borderRadius: p.round ? 999 : 2, ["--dx" as string]: `${p.dx}px` }} />
       ))}
       <div className="absolute inset-x-0 top-1/3 flex justify-center">
-        <div className="dialog-in rounded-3xl bg-surface shadow-card px-6 py-4 text-center">
-          <p className="text-4xl" aria-hidden="true">🎉</p>
+        <div className="dialog-in rounded-3xl bg-surface shadow-card px-6 pb-4 pt-2 text-center flex flex-col items-center">
+          <Art name="priya-cheer" width={140} className="h-auto w-32 -mt-16" />
           <p className="text-xl font-extrabold">{t("Amazing! Everything done today.")}</p>
         </div>
       </div>

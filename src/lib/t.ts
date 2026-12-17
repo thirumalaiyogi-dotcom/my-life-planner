@@ -39,6 +39,7 @@ export function locale(): string {
 const TA: Record<string, string> = {
   // Navigation
   "Today": "இன்று", "Planner": "திட்டம்", "Habits": "பழக்கங்கள்", "Goals": "இலக்குகள்", "Track": "கண்காணிப்பு", "Reports": "அறிக்கைகள்",
+  "Pick your avatar": "உங்கள் படம்", "Small steps every day.": "தினமும் சிறு அடிகள்.",
   "Main": "முதன்மை", "Profile": "சுயவிவரம்", "Language": "மொழி",
   // Common
   "Loading…": "ஏற்றுகிறது…", "Save": "சேமி", "Saved": "சேமிக்கப்பட்டது", "Saved ✓": "சேமிக்கப்பட்டது ✓", "Saving…": "சேமிக்கிறது…",

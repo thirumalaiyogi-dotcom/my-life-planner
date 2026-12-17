@@ -11,7 +11,7 @@ import type { Habit } from "@/lib/types";
 import CountSheet from "@/components/CountSheet";
 import { habitLook } from "@/lib/habitLook";
 import { Celebrate, NextEvent, WeekStrip, useTodayHealth, WATER_GOAL } from "@/components/HomeCards";
-import { AvatarFace } from "@/components/art/Doodles";
+import { Avatar } from "@/components/art/Art";
 import TaskRow from "@/components/TaskRow";
 import Icon from "@/components/Icon";
 import Tour from "@/components/Tour";
@@ -104,7 +104,7 @@ export default function TodayPage() {
   return (
     <>
       <header className="mb-3 flex items-center gap-2.5">
-        <Link href="/profile" aria-label={t("Profile")} className="tap shrink-0 rounded-full shadow-card"><AvatarFace size={56} /></Link>
+        <Link href="/profile" aria-label={t("Profile")} className="tap shrink-0 rounded-full shadow-card"><Avatar size={56} ring={false} /></Link>
         <div className="min-w-0 flex-1">
           <h1 className="text-[1.15rem] min-[380px]:text-[1.25rem] leading-tight font-bold break-words">{greeting()}{name ? `, ${name}` : ""}</h1>
           <p className="text-[13px] font-semibold text-muted flex items-center gap-1"><span aria-hidden="true">📅</span>{formatLong(today)}</p>

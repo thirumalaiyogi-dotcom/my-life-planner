@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/t";
 import { LangSwitch } from "@/lib/i18n";
-import { AppBadge, DotGrid, PeekingStudent, SkyHalf, Sparks, TomatoBar } from "@/components/art/Doodles";
+import { AppBadge, DotGrid, SkyHalf, Sparks, TomatoBar } from "@/components/art/Doodles";
+import { Art } from "@/components/art/Art";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -84,11 +85,11 @@ export default function LoginPage() {
 
       <div className="mx-auto w-full max-w-md px-5 pt-8 relative">
         <AppBadge size={78} />
-        <div className="mt-4 max-w-[62%] relative z-10">
+        <div className="mt-4 relative z-10">
           <h1 className="text-[2.3rem] leading-none font-bold flex items-center gap-2">{t("Hello!")} <span aria-hidden="true">👋</span></h1>
-          <p className="mt-2 text-[1.05rem] min-[380px]:text-lg font-semibold leading-snug">{t(mode === "signup" ? "Start planning your best year." : "Log in to keep your streak going.")}</p>
+          <p className="mt-2 max-w-[58%] text-[1.05rem] min-[380px]:text-lg font-semibold leading-snug">{t(mode === "signup" ? "Start planning your best year." : "Log in to keep your streak going.")}</p>
         </div>
-        <PeekingStudent className="absolute right-3 -bottom-1 w-[46%] max-w-48 z-0" />
+        <Art name="arun-peek" width={210} priority className="absolute right-1 -bottom-[22px] w-[42%] max-w-[200px] h-auto z-20" />
         <Sparks className="absolute right-[44%] top-24 w-6 hidden min-[380px]:block" />
       </div>
 
