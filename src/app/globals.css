@@ -2,39 +2,42 @@
 
 /* Colours are CSS variables so the whole app can switch between light and dark. */
 :root {
-  /* Apple-inspired calm palette: one accent colour, neutral greys, green only for "done". */
-  --brand: #4f46e5; --brand-dark: #4338ca; --brand-soft: #eef0ff; --accent: #818cf8;
-  --ink: #1d1d1f; --muted: #6e6e73; --faint: #86868b;
-  --canvas: #f5f5f7; --surface: #ffffff; --line: #e8e8ed; --segment: #ededf0; --check: #c7c7cc;
-  --streak: #ff9500; --good: #34c759; --good-ink: #1a7a35; --warn: #b25000; --bad: #d70015;
-  --good-soft: #e8f8ec; --warn-soft: #fff4e5; --bad-soft: #fdecee; --water-soft: #e8f2fd;
-  --toast: #1d1d1f; --water: #0a64c2; --rose: #c8325e;
-  --hero-a: #4f46e5; --hero-b: #4f46e5;
-  --chart-in: #1098ad; --chart-out: #4f46e5;
+  /* Neo Brutalism: mustard dotted page, cream cards, thick black outlines and hard offset shadows. */
+  --brand: #111111; --brand-dark: #000000; --brand-soft: #ffe08a; --accent: #8b6cf0;
+  --mustard: #ffc93c; --mustard-ink: #111111; --dot: #e0a800; --outline: #111111; --hard: #111111; --field: #ffffff;
+  --ink: #111111; --muted: #4a4a4a; --faint: #6b6355;
+  --canvas: #ffc93c; --surface: #fff8e7; --line: #e6d6ad; --segment: #f6e8c3; --check: #3a3a3a;
+  --streak: #ff7a00; --good: #2f9e44; --good-ink: #1e6e2e; --warn: #8a5200; --bad: #d63a2f;
+  --good-soft: #dcf5cc; --warn-soft: #ffe7a6; --bad-soft: #ffd9d4; --water-soft: #cdeaff;
+  --toast: #111111; --water: #1667a8; --rose: #c2185b;
+  --hero-a: #111111; --hero-b: #111111;
+  --chart-in: #1667a8; --chart-out: #111111;
   /* Habit colours: soft card background + strong accent. */
-  --hc-violet: #eef0ff; --hc-violet-s: #4f46e5; --hc-green: #e8f8ec; --hc-green-s: #1e8e3e;
-  --hc-blue: #e8f2fd; --hc-blue-s: #0a64c2; --hc-pink: #fdebf3; --hc-pink-s: #c2185b;
-  --hc-amber: #fff4e5; --hc-amber-s: #b25000; --hc-teal: #e3f6f5; --hc-teal-s: #00796b;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.06), 0 20px 48px rgba(0, 0, 0, 0.12);
-  --skel: #ececef; --skel-hi: #f7f7f9;
+  --hc-violet: #e6dcff; --hc-violet-s: #5b3fd6; --hc-green: #dcf5cc; --hc-green-s: #1e7b1e;
+  --hc-blue: #cdeaff; --hc-blue-s: #0e6ba8; --hc-pink: #ffdce6; --hc-pink-s: #c2185b;
+  --hc-amber: #ffe7a6; --hc-amber-s: #8a5200; --hc-teal: #cff3ee; --hc-teal-s: #00695c;
+  /* "shadow" = 2.5px black outline + hard offset shadow, so every card gets the look. */
+  --shadow: 0 0 0 2.5px var(--outline), 4px 4px 0 2.5px var(--hard);
+  --shadow-lg: 0 0 0 3px var(--outline), 6px 6px 0 3px var(--hard);
+  --skel: #f1dfb2; --skel-hi: #fff3d6;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --brand: #6e68ff; --brand-dark: #a5a1ff; --brand-soft: #23224a; --accent: #a5b4fc;
-  --ink: #f5f5f7; --muted: #a1a1a6; --faint: #8e8e93;
-  --canvas: #000000; --surface: #1c1c1e; --line: #2c2c2e; --segment: #2c2c2e; --check: #48484a;
-  --streak: #ff9f0a; --good: #30d158; --good-ink: #30d158; --warn: #ffb340; --bad: #ff6961;
-  --good-soft: #0f2a17; --warn-soft: #33240b; --bad-soft: #3a1414; --water-soft: #0d2540;
-  --toast: #2c2c2e; --water: #64b5ff; --rose: #ff6b9a;
-  --chart-in: #15aabf; --chart-out: #7c74f7;
-  --hero-a: #4f46e5; --hero-b: #4f46e5;
-  --hc-violet: #23224a; --hc-violet-s: #a5a1ff; --hc-green: #0f2a17; --hc-green-s: #30d158;
-  --hc-blue: #0d2540; --hc-blue-s: #64b5ff; --hc-pink: #3a1428; --hc-pink-s: #ff6b9a;
-  --hc-amber: #33240b; --hc-amber-s: #ffb340; --hc-teal: #0b2b29; --hc-teal-s: #40e0d0;
-  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.6);
-  --skel: #1c1c1e; --skel-hi: #2c2c2e;
+  --brand: #fff8e7; --brand-dark: #ffffff; --brand-soft: #4a3c10; --accent: #b8a4ff;
+  --mustard: #ffc93c; --mustard-ink: #111111; --dot: #2e2e2e; --outline: #fff8e7; --hard: #000000; --field: #1f1f1f;
+  --ink: #fff8e7; --muted: #cfc6b0; --faint: #a9a08a;
+  --canvas: #1a1a1a; --surface: #262626; --line: #3d3a33; --segment: #333230; --check: #cfc6b0;
+  --streak: #ff9f0a; --good: #4cc35a; --good-ink: #7ed957; --warn: #ffc93c; --bad: #ff6b5e;
+  --good-soft: #1d3a1f; --warn-soft: #3a300f; --bad-soft: #3e1b18; --water-soft: #0f2c42;
+  --toast: #fff8e7; --water: #7cc4f0; --rose: #ff6b9a;
+  --chart-in: #7cc4f0; --chart-out: #ffc93c;
+  --hero-a: #111111; --hero-b: #111111;
+  --hc-violet: #2c2550; --hc-violet-s: #b8a4ff; --hc-green: #1d3a1f; --hc-green-s: #7ed957;
+  --hc-blue: #0f2c42; --hc-blue-s: #7cc4f0; --hc-pink: #3e1828; --hc-pink-s: #ff6b9a;
+  --hc-amber: #3a300f; --hc-amber-s: #ffc93c; --hc-teal: #0f3330; --hc-teal-s: #5fe0d0;
+  --shadow: 0 0 0 2px var(--outline), 4px 4px 0 2px var(--hard);
+  --shadow-lg: 0 0 0 2.5px var(--outline), 6px 6px 0 2.5px var(--hard);
+  --skel: #2b2b2b; --skel-hi: #383838;
   color-scheme: dark;
 }
 
@@ -66,14 +69,36 @@
   --color-bad-soft: var(--bad-soft);
   --color-water-soft: var(--water-soft);
   --color-toast: var(--toast);
-  --font-sans: var(--font-jakarta), var(--font-tamil), sans-serif;
+  --font-sans: var(--font-grotesk), var(--font-tamil), sans-serif;
+  --font-display: var(--font-grotesk), var(--font-baloo), var(--font-tamil), sans-serif;
+  --font-number: var(--font-archivo), var(--font-grotesk), sans-serif;
+  --color-mustard: var(--mustard);
 }
 
 body {
-  background: var(--color-canvas);
+  background-color: var(--color-canvas);
+  /* Tiny dot grid on the page background. */
+  background-image: radial-gradient(var(--dot) 1.1px, transparent 1.3px);
+  background-size: 16px 16px;
+  background-attachment: fixed;
   color: var(--color-ink);
   transition: background-color 200ms ease;
 }
+/* Titles: bold grotesk for English, rounded Baloo Thambi for Tamil letters. */
+h1, h2, h3, .card-title, .font-display { font-family: var(--font-display); }
+.font-number { font-family: var(--font-number); font-weight: 400; letter-spacing: 0; }
+
+/* ---- Neo Brutalism rules (unlayered, so they win over utility classes) ---- */
+/* Main buttons: mustard fill with black text and an outline + hard shadow. */
+.bg-brand { background-color: var(--mustard); color: var(--mustard-ink); }
+button.bg-brand, a.bg-brand { box-shadow: 0 0 0 2.5px #111, 3px 3px 0 2.5px #111; }
+button.bg-brand:active, a.bg-brand:active { transform: translate(3px, 3px); box-shadow: 0 0 0 2.5px #111; }
+:root[data-theme="dark"] button.bg-brand, :root[data-theme="dark"] a.bg-brand { box-shadow: 0 0 0 2px var(--outline), 3px 3px 0 2px #000; }
+/* Text fields: white with a black outline. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, select {
+  background-color: var(--field); border: 2px solid var(--outline); }
+/* Pressed cards sink into their shadow. */
+.tap.shadow-card:active { transform: translate(2px, 2px); }
 
 /* Slightly larger text everywhere (all sizes are in rem), easier to read on a phone. */
 html { font-size: 106.25%; -webkit-tap-highlight-color: transparent; }
@@ -131,7 +156,7 @@ p { text-wrap: pretty; }
 .tap { transition: transform 120ms ease, background-color 150ms ease; }
 .tap:active { transform: scale(0.97); }
 
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; border-radius: 12px; }
+:focus-visible { outline: 3px solid #1667a8; outline-offset: 2px; border-radius: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   .toast-in, .pop, .fade-up, .page-in, .sheet-in, .dialog-in, .backdrop-in, .item-in, .stagger > *, .skel { animation: none; }

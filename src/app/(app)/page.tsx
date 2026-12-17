@@ -10,7 +10,8 @@ import { formatLong, greeting, isDue, missedLast, todayISO, weekdayNames } from 
 import type { Habit, TimeOfDay } from "@/lib/types";
 import CountSheet from "@/components/CountSheet";
 import { habitLook } from "@/lib/habitLook";
-import { Celebrate, NextEvent } from "@/components/HomeCards";
+import { Celebrate, NextEvent, WeekStrip } from "@/components/HomeCards";
+import { AvatarFace } from "@/components/art/Doodles";
 import TaskRow from "@/components/TaskRow";
 import Icon from "@/components/Icon";
 import HabitCheck from "@/components/HabitCheck";
@@ -32,16 +33,17 @@ function readFlag() {
   try { return localStorage.getItem(ONBOARD_KEY) === "1"; } catch { return false; }
 }
 
-/** Today's completion as a calm ring (Apple Activity style, one colour). */
+/** Today's score as a chunky ring with black outlines (green fill on a white track). */
 function Ring({ pct }: { pct: number }) {
-  const c = 2 * Math.PI * 42;
-  const done = pct >= 100;
+  const c = 2 * Math.PI * 40;
   return (
-    <svg viewBox="0 0 104 104" role="img" aria-label={t("{n}% done today", { n: pct })} className="shrink-0 size-20 min-[360px]:size-[104px]">
-      <circle cx="52" cy="52" r="42" fill="none" stroke="var(--segment)" strokeWidth="12" />
-      <circle cx="52" cy="52" r="42" fill="none" stroke={done ? "var(--good)" : "var(--brand)"} strokeWidth="12" strokeLinecap="round"
+    <svg viewBox="0 0 104 104" role="img" aria-label={t("{n}% done today", { n: pct })} className="shrink-0 size-24 min-[360px]:size-[108px]">
+      <circle cx="52" cy="52" r="47" fill="var(--field)" stroke="#111" strokeWidth="3" />
+      <circle cx="52" cy="52" r="40" fill="none" stroke="var(--line)" strokeWidth="11" />
+      <circle cx="52" cy="52" r="40" fill="none" stroke="#3dbb3a" strokeWidth="11" strokeLinecap="round"
         strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 52 52)" style={{ transition: "stroke-dasharray 700ms cubic-bezier(0.32,0.72,0,1)" }} />
-      <text x="52" y="60" textAnchor="middle" fontSize="24" fontWeight="800" fill="var(--ink)">{pct}%</text>
+      <circle cx="52" cy="52" r="33" fill="var(--surface)" stroke="#111" strokeWidth="3" />
+      <text x="52" y="60" textAnchor="middle" fontSize="22" fontFamily="var(--font-archivo), sans-serif" fill="var(--ink)">{pct}%</text>
     </svg>
   );
 }
@@ -103,13 +105,19 @@ export default function TodayPage() {
 
   return (
     <>
-      <header className="mb-5 flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm text-muted font-semibold">{formatLong(today)}</p>
-          <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">{greeting()}{name ? `, ${name}` : ""}</h1>
+      <header className="mb-4 flex items-center gap-3">
+        <Link href="/profile" aria-label={t("Profile")} className="tap shrink-0 rounded-full shadow-card"><AvatarFace size={54} /></Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[1.45rem] min-[380px]:text-[1.6rem] leading-tight font-bold break-words">{greeting()}{name ? `, ${name}` : ""}</h1>
+          <p className="text-sm font-semibold text-muted">{formatLong(today)}</p>
         </div>
-        <div className="flex items-center gap-1 shrink-0"><HelpButton /><QuickAdd onTaskAdded={reloadTasks} onHabitAdded={reloadHabits} /></div>
+        <div className="flex items-center gap-1 shrink-0">
+          {bestStreak > 0 && <span className="hidden min-[400px]:flex items-center gap-1 rounded-full bg-[#8fd3ff] text-[#111] shadow-card px-2.5 py-1 text-sm font-bold" title={t("{n}-day streak", { n: bestStreak })}>🔥 {bestStreak}</span>}
+          <HelpButton /><QuickAdd onTaskAdded={reloadTasks} onHabitAdded={reloadHabits} />
+        </div>
       </header>
+
+      <WeekStrip today={today} perfect={(d) => { const due = allHabits.filter((h) => isDue(h.days, d)); return due.length > 0 && due.every((h) => valueOn(h.id, d) >= h.target); }} />
 
       {counting && <CountSheet title={counting.name} value={valueOn(counting.id, today)} target={counting.target} unit={counting.unit}
         onSave={(v) => setValue(counting.id, today, v)} onClose={() => setCounting(null)} />}
@@ -121,8 +129,8 @@ export default function TodayPage() {
         <Card className="flex flex-wrap items-center gap-4 min-[360px]:gap-5 !p-5" tour="ring">
           <Ring pct={pct} />
           <div className="flex flex-col gap-1 min-w-0 flex-1 basis-[9rem]">
-            <span className="text-sm text-muted font-semibold">{t("Today's progress")}</span>
-            <span className="text-xl font-extrabold leading-snug">
+            <span className="text-lg font-bold font-display leading-tight">{t("Today's score")}</span>
+            <span className="text-base font-semibold leading-snug">
               {total === 0 ? t("Tap + Add to plan your day") : allDone ? t("All done! Great job") : t("{a} of {b} done", { a: doneTasks + doneHabits, b: total })}
             </span>
             {bestStreak > 0 && (
@@ -130,6 +138,7 @@ export default function TodayPage() {
                 <Icon name="flame" size={16} fill stroke={1.5} className="text-streak" />{t("{n}-day streak", { n: bestStreak })}
               </span>
             )}
+            <Link href="/reports" className="tap self-start mt-1 h-10 px-4 rounded-full bg-brand text-sm font-bold grid place-items-center">{t("See report")} →</Link>
           </div>
         </Card>
         <NextEvent today={today} />
@@ -174,7 +183,7 @@ export default function TodayPage() {
                   {groups.map(([key, list]) => (
                     <div key={key}>
                       {groups.length > 1 && (
-                        <p className={`text-[11px] font-semibold uppercase tracking-wider pt-3 pb-0.5 ${key === nowPart ? "text-brand" : "text-muted"}`}>
+                        <p className={`text-[11px] font-bold uppercase tracking-wider pt-3 pb-0.5 ${key === nowPart ? "text-ink" : "text-muted"}`}>
                           {t(TIME_LABEL[key])}{key === nowPart ? ` · ${t("now")}` : ""}
                         </p>
                       )}
@@ -187,7 +196,7 @@ export default function TodayPage() {
                           const look = habitLook(h, allHabits.indexOf(h));
                           return (
                             <li key={h.id} className="item-in flex items-center gap-3 min-h-16 py-2 border-b border-line last:border-b-0">
-                              <span className={`size-10 shrink-0 rounded-xl grid place-items-center text-lg transition-opacity ${done ? "opacity-60" : ""}`} style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
+                              <span className={`size-11 shrink-0 rounded-xl ring-2 ring-[#111] grid place-items-center text-lg transition-opacity ${done ? "opacity-60" : ""}`} style={{ background: look.bg }} aria-hidden="true">{look.emoji}</span>
                               <span className="flex-1 min-w-0">
                                 <span className={`block text-[15px] font-semibold leading-snug break-words line-clamp-2 transition-colors ${done ? "text-muted" : "text-ink"}`}>{h.name}</span>
                                 <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted mt-0.5 empty:hidden">

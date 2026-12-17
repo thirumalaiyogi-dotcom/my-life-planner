@@ -33,7 +33,7 @@ export function PageHeader({ title, sub, action, back, fit }: { title: string; s
         )}
         <div className="min-w-0">
           {sub && <p className="text-sm text-muted font-medium">{sub}</p>}
-          <h1 className={`${fit ? "text-[clamp(1.2rem,6.2vw,1.65rem)]" : "text-[1.65rem]"} leading-tight font-extrabold tracking-tight`}>{title}</h1>
+          <h1 className={`${fit ? "text-[clamp(1.2rem,6.2vw,1.65rem)]" : "text-[1.65rem]"} leading-tight font-bold tracking-tight`}>{title}</h1>
         </div>
       </div>
       <div className="flex items-center gap-1 shrink-0"><HelpButton />{action}</div>
@@ -86,7 +86,7 @@ export function EmptyState({ icon = "inbox", title, text, action }: { icon?: Ico
   return (
     <div className="flex flex-col items-center text-center gap-2 py-7 px-4 fade-up">
       <div className="relative mb-2" aria-hidden="true">
-        <div className="size-20 rounded-[28px] bg-gradient-to-br from-brand-soft to-segment grid place-items-center text-brand rotate-[-6deg]">
+        <div className="size-20 rounded-[24px] bg-brand-soft shadow-card grid place-items-center text-brand rotate-[-6deg]">
           <div className="rotate-[6deg]"><Icon name={icon} size={34} stroke={1.8} /></div>
         </div>
         <span className="absolute -top-1.5 -right-2 size-4 rounded-full bg-accent/60" />
@@ -117,10 +117,10 @@ export function LoadingRows({ rows = 3 }: { rows?: number }) {
 /** Segmented control (tabs). */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="grid bg-segment rounded-2xl p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="tablist" aria-label={label} className="grid bg-surface shadow-card rounded-full p-1 gap-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map(([k, l]) => (
         <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}
-          className={`tap min-h-12 px-2 rounded-xl text-sm leading-tight ${value === k ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
+          className={`tap min-h-11 px-2 rounded-full text-sm leading-tight ${value === k ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
           {l}
         </button>
       ))}
@@ -151,8 +151,8 @@ export function SwitchRow({ on, onChange, label, icon }: { on: boolean; onChange
       className="tap min-h-12 w-full rounded-2xl px-4 py-2 flex items-center gap-3 text-left font-semibold bg-segment text-ink">
       {icon && <Icon name={icon} size={18} className={on ? "text-brand" : "text-muted"} />}
       <span className="flex-1 min-w-0">{label}</span>
-      <span aria-hidden="true" className={`relative shrink-0 h-7 w-12 rounded-full transition-colors duration-200 ${on ? "bg-brand" : "bg-check"}`}>
-        <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-5" : ""}`} />
+      <span aria-hidden="true" className={`relative shrink-0 h-7 w-12 rounded-full ring-2 ring-[#111] transition-colors duration-200 ${on ? "bg-good" : "bg-segment"}`}>
+        <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white ring-2 ring-[#111] transition-transform duration-200 ${on ? "translate-x-5" : ""}`} />
       </span>
     </button>
   );
@@ -161,10 +161,10 @@ export function SwitchRow({ on, onChange, label, icon }: { on: boolean; onChange
 /** Two or three tabs that switch between related screens (e.g. Habits | Health). */
 export function SubTabs({ items, current, label }: { items: [string, string][]; current: string; label: string }) {
   return (
-    <nav aria-label={label} className="grid bg-segment rounded-2xl p-1 mb-5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+    <nav aria-label={label} className="grid bg-surface shadow-card rounded-full p-1 gap-1 mb-5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
       {items.map(([href, text]) => (
         <Link key={href} href={href} aria-current={href === current ? "page" : undefined}
-          className={`tap min-h-12 px-2 rounded-xl text-sm leading-tight grid place-items-center text-center ${href === current ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
+          className={`tap min-h-11 px-2 rounded-full text-sm leading-tight grid place-items-center text-center ${href === current ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
           {text}
         </Link>
       ))}

@@ -656,4 +656,9 @@ const TA: Record<string, string> = {
   "Install like an app": "ஆப் போல நிறுவுங்கள்", "Add it to your home screen. No app store needed.": "முகப்புத் திரையில் சேர்க்கலாம். App store தேவையில்லை.",
   "ONE SIMPLE PRICE": "ஒரே எளிய விலை", "One-time payment. Lifetime access. No subscription.": "ஒருமுறை கட்டணம். வாழ்நாள் அணுகல். மாதச் சந்தா இல்லை.",
   "7-day money-back guarantee": "7 நாள் பணம் திருப்பி உத்தரவாதம்",
+  // Neo Brutalism redesign (login + home)
+  "Hello!": "வணக்கம்!", "Log in to keep your streak going.": "உங்கள் தொடரைத் தொடர உள்நுழையுங்கள்.",
+  "Start planning your best year.": "உங்கள் சிறந்த வருடத்தைத் திட்டமிடுங்கள்.",
+  "Today's score": "இன்றைய ஸ்கோர்", "See report": "அறிக்கை பார்", "Days": "நாட்கள்", "Hours": "மணி", "Min": "நிமி",
+  
 };
