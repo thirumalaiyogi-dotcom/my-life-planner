@@ -659,6 +659,7 @@ const TA: Record<string, string> = {
   // Neo Brutalism redesign (login + home)
   "Hello!": "வணக்கம்!", "Log in to keep your streak going.": "உங்கள் தொடரைத் தொடர உள்நுழையுங்கள்.",
   "Start planning your best year.": "உங்கள் சிறந்த வருடத்தைத் திட்டமிடுங்கள்.",
+  "Top 3 today": "இன்றைய டாப் 3", "Every habit waters it": "ஒவ்வொரு பழக்கமும் நீர் ஊற்றும்", "Tomorrow 5 pm tuition…": "நாளை 5 மணிக்கு tuition…",
   "Today's score": "இன்றைய ஸ்கோர்", "See report": "அறிக்கை பார்", "Days": "நாட்கள்", "Hours": "மணி", "Min": "நிமி",
   
 };

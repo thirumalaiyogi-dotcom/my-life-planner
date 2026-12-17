@@ -25,16 +25,16 @@ export function WeekStrip({ today, perfect }: { today: string; perfect: (iso: st
   const monday = addDays(today, -((weekday(today) + 6) % 7));
   const names = weekdayNames();
   return (
-    <nav aria-label={t("This week")} className="grid grid-cols-7 gap-0.5 rounded-3xl bg-surface shadow-card px-1.5 py-2 mb-4">
+    <nav aria-label={t("This week")} className="grid grid-cols-7 gap-0.5 rounded-2xl bg-surface shadow-card px-1 py-1.5 mb-3">
       {Array.from({ length: 7 }, (_, i) => {
         const d = addDays(monday, i);
         const isT = d === today;
         const good = d <= today && perfect(d);
         return (
           <Link key={d} href="/planner" aria-label={d} aria-current={isT ? "date" : undefined}
-            className="tap rounded-2xl py-1 flex flex-col items-center gap-1 min-h-14">
+            className="tap rounded-2xl py-0.5 flex flex-col items-center gap-0.5 min-h-12">
             <span className="text-[11px] font-bold">{names[weekday(d)]}</span>
-            <span className={`size-8 grid place-items-center rounded-full text-[15px] font-bold tabular-nums ${isT ? "bg-[#ff5a4e] text-white ring-2 ring-[#111]" : ""}`}>{Number(d.slice(8))}</span>
+            <span className={`size-8 grid place-items-center rounded-full text-[14px] font-bold tabular-nums ${isT ? "bg-[#ff5a4e] text-white ring-2 ring-[#111]" : ""}`}>{Number(d.slice(8))}</span>
             <span className={`size-2 rounded-full ${good ? "bg-good ring-1 ring-[#111]" : d < today ? "ring-1 ring-[var(--muted)]" : "bg-transparent"}`} />
           </Link>
         );
@@ -189,12 +189,12 @@ export function NextEvent({ today }: { today: string }) {
   }
   const n = Math.round((new Date(next.on + "T00:00").getTime() - new Date(today + "T00:00").getTime()) / 86400000);
   return (
-    <Link href="/planner?tab=dates" className="tap rounded-3xl bg-surface shadow-card p-4 flex flex-col gap-3">
+    <Link href="/planner?tab=dates" className="tap rounded-3xl bg-surface shadow-card p-3 flex flex-col gap-2">
       <span className="flex items-center gap-2 min-w-0">
         <span className="text-xl" aria-hidden="true">{KIND_EMOJI[next.d.kind]}</span>
         <span className="flex-1 min-w-0">
           <span className="block text-xs font-bold text-muted uppercase tracking-wide">{t("Coming up")}</span>
-          <span className="block font-bold font-display text-lg leading-tight break-words">{next.d.title}</span>
+          <span className="block font-bold font-display text-base leading-tight break-words">{next.d.title}</span>
         </span>
         <Icon name="chevron" size={20} className="shrink-0" />
       </span>
@@ -214,10 +214,10 @@ export function Countdown({ to }: { to: string }) {
     <span className="flex items-start justify-center gap-1.5" role="timer" aria-label={parts.map(([v, l]) => `${v} ${l}`).join(", ")}>
       {parts.map(([v, l], i) => (
         <span key={l} className="contents">
-          {i > 0 && <span className="font-number text-2xl pt-3" aria-hidden="true">:</span>}
+          {i > 0 && <span className="font-number text-xl pt-2.5" aria-hidden="true">:</span>}
           <span className="flex flex-col items-center gap-1">
-            <span className="font-number text-[1.9rem] leading-none min-w-[4.25rem] h-14 grid place-items-center rounded-xl bg-[var(--field)] shadow-card tabular-nums">{String(v).padStart(2, "0")}</span>
-            <span className="text-xs font-semibold">{l}</span>
+            <span className="font-number text-[1.6rem] leading-none min-w-[3.6rem] h-12 grid place-items-center rounded-xl bg-[var(--field)] shadow-card tabular-nums">{String(v).padStart(2, "0")}</span>
+            <span className="text-[11px] font-semibold">{l}</span>
           </span>
         </span>
       ))}
