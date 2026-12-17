@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Art } from "@/components/art/Art";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, weekday, weekdayNames } from "@/lib/dates";
@@ -20,26 +21,26 @@ export function useTodayHealth(today: string) {
   return { water: Number(row.water_glasses) || 0, sleep: Number(row.sleep_hours) || 0, setWater: (v: number) => change({ water_glasses: Math.max(0, Math.min(50, v)) }) };
 }
 
-/** This week Monday → Sunday; a green dot marks days where every planned habit was done. */
+/** This week Monday → Sunday in one card; today is a red circle, a green dot marks days where every planned habit was done. */
 export function WeekStrip({ today, perfect }: { today: string; perfect: (iso: string) => boolean }) {
   const monday = addDays(today, -((weekday(today) + 6) % 7));
   const names = weekdayNames();
   return (
-    <div className="grid grid-cols-7 gap-1.5 mb-4">
+    <nav aria-label={t("This week")} className="grid grid-cols-7 gap-0.5 rounded-2xl bg-surface shadow-card px-1 py-1.5 mb-3">
       {Array.from({ length: 7 }, (_, i) => {
         const d = addDays(monday, i);
         const isT = d === today;
         const good = d <= today && perfect(d);
         return (
-          <Link key={d} href="/planner" aria-label={d}
-            className={`tap rounded-2xl py-2 flex flex-col items-center gap-0.5 ${isT ? "bg-ink text-canvas shadow-card" : good ? "bg-good-soft" : "bg-surface shadow-card"}`}>
-            <span className={`text-[11px] font-semibold ${isT ? "opacity-80" : "text-faint"}`}>{names[weekday(d)]}</span>
-            <span className="text-base font-extrabold">{Number(d.slice(8))}</span>
-            <span className={`size-1.5 rounded-full ${good ? "bg-good" : "bg-transparent"}`} />
+          <Link key={d} href="/planner" aria-label={d} aria-current={isT ? "date" : undefined}
+            className="tap rounded-2xl py-0.5 flex flex-col items-center gap-0.5 min-h-12">
+            <span className="text-[11px] font-bold">{names[weekday(d)]}</span>
+            <span className={`size-8 grid place-items-center rounded-full text-[14px] font-bold tabular-nums ${isT ? "bg-[#ff5a4e] text-white ring-2 ring-[#111]" : ""}`}>{Number(d.slice(8))}</span>
+            <span className={`size-2 rounded-full ${good ? "bg-good ring-1 ring-[#111]" : d < today ? "ring-1 ring-[var(--muted)]" : "bg-transparent"}`} />
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }
 
@@ -135,7 +136,7 @@ export function UpcomingDates({ today }: { today: string }) {
   );
 }
 
-const CONFETTI = ["#4f46e5", "#818cf8", "#34c759", "#f59e0b", "#db2777", "#2b8bd6"];
+const CONFETTI = ["#111111", "#ff5a4e", "#2f9e44", "#ffc93c", "#8fd3ff", "#c9b8ff"];
 
 /** Confetti burst + message when everything for the day is done. */
 export function Celebrate({ onDone }: { onDone: () => void }) {
@@ -153,8 +154,8 @@ export function Celebrate({ onDone }: { onDone: () => void }) {
         <span key={i} className="confetti-piece" style={{ left: `${p.left}%`, background: p.color, animationDelay: `${p.delay}s`, borderRadius: p.round ? 999 : 2, ["--dx" as string]: `${p.dx}px` }} />
       ))}
       <div className="absolute inset-x-0 top-1/3 flex justify-center">
-        <div className="dialog-in rounded-3xl bg-surface shadow-card px-6 py-4 text-center">
-          <p className="text-4xl" aria-hidden="true">🎉</p>
+        <div className="dialog-in rounded-3xl bg-surface shadow-card px-6 pb-4 pt-2 text-center flex flex-col items-center">
+          <Art name="priya-cheer" width={140} className="h-auto w-32 -mt-16" />
           <p className="text-xl font-extrabold">{t("Amazing! Everything done today.")}</p>
         </div>
       </div>
@@ -189,14 +190,38 @@ export function NextEvent({ today }: { today: string }) {
   }
   const n = Math.round((new Date(next.on + "T00:00").getTime() - new Date(today + "T00:00").getTime()) / 86400000);
   return (
-    <Link href="/planner?tab=dates" className="tap rounded-3xl bg-surface shadow-card p-4 min-h-[72px] flex items-center gap-3">
-      <span className="size-11 shrink-0 rounded-2xl bg-brand-soft grid place-items-center text-xl" aria-hidden="true">{KIND_EMOJI[next.d.kind]}</span>
-      <span className="flex-1 min-w-0">
-        <span className="block text-xs font-semibold text-muted uppercase tracking-wide">{t("Coming up")}</span>
-        <span className="block font-bold break-words">{next.d.title}</span>
-        <span className={`block text-sm font-semibold ${n <= 1 ? "text-bad" : "text-muted"}`}>{n === 0 ? t("Today!") : n === 1 ? t("Tomorrow") : t("in {n} days", { n })}</span>
+    <Link href="/planner?tab=dates" className="tap rounded-3xl bg-surface shadow-card p-3 flex flex-col gap-2">
+      <span className="flex items-center gap-2 min-w-0">
+        <span className="text-xl" aria-hidden="true">{KIND_EMOJI[next.d.kind]}</span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-xs font-bold text-muted uppercase tracking-wide">{t("Coming up")}</span>
+          <span className="block font-bold font-display text-base leading-tight break-words">{next.d.title}</span>
+        </span>
+        <Icon name="chevron" size={20} className="shrink-0" />
       </span>
-      <Icon name="chevron" size={20} className="text-faint shrink-0" />
+      {n === 0 ? <span className="text-lg font-bold text-bad">{t("Today!")}</span> : <Countdown to={next.on} />}
     </Link>
+  );
+}
+
+
+/** Big boxed countdown "1 : 15 : 32" (days : hours : minutes) to the start of a date. Updates every minute. */
+export function Countdown({ to }: { to: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id); }, []);
+  const left = Math.max(0, new Date(to + "T00:00").getTime() - now);
+  const parts: [number, string][] = [[Math.floor(left / 86400000), t("Days")], [Math.floor(left / 3600000) % 24, t("Hours")], [Math.floor(left / 60000) % 60, t("Min")]];
+  return (
+    <span className="flex items-start justify-center gap-1.5" role="timer" aria-label={parts.map(([v, l]) => `${v} ${l}`).join(", ")}>
+      {parts.map(([v, l], i) => (
+        <span key={l} className="contents">
+          {i > 0 && <span className="font-number text-xl pt-2.5" aria-hidden="true">:</span>}
+          <span className="flex flex-col items-center gap-1">
+            <span className="font-number text-[1.6rem] leading-none min-w-[3.6rem] h-12 grid place-items-center rounded-xl bg-[var(--field)] shadow-card tabular-nums">{String(v).padStart(2, "0")}</span>
+            <span className="text-[11px] font-semibold">{l}</span>
+          </span>
+        </span>
+      ))}
+    </span>
   );
 }

@@ -44,6 +44,13 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
     setMode("task");
   }
 
+  // Other parts of the page (e.g. the quick-add bar on Home) can open this sheet.
+  useEffect(() => {
+    const h = () => open();
+    window.addEventListener("mlp-quickadd", h);
+    return () => window.removeEventListener("mlp-quickadd", h);
+  });
+
   // Desktop shortcut: press N anywhere (not while typing) to add.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -91,14 +98,14 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
     <>
       {/* Desktop: a normal button in the page header. */}
       <button onClick={open} aria-label={t("Add a task or habit")} data-tour="add" title={t("Add (shortcut: N)")}
-        className="tap hidden md:flex shrink-0 h-12 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-card items-center gap-2 hover:bg-brand-dark">
+        className="tap hidden md:flex shrink-0 h-12 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-card items-center gap-2">
         <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
       </button>
       {/* Phone: floating button. Portalled to <body> so page animations can't move it. */}
       {createPortal(
         <button onClick={open} aria-label={t("Add a task or habit")} data-tour="add"
-          className="tap md:hidden fixed z-30 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] h-14 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-float flex items-center gap-2">
-          <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
+          className="tap md:hidden fixed z-30 right-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] size-16 rounded-full bg-brand grid place-items-center">
+          <Icon name="plus" size={32} stroke={3} />
         </button>,
         document.body,
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Art } from "@/components/art/Art";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "./Toast";
@@ -74,23 +75,24 @@ export default function FocusTimer({ taskId, title, focusMin, onClose }: { taskI
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={t("Focus timer")}
-      className={`fixed inset-0 z-[65] flex flex-col items-center justify-center gap-6 p-6 text-white ${mode === "work" ? "bg-gradient-to-br from-hero-a to-hero-b" : "bg-gradient-to-br from-[#0f8a63] to-[#16a878]"}`}>
-      <p className="text-sm font-bold uppercase tracking-widest text-white/80">{mode === "work" ? t("Focus") : t("Break")}</p>
+      className={`fixed inset-0 z-[65] flex flex-col items-center justify-center gap-5 p-6 text-[#111] ${mode === "work" ? "bg-[#ffc93c]" : "bg-[#9be27a]"}`}>
+      <Art name={mode === "work" ? "arun-study" : "priya-coffee"} width={mode === "work" ? 210 : 150} className="h-auto max-h-36 w-auto" />
+      <p className="text-sm font-bold uppercase tracking-widest text-[#111]/75">{mode === "work" ? t("Focus") : t("Break")}</p>
       <p className="text-xl font-extrabold text-center max-w-sm break-words">{title}</p>
       <div className="relative">
         <svg width="260" height="260" viewBox="0 0 260 260" aria-hidden="true">
-          <circle cx="130" cy="130" r="120" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="12" />
-          <circle cx="130" cy="130" r="120" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round"
+          <circle cx="130" cy="130" r="120" fill="none" stroke="#fff8e7" strokeWidth="12" />
+          <circle cx="130" cy="130" r="120" fill="none" stroke="#111" strokeWidth="12" strokeLinecap="round"
             strokeDasharray={`${pct * c} ${c}`} transform="rotate(-90 130 130)" style={{ transition: "stroke-dasharray 500ms linear" }} />
         </svg>
-        <p className="absolute inset-0 grid place-items-center text-6xl font-extrabold tabular-nums" aria-live="off">{mm}:{ss}</p>
+        <p className="absolute inset-0 grid place-items-center text-6xl font-number tabular-nums" aria-live="off">{mm}:{ss}</p>
       </div>
-      <p className="text-sm text-white/85">{t("Focused on this task: {n} min", { n: focusMin + added })}</p>
+      <p className="text-sm font-semibold text-[#111]/80">{t("Focused on this task: {n} min", { n: focusMin + added })}</p>
       <div className="flex gap-3">
-        <button onClick={pause} className="tap h-14 px-7 rounded-2xl bg-white/20 font-extrabold">{pausedLeft === null ? t("Pause") : t("Resume")}</button>
-        <button onClick={stop} className="tap h-14 px-7 rounded-2xl bg-white text-ink font-extrabold">{t("Stop")}</button>
+        <button onClick={pause} className="tap h-14 px-7 rounded-full bg-[#fff8e7] ring-[2.5px] ring-[#111] shadow-[4px_4px_0_#111] font-extrabold">{pausedLeft === null ? t("Pause") : t("Resume")}</button>
+        <button onClick={stop} className="tap h-14 px-7 rounded-full bg-[#111] text-[#fff8e7] font-extrabold">{t("Stop")}</button>
       </div>
-      <p className="text-xs text-white/70 text-center max-w-xs">{t("Keep this screen open. Put your phone face down and do only this one thing.")}</p>
+      <p className="text-xs text-[#111]/70 text-center max-w-xs">{t("Keep this screen open. Put your phone face down and do only this one thing.")}</p>
     </div>,
     document.body,
   );

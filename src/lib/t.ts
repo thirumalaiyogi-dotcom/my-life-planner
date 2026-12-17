@@ -39,6 +39,7 @@ export function locale(): string {
 const TA: Record<string, string> = {
   // Navigation
   "Today": "இன்று", "Planner": "திட்டம்", "Habits": "பழக்கங்கள்", "Goals": "இலக்குகள்", "Track": "கண்காணிப்பு", "Reports": "அறிக்கைகள்",
+  "Pick your avatar": "உங்கள் படம்", "Small steps every day.": "தினமும் சிறு அடிகள்.",
   "Main": "முதன்மை", "Profile": "சுயவிவரம்", "Language": "மொழி",
   // Common
   "Loading…": "ஏற்றுகிறது…", "Save": "சேமி", "Saved": "சேமிக்கப்பட்டது", "Saved ✓": "சேமிக்கப்பட்டது ✓", "Saving…": "சேமிக்கிறது…",
@@ -656,4 +657,10 @@ const TA: Record<string, string> = {
   "Install like an app": "ஆப் போல நிறுவுங்கள்", "Add it to your home screen. No app store needed.": "முகப்புத் திரையில் சேர்க்கலாம். App store தேவையில்லை.",
   "ONE SIMPLE PRICE": "ஒரே எளிய விலை", "One-time payment. Lifetime access. No subscription.": "ஒருமுறை கட்டணம். வாழ்நாள் அணுகல். மாதச் சந்தா இல்லை.",
   "7-day money-back guarantee": "7 நாள் பணம் திருப்பி உத்தரவாதம்",
+  // Neo Brutalism redesign (login + home)
+  "Hello!": "வணக்கம்!", "Log in to keep your streak going.": "உங்கள் தொடரைத் தொடர உள்நுழையுங்கள்.",
+  "Start planning your best year.": "உங்கள் சிறந்த வருடத்தைத் திட்டமிடுங்கள்.",
+  "Top 3 today": "இன்றைய டாப் 3", "Every habit waters it": "ஒவ்வொரு பழக்கமும் நீர் ஊற்றும்", "Tomorrow 5 pm tuition…": "நாளை 5 மணிக்கு tuition…",
+  "Today's score": "இன்றைய ஸ்கோர்", "See report": "அறிக்கை பார்", "Days": "நாட்கள்", "Hours": "மணி", "Min": "நிமி",
+  
 };

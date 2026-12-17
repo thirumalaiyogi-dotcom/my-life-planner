@@ -51,16 +51,16 @@ export default function Nav() {
     <>
       {/* Phone and tablet: bottom bar */}
       <nav aria-label={t("Main")}
-        className="tabbar md:hidden fixed bottom-0 inset-x-0 z-20 bg-surface/90 backdrop-blur-xl border-t border-line pb-[env(safe-area-inset-bottom)]">
-        <ul className={`grid ${simple ? "grid-cols-4" : "grid-cols-5"} px-1 pt-1.5 pb-1.5 max-w-xl mx-auto`}>
+        className="tabbar md:hidden fixed bottom-0 inset-x-0 z-20 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pointer-events-none">
+        <ul className={`pointer-events-auto grid ${simple ? "grid-cols-4" : "grid-cols-5"} gap-0.5 p-1.5 max-w-xl mx-auto bg-surface rounded-full shadow-card`}>
           {tabs.map((it) => {
             const active = isActive(it, false);
             return (
               <li key={it.href}>
                 <Link href={it.href} aria-current={active ? "page" : undefined}
-                  className={`tap flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-2xl text-[0.7rem] leading-tight text-center
-                    ${active ? "text-brand font-bold" : "text-muted font-semibold"}`}>
-                  <span className={`grid place-items-center h-8 w-12 rounded-full transition-colors ${active ? "bg-brand-soft" : ""}`}>
+                  className={`tap flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-full text-[0.7rem] leading-tight text-center font-display
+                    ${active ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
+                  <span className="grid place-items-center h-7 w-12">
                     <Icon name={it.icon} size={22} stroke={active ? 2.4 : 2} />
                   </span>
                   <span className="max-w-full px-0.5">{tn(it.label)}</span>
@@ -72,10 +72,10 @@ export default function Nav() {
       </nav>
 
       {/* Desktop: sidebar */}
-      <nav aria-label={t("Main")} className="hidden md:flex fixed inset-y-0 left-0 z-20 w-64 flex-col bg-surface border-r border-line px-4 py-8">
+      <nav aria-label={t("Main")} className="hidden md:flex fixed inset-y-3 left-3 z-20 w-60 flex-col bg-surface rounded-3xl shadow-card px-4 py-8">
         <div className="px-3 pb-8 flex items-center gap-3">
           <Image src="/icon.svg" alt="" width={36} height={36} className="rounded-xl" />
-          <div><p className="text-[11px] font-bold tracking-[0.15em] text-brand">2027</p><p className="font-extrabold leading-tight">My Life Planner</p></div>
+          <div><p className="font-number text-lg leading-none">2027</p><p className="font-bold leading-tight font-display">My Life Planner</p></div>
         </div>
         {sidebar.map((group, gi) => (
           <ul key={gi} className={`flex flex-col gap-1 ${gi ? "mt-6 pt-6 border-t border-line" : ""}`}>
@@ -85,7 +85,7 @@ export default function Nav() {
                 <li key={it.href}>
                   <Link href={it.href} aria-current={active ? "page" : undefined}
                     className={`tap flex items-center gap-3 min-h-12 px-3 rounded-2xl text-sm
-                      ${active ? "bg-brand-soft text-brand font-bold" : "text-muted font-semibold hover:bg-segment hover:text-ink"}`}>
+                      ${active ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold hover:bg-segment"}`}>
                     <Icon name={it.icon} size={21} />{t(it.label)}
                   </Link>
                 </li>

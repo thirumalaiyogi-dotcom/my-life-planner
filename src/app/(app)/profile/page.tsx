@@ -15,6 +15,7 @@ import { setAppMode, useAppMode } from "@/lib/mode";
 import { SwitchRow } from "@/components/ui";
 import { RoleChips } from "@/components/RolePicker";
 import { setFlag, useFlag } from "@/lib/pref";
+import { AVATARS, Avatar, setAvatar, useAvatar } from "@/components/art/Art";
 
 const LINKS: { href: string; icon: IconName; title: string; text: string }[] = [
   { href: "/settings", icon: "settings", title: "Reminders & account", text: "Notifications, your name, password" },
@@ -36,6 +37,7 @@ const CARDS: { href: string; emoji: string; title: string; text: string; bg: str
 export default function ProfilePage() {
   const simple = useAppMode() === "simple";
   const plantOn = useFlag("mlp-plant", true);
+  const avatar = useAvatar();
   const signOut = useSignOut();
   const { habits, stats } = useHabits();
   const { goals } = useGoals();
@@ -61,11 +63,20 @@ export default function ProfilePage() {
       <PageHeader title={t("Profile")} />
       <Card className="mb-5 !p-5">
         <div className="flex items-center gap-4">
-          <span className="size-16 rounded-full bg-brand text-white grid place-items-center text-2xl font-extrabold uppercase shrink-0" aria-hidden="true">{name.slice(0, 1) || "•"}</span>
+          <Avatar size={64} className="shrink-0" />
           <div className="min-w-0">
             <h2 className="text-xl font-extrabold truncate">{name || t("Profile")}</h2>
             <p className="text-sm text-muted truncate">{email}</p>
           </div>
+        </div>
+        <div className="mt-4 flex items-center gap-3" role="radiogroup" aria-label={t("Pick your avatar")}>
+          <span className="text-sm font-semibold text-muted">{t("Pick your avatar")}</span>
+          {AVATARS.map((a) => (
+            <button key={a} type="button" role="radio" aria-checked={avatar === a} aria-label={a} onClick={() => setAvatar(a)}
+              className={`tap rounded-full p-0.5 ${avatar === a ? "bg-mustard ring-2 ring-[color:var(--outline)]" : "opacity-70"}`}>
+              <Avatar name={a} size={38} />
+            </button>
+          ))}
         </div>
         <dl className="grid grid-cols-3 gap-2 mt-5 text-center">
           {[[habits.length, "Habits"], [best, "Best streak"], [goalsDone, "Goals done"]].map(([n, l]) => (
