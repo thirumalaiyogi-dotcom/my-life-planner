@@ -49,13 +49,13 @@ export default function Sheet({ open, title, onClose, children }: { open: boolea
   return createPortal(
     <div className="backdrop-in fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 bg-black/45 backdrop-blur-[2px]" onClick={onClose}>
       <div ref={box} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className="sheet-in w-full sm:max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain bg-surface rounded-t-[28px] sm:rounded-3xl px-5 pt-2 sm:pt-5 flex flex-col gap-4 shadow-float pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        className="sheet-in w-full sm:max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain bg-surface rounded-t-[28px] sm:rounded-3xl px-5 pt-2 sm:pt-5 flex flex-col gap-4 ring-[3px] ring-[color:var(--outline)] sm:shadow-[6px_6px_0_var(--hard)] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="sticky top-0 z-10 -mx-5 -mt-2 sm:-mt-5 px-5 pt-2 sm:pt-5 pb-1 bg-surface touch-none cursor-grab sm:cursor-auto sm:touch-auto"
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-          <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-line sm:hidden" aria-hidden="true" />
+          <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-ink sm:hidden" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold">{title}</h2>
-            <button type="button" onClick={onClose} onPointerDown={(e) => e.stopPropagation()} aria-label={t("Close")} className="tap size-12 -mr-2.5 rounded-full grid place-items-center text-muted hover:bg-segment">
+            <h2 className="text-xl font-bold">{title}</h2>
+            <button type="button" onClick={onClose} onPointerDown={(e) => e.stopPropagation()} aria-label={t("Close")} className="tap size-11 -mr-1 rounded-full grid place-items-center text-ink ring-2 ring-[color:var(--outline)] bg-field">
               <Icon name="close" size={20} stroke={2.4} />
             </button>
           </div>
@@ -76,7 +76,7 @@ export function Pills<T extends string | number>({ value, options, onChange, lab
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map(([k, l]) => (
         <button key={String(k)} type="button" role="radio" aria-checked={value === k} onClick={() => { haptic("select"); onChange(k); }}
-          className={`tap min-h-12 px-3.5 rounded-full text-sm font-semibold ${value === k ? "bg-ink text-canvas" : "bg-segment text-muted"}`}>{l}</button>
+          className={`tap min-h-12 px-3.5 rounded-full text-sm font-semibold ${value === k ? "bg-mustard text-[#111] font-bold ring-[2.5px] ring-[color:var(--outline)] shadow-[3px_3px_0_var(--hard)]" : "bg-field text-ink ring-2 ring-[color:var(--outline)]/70"}`}>{l}</button>
       ))}
     </div>
   );

@@ -71,14 +71,14 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
           </label>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setDate(todayISO())} className="tap min-h-12 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>
-          <button type="button" onClick={() => setDate(tomorrow)} className="tap min-h-12 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Tomorrow")}</button>
-          <button type="button" onClick={() => setDate(addDays(date, 7))} className="tap min-h-12 px-3.5 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("+1 week")}</button>
-          {time && <button type="button" onClick={() => setTime("")} className="tap min-h-12 px-3.5 rounded-full bg-segment text-muted text-sm font-bold">{t("No time")}</button>}
+          <button type="button" onClick={() => setDate(todayISO())} className="tap min-h-12 px-3.5 rounded-full bg-field text-ink ring-2 ring-[color:var(--outline)] text-sm font-bold">{t("Today")}</button>
+          <button type="button" onClick={() => setDate(tomorrow)} className="tap min-h-12 px-3.5 rounded-full bg-field text-ink ring-2 ring-[color:var(--outline)] text-sm font-bold">{t("Tomorrow")}</button>
+          <button type="button" onClick={() => setDate(addDays(date, 7))} className="tap min-h-12 px-3.5 rounded-full bg-field text-ink ring-2 ring-[color:var(--outline)] text-sm font-bold">{t("+1 week")}</button>
+          {time && <button type="button" onClick={() => setTime("")} className="tap min-h-12 px-3.5 rounded-full bg-segment text-ink ring-2 ring-[color:var(--outline)]/60 text-sm font-bold">{t("No time")}</button>}
         </div>
         <Steps steps={steps} onChange={setSteps} />
         <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
-          className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand flex items-center gap-1">
+          className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-bold underline underline-offset-4 flex items-center gap-1">
           {more ? t("Fewer options") : t("More options (category, repeat, reminder)")}
           <span aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>▾</span>
         </button>
@@ -103,13 +103,13 @@ export default function TaskSheet({ task, onClose, onSave, onDelete, onFocus }: 
         </div>
         </>}
         {onFocus && !task.done && (
-          <button type="button" onClick={() => { onClose(); onFocus(); }} className="tap h-12 rounded-2xl bg-ink text-canvas font-bold flex items-center justify-center gap-2">
+          <button type="button" onClick={() => { onClose(); onFocus(); }} className="tap h-13 rounded-full bg-[#9be27a] text-[#111] ring-[2.5px] ring-[color:var(--outline)] shadow-[4px_4px_0_var(--hard)] font-bold flex items-center justify-center gap-2">
             <span aria-hidden="true">▶</span>{t("Start 25 min focus")}{task.focus_min ? ` · ${task.focus_min}m` : ""}
           </button>
         )}
         <div className="grid grid-cols-[auto_1fr] gap-2 pt-1">
-          <button type="button" onClick={() => { onDelete(); onClose(); }} className="tap h-12 px-4 rounded-2xl bg-bad-soft text-bad font-bold">{t("Delete")}</button>
-          <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t("Save")}</button>
+          <button type="button" onClick={() => { onDelete(); onClose(); }} className="tap h-14 px-5 rounded-full bg-field text-bad ring-[2.5px] ring-[color:var(--outline)] font-bold">{t("Delete")}</button>
+          <button className="tap h-14 rounded-full bg-brand font-display text-lg font-bold">{t("Save")}</button>
         </div>
       </form>
     </Sheet>

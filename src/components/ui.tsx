@@ -4,7 +4,7 @@ import Link from "next/link";
 import { t } from "@/lib/t";
 import Icon, { type IconName } from "@/components/Icon";
 import HelpButton from "@/components/HelpButton";
-import { Art, type ArtName } from "@/components/art/Art";
+import { Art, Avatar, type ArtName } from "@/components/art/Art";
 import { useAppMode } from "@/lib/mode";
 
 export function Card({ children, className = "", tour }: { children: React.ReactNode; className?: string; tour?: string }) {
@@ -20,7 +20,7 @@ export function ProgressBar({ value, color = "bg-brand", label }: { value: numbe
   );
 }
 
-export function PageHeader({ title, sub, action, back, fit }: { title: string; sub?: string; action?: React.ReactNode; back?: string; /** Shrink a long title on narrow phones so it never runs under the buttons. */ fit?: boolean }) {
+export function PageHeader({ title, sub, action, back, fit, avatar }: { title: string; sub?: string; action?: React.ReactNode; back?: string; /** Shrink a long title on narrow phones so it never runs under the buttons. */ fit?: boolean; /** Show the person's avatar (links to Profile) before the title. */ avatar?: boolean }) {
   // In simple mode these screens open from Profile, so "back" goes there.
   const simple = useAppMode() === "simple";
   const to = simple && back === "/progress" ? "/profile" : back;
@@ -32,9 +32,10 @@ export function PageHeader({ title, sub, action, back, fit }: { title: string; s
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </Link>
         )}
+        {avatar && <Link href="/profile" aria-label={t("Profile")} className="tap shrink-0 rounded-full shadow-card"><Avatar size={52} ring={false} /></Link>}
         <div className="min-w-0">
           {sub && <p className="text-sm text-muted font-medium">{sub}</p>}
-          <h1 className={`${fit ? "text-[clamp(1.2rem,6.2vw,1.65rem)]" : "text-[1.65rem]"} leading-tight font-bold tracking-tight`}>{title}</h1>
+          <h1 className={`${fit ? "text-[clamp(1.2rem,6.2vw,1.65rem)]" : avatar ? "text-[1.9rem]" : "text-[1.65rem]"} leading-tight font-bold tracking-tight`}>{title}</h1>
         </div>
       </div>
       <div className="flex items-center gap-1 shrink-0"><HelpButton />{action}</div>

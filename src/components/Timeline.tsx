@@ -5,6 +5,7 @@ import type { Task } from "@/lib/types";
 import TaskSheet from "./TaskSheet";
 import FocusTimer from "./FocusTimer";
 import { t } from "@/lib/t";
+import { CAT_COLOR, catInfo } from "@/lib/taskCats";
 
 const HOUR = 60; // px per hour
 
@@ -56,23 +57,26 @@ export default function Timeline({ tasks, isToday, onEdit, onDelete, onPickHour 
           <button key={h} type="button" onClick={() => onPickHour(`${String(h).padStart(2, "0")}:00`)}
             aria-label={t("Add a task at {x}", { x: `${String(h).padStart(2, "0")}:00` })}
             className="absolute inset-x-0 flex items-start gap-2 border-t border-line hover:bg-segment/60 text-left" style={{ top: i * HOUR, height: HOUR }}>
-            <span className="w-11 shrink-0 text-[11px] font-semibold text-faint -mt-2 bg-surface pr-1">{String(h).padStart(2, "0")}:00</span>
+            <span className="w-11 shrink-0 text-[11px] font-bold text-ink -mt-2 bg-surface pr-1">{String(h).padStart(2, "0")}:00</span>
           </button>
         ))}
         {isToday && nowMin >= h0 * 60 && nowMin <= h1 * 60 && (
-          <div className="absolute left-11 right-0 h-0.5 bg-bad z-10 pointer-events-none" style={{ top: ((nowMin - h0 * 60) / 60) * HOUR }}>
-            <span className="absolute -left-1.5 -top-1 size-2.5 rounded-full bg-bad" />
+          <div className="absolute left-11 right-0 border-t-2 border-dashed border-bad z-10 pointer-events-none" style={{ top: ((nowMin - h0 * 60) / 60) * HOUR }}>
+            <span className="absolute -left-1.5 -top-[7px] size-3 rounded-full bg-bad" />
+            <span className="absolute right-0 -top-3 rounded-full bg-bad text-white text-[11px] font-bold px-2 py-0.5">{t("Now")}</span>
           </div>
         )}
         {timed.map((b) => {
           const top = ((b.s - h0 * 60) / 60) * HOUR;
           const height = Math.max(26, ((b.e - b.s) / 60) * HOUR - 2);
+          const cat = catInfo(b.task.category);
+          const fam = cat ? CAT_COLOR[cat.key] : b.task.priority === "high" ? "pink" : "amber";
           return (
             <button key={b.task.id} type="button" onClick={() => setOpen(b.task)}
-              className={`tap absolute rounded-xl px-2 py-1 text-left overflow-hidden shadow-card border-l-4 ${b.task.done ? "bg-good-soft border-good" : b.task.priority === "high" ? "bg-bad-soft border-bad" : "bg-brand-soft border-brand"}`}
-              style={{ top, height, left: `calc(3rem + (100% - 3rem) * ${b.lane / lanes})`, width: `calc((100% - 3rem) / ${lanes} - 4px)` }}>
-              <span className={`block text-sm font-bold leading-tight truncate ${b.task.done ? "line-through text-faint" : "text-ink"}`}>{b.task.starred ? "⭐ " : ""}{b.task.title}</span>
-              {height > 40 && <span className="block text-[11px] text-muted">{b.task.start_time!.slice(0, 5)} · {b.e - b.s}m</span>}
+              className={`tap absolute rounded-xl px-2.5 py-1 text-left overflow-hidden ring-2 ring-[color:var(--outline)] shadow-[3px_3px_0_var(--hard)] ${b.task.done ? "opacity-60" : ""}`}
+              style={{ top, height, background: `var(--hc-${fam})`, left: `calc(3rem + (100% - 3rem) * ${b.lane / lanes})`, width: `calc((100% - 3rem) / ${lanes} - 6px)` }}>
+              <span className={`block text-sm font-bold leading-tight truncate ${b.task.done ? "line-through" : ""} text-ink`}>{cat ? `${cat.emoji} ` : ""}{b.task.starred ? "⭐ " : ""}{b.task.title}</span>
+              {height > 40 && <span className="block text-[11px] font-semibold text-ink/75">{b.task.start_time!.slice(0, 5)} · {b.e - b.s}m</span>}
             </button>
           );
         })}
