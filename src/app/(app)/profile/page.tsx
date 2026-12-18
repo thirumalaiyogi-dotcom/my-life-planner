@@ -52,8 +52,8 @@ export default function ProfilePage() {
     s.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       setEmail(data.user.email ?? "");
-      const { data: p } = await s.from("profiles").select("full_name,is_admin").eq("id", data.user.id).maybeSingle();
-      setIsAdmin(!!p?.is_admin);
+      const { data: p } = await s.from("profiles").select("full_name").eq("id", data.user.id).maybeSingle();
+      s.rpc("mlp_is_admin").then(({ data: a }) => setIsAdmin(a === true));
       setName(p?.full_name || data.user.email?.split("@")[0] || "");
     });
   }, []);
