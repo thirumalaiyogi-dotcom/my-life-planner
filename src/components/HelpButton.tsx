@@ -28,16 +28,16 @@ export default function HelpButton() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={t("Help: what is this page?")}
-        className="tap size-12 shrink-0 rounded-full grid place-items-center text-muted hover:bg-segment">
-        <span className="size-7 rounded-full border-2 border-current grid place-items-center text-sm font-extrabold" aria-hidden="true">?</span>
+        className="tap size-12 shrink-0 rounded-full grid place-items-center">
+        <span className="size-9 rounded-full bg-surface text-ink ring-2 ring-[color:var(--outline)] grid place-items-center text-base font-black" aria-hidden="true">?</span>
       </button>
       <Sheet open={open} title={t(h.title)} onClose={() => setOpen(false)}>
         <ul className="flex flex-col gap-3 text-[15px] leading-relaxed">
           {h.lines.map((l, i) => (
-            <li key={i} className="flex gap-3"><span className="size-7 shrink-0 rounded-full bg-brand-soft text-brand grid place-items-center text-sm font-bold">{i + 1}</span><span className="pt-0.5">{t(l)}</span></li>
+            <li key={i} className="flex gap-3 rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><span className="size-8 shrink-0 rounded-full bg-mustard text-[#111] ring-2 ring-[#111] grid place-items-center font-number text-sm">{i + 1}</span><span className="pt-0.5 font-semibold">{t(l)}</span></li>
           ))}
         </ul>
-        <button type="button" onClick={() => setOpen(false)} className="tap h-12 rounded-2xl bg-brand text-white font-bold mt-2">{t("Got it")}</button>
+        <button type="button" onClick={() => setOpen(false)} className="tap h-14 rounded-full bg-brand font-display font-extrabold text-lg mt-2">{t("Got it")}</button>
       </Sheet>
     </>
   );

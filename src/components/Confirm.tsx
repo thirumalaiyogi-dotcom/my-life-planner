@@ -40,15 +40,15 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       {ask && (
         <div className="backdrop-in fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]" onClick={() => close(false)}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" onClick={(e) => e.stopPropagation()}
-            className="dialog-in w-full max-w-sm bg-surface rounded-3xl p-5 flex flex-col gap-4 shadow-float pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            className="dialog-in w-full max-w-sm bg-surface rounded-3xl p-5 flex flex-col gap-4 shadow-float mb-[env(safe-area-inset-bottom)]">
             <div>
-              <h2 id="confirm-title" className="text-lg font-extrabold">{ask.title}</h2>
+              <h2 id="confirm-title" className="font-display text-xl font-extrabold">{ask.title}</h2>
               {ask.text && <p className="text-sm text-muted mt-1">{ask.text}</p>}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => close(false)} className="tap h-12 rounded-2xl bg-segment font-bold">{t("Cancel")}</button>
+              <button onClick={() => close(false)} className="tap h-12 rounded-full bg-field ring-2 ring-[color:var(--outline)] font-bold">{t("Cancel")}</button>
               <button ref={okRef} onClick={() => close(true)}
-                className={`tap h-12 rounded-2xl font-bold text-white ${ask.danger === false ? "bg-brand" : "bg-bad"}`}>
+                className={`tap h-12 rounded-full font-bold ${ask.danger === false ? "bg-brand" : "bg-[#ff6b5e] text-[#111] shadow-card"}`}>
                 {ask.confirm ?? t("Delete")}
               </button>
             </div>

@@ -14,7 +14,7 @@ export default function OfflineBanner() {
   const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
   if (online) return null;
   return (
-    <div role="status" className="sticky top-0 z-30 bg-ink text-white text-[13px] font-semibold text-center px-4 py-2">
+    <div role="status" className="sticky top-0 z-30 bg-bad-soft text-ink border-b-[3px] border-[color:var(--outline)] text-[13px] font-bold text-center px-4 py-2">
       {t("You're offline. Showing your last saved data. Changes will not save until you reconnect.")}
     </div>
   );

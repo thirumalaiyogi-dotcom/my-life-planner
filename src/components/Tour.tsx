@@ -67,16 +67,16 @@ export default function Tour({ ready }: { ready: boolean }) {
   return createPortal(
     <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={t("Quick tour")}>
       {rect ? (
-        <div className="absolute rounded-3xl pointer-events-none transition-all duration-300 ring-4 ring-white/90"
+        <div className="absolute rounded-3xl pointer-events-none transition-all duration-300 ring-4 ring-[#ffc93c]"
           style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, boxShadow: "0 0 0 9999px rgba(0,0,0,0.62)" }} />
       ) : <div className="absolute inset-0 bg-black/60" />}
       <div className="absolute inset-x-4 mx-auto max-w-sm bg-surface rounded-3xl p-5 shadow-float dialog-in" style={bubbleStyle}>
-        <p className="text-xs font-bold text-brand uppercase tracking-wider">{t("Quick tour")} · {step + 1}/{STEPS.length}</p>
-        <h2 className="text-lg font-extrabold mt-1">{t(s.title)}</h2>
+        <p className="self-start inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-mustard text-[#111] ring-2 ring-[#111]">{t("Quick tour")} · {step + 1}/{STEPS.length}</p>
+        <h2 className="font-display text-xl font-extrabold mt-2">{t(s.title)}</h2>
         <p className="text-[15px] text-ink mt-1 leading-relaxed">{t(s.text)}</p>
         <div className="flex items-center justify-between gap-2 mt-4">
-          <button type="button" onClick={end} className="tap min-h-12 px-3 text-sm font-semibold text-muted">{t("Skip")}</button>
-          <button type="button" onClick={next} autoFocus className="tap min-h-12 px-6 rounded-2xl bg-brand text-white font-bold">
+          <button type="button" onClick={end} className="tap min-h-12 px-3 text-sm font-bold underline underline-offset-4 decoration-2">{t("Skip")}</button>
+          <button type="button" onClick={next} autoFocus className="tap min-h-12 px-6 rounded-full bg-brand font-bold">
             {step >= STEPS.length - 1 ? t("Let's start!") : t("Next")}
           </button>
         </div>
