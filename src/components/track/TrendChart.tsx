@@ -45,14 +45,13 @@ export default function TrendChart({ goal, version }: { goal: (m: Metric) => num
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="card-title"><span className="size-7 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name="trend" size={16} stroke={2.2} /></span>{t("Trends")}</h2>
+        <h2 className="card-title"><span className="size-7 rounded-lg bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] grid place-items-center"><Icon name="trend" size={16} stroke={2.2} /></span>{t("Trends")}</h2>
         <div className="w-40"><Segmented label={t("Period")} value={span} onChange={setSpan} options={[["7", t("Week")], ["30", t("Month")]]} /></div>
       </div>
       <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1" role="tablist" aria-label={t("Metric")}>
         {METRICS.map((x) => (
           <button key={x.key} role="tab" aria-selected={x.key === key} onClick={() => setKey(x.key)}
-            className={`tap shrink-0 min-h-12 px-3 rounded-full text-sm font-semibold ${x.key === key ? "text-white" : "bg-segment text-muted"}`}
-            style={x.key === key ? { background: x.color } : undefined}>{x.emoji} {t(x.label)}</button>
+            className={`tap shrink-0 min-h-12 px-3 rounded-full text-sm font-semibold ${x.key === key ? "bg-mustard text-[#111] font-bold ring-[2.5px] ring-[color:var(--outline)]" : "bg-field ring-2 ring-[color:var(--outline)]/50"}`}>{x.emoji} {t(x.label)}</button>
         ))}
       </div>
       <div className="h-52" role="img" aria-label={`${t(m.label)} · ${t("Average")} ${fmt(avg, m)}`}>
@@ -64,15 +63,15 @@ export default function TrendChart({ goal, version }: { goal: (m: Metric) => num
             <Tooltip cursor={{ fill: cssVar("--segment", "#f6f5fb") }} formatter={(v) => [`${fmt(Number(v), m)} ${t(m.unit)}`, t(m.label)]}
               contentStyle={{ background: cssVar("--surface", "#fff"), border: "none", borderRadius: 12, color: cssVar("--ink", "#1b1a2e") }} />
             <ReferenceLine y={g} stroke={cssVar("--good", "#16a878")} strokeDasharray="5 4" />
-            <Bar dataKey="v" radius={[8, 8, 3, 3]} maxBarSize={36}>
-              {data.map((x) => <Cell key={x.d} fill={x.v >= g ? cssVar("--good", "#16a878") : m.color} fillOpacity={x.d === today ? 1 : 0.8} />)}
+            <Bar dataKey="v" radius={[6, 6, 0, 0]} maxBarSize={36} stroke={cssVar("--outline", "#111")} strokeWidth={2}>
+              {data.map((x) => <Cell key={x.d} fill={x.d === today ? "#ffc93c" : x.v >= g ? "#9be27a" : "#8fd3ff"} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-2xl bg-segment py-2"><p className="text-lg font-extrabold">{fmt(avg, m)}</p><p className="text-[11px] text-muted">{t("Average")}</p></div>
-        <div className="rounded-2xl bg-segment py-2"><p className="text-lg font-extrabold">{best ? fmt(best.v, m) : "—"}</p><p className="text-[11px] text-muted">{t("Best day")}</p></div>
+        <div className="rounded-2xl bg-field shadow-card py-2"><p className="font-number text-lg">{fmt(avg, m)}</p><p className="text-[11px] text-muted">{t("Average")}</p></div>
+        <div className="rounded-2xl bg-field shadow-card py-2"><p className="font-number text-lg">{best ? fmt(best.v, m) : "—"}</p><p className="text-[11px] text-muted">{t("Best day")}</p></div>
         <div className="rounded-2xl bg-good-soft py-2"><p className="text-lg font-extrabold text-good">{hit}/{span}</p><p className="text-[11px] text-muted">{t("Goal reached")}</p></div>
       </div>
       <p className="text-xs text-muted">- - - {t("Green line = your daily goal")}</p>
