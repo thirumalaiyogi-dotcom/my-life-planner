@@ -122,7 +122,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
       {options.map(([k, l]) => (
         <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}
           className={`fitbox tap min-h-11 px-1.5 py-1 rounded-full leading-tight ${value === k ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
-          <span className="block text-[min(0.875rem,15cqi)]">{l}</span>
+          <span className="block text-[max(10.5px,min(0.875rem,16cqi))]">{l}</span>
         </button>
       ))}
     </div>
@@ -169,7 +169,7 @@ export function SubTabs({ items, current, label }: { items: [string, string][]; 
       {items.map(([href, text]) => (
         <Link key={href} href={href} aria-current={href === current ? "page" : undefined}
           className={`fitbox tap min-h-11 px-1.5 py-1 rounded-full leading-tight grid place-items-center text-center ${href === current ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
-          <span className="text-[min(0.875rem,15cqi)]">{text}</span>
+          <span className="text-[max(10.5px,min(0.875rem,16cqi))]">{text}</span>
         </Link>
       ))}
     </nav>
