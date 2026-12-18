@@ -1,5 +1,6 @@
 "use client";
 
+import { withinFreeLimit } from "@/lib/pro";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
@@ -81,6 +82,7 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
   }
 
   async function saveHabit(d: HabitDraft) {
+    if (!(await withinFreeLimit("habits"))) return;
     const { error: err } = await createClient().from("habits").insert({ ...d, sort: 999 });
     if (err) { toast(err.message, "info"); return; }
     haptic("success");

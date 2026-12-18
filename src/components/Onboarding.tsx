@@ -1,5 +1,6 @@
 "use client";
 
+import { FREE_LIMIT } from "@/lib/pro";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/t";
@@ -46,7 +47,7 @@ export default function Onboarding({ name, onDone }: { name: string; onDone: () 
     setBusy(true);
     setError(null);
     const s = createClient();
-    const habits = STARTERS.filter((h) => picked.includes(h.name)).map((h) => ({ ...h, name: t(h.name), unit: h.unit && t(h.unit) }));
+    const habits = STARTERS.filter((h) => picked.includes(h.name)).slice(0, FREE_LIMIT.habits).map((h) => ({ ...h, name: t(h.name), unit: h.unit && t(h.unit) }));
     const jobs = [];
     if (habits.length) jobs.push(s.from("habits").insert(habits));
     if (goal.trim()) jobs.push(s.from("goals").insert({ title: goal.trim(), period: "year" }));

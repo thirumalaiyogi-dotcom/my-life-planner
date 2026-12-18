@@ -9,6 +9,7 @@ import { METRICS, useTrackerGoals, type Metric } from "@/lib/trackers";
 import { LogSheet, RingTile } from "@/components/track/Rings";
 import { Art } from "@/components/art/Art";
 import TrendChart from "@/components/track/TrendChart";
+import ProGate from "@/components/ProGate";
 import Achievements from "@/components/track/Achievements";
 import { SaveStatus } from "@/components/track/fields";
 import { t } from "@/lib/t";
@@ -87,7 +88,7 @@ export default function HealthPage() {
         )}
       </Card>
 
-      <Achievements goal={goal} version={version} />
+      <ProGate what={t("Badges & grades")} from="badges" compact><Achievements goal={goal} version={version} /></ProGate>
 
       <TrendChart goal={goal} version={version} />
 

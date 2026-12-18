@@ -15,6 +15,7 @@ import { setAppMode, useAppMode } from "@/lib/mode";
 import { SwitchRow } from "@/components/ui";
 import { RoleChips } from "@/components/RolePicker";
 import { setFlag, useFlag } from "@/lib/pref";
+import { usePro } from "@/lib/pro";
 import { AVATARS, Avatar, setAvatar, useAvatar } from "@/components/art/Art";
 
 const LINKS: { href: string; icon: IconName; title: string; text: string }[] = [
@@ -38,6 +39,7 @@ export default function ProfilePage() {
   const simple = useAppMode() === "simple";
   const plantOn = useFlag("mlp-plant", true);
   const avatar = useAvatar();
+  const pro = usePro();
   const signOut = useSignOut();
   const { habits, stats } = useHabits();
   const { goals } = useGoals();
@@ -69,6 +71,7 @@ export default function ProfilePage() {
           <div className="min-w-0 flex flex-col gap-1">
             <h2 className="font-display font-extrabold text-[clamp(1.4rem,6.5vw,1.9rem)] leading-tight break-words">{name || t("Profile")}</h2>
             <p className="text-sm text-muted truncate">{email}</p>
+            {pro && <span className="self-start px-2.5 py-0.5 rounded-full bg-[#9be27a] text-[#111] ring-2 ring-[#111] text-xs font-black">✨ {t("Pro – lifetime")}</span>}
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3" role="radiogroup" aria-label={t("Pick your avatar")}>
@@ -90,6 +93,17 @@ export default function ProfilePage() {
           </div>
         ))}
       </dl>
+
+      {!pro && (
+        <Link href="/unlock?from=profile" className="tap mb-6 bg-mustard text-[#111] shadow-card rounded-3xl p-4 flex items-center gap-3">
+          <span className="font-number text-3xl leading-none">₹99</span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-display font-extrabold leading-snug">{t("Unlock Pro")}</span>
+            <span className="block text-sm font-semibold leading-snug">{t("Free plan: 3 habits, 3 goals")}</span>
+          </span>
+          <span className="size-9 shrink-0 rounded-full bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center" aria-hidden="true"><Icon name="chevron" size={18} stroke={2.6} /></span>
+        </Link>
+      )}
 
       {simple && (
         <>

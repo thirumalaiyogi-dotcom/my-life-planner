@@ -8,6 +8,7 @@ import { CATEGORY_COLORS, inr } from "@/lib/money";
 import { Card, DayStepper, LoadingRows, PageHeader, ProgressBar, Segmented } from "@/components/ui";
 import { locale, t } from "@/lib/t";
 import { cssVar } from "@/lib/theme";
+import ProGate from "@/components/ProGate";
 import ReportExport from "@/components/ReportExport";
 import type { ReportDoc, StoryDoc } from "@/lib/reportExport";
 
@@ -47,6 +48,15 @@ type Data = {
 };
 
 export default function ReportsPage() {
+  return (
+    <>
+      <PageHeader title={t("Reports")} back="/progress" />
+      <ProGate what={t("Reports")} from="reports"><ReportsBody /></ProGate>
+    </>
+  );
+}
+
+function ReportsBody() {
   const [mode, setMode] = useState<Mode>("day");
   const [offset, setOffset] = useState(0);
   const [data, setData] = useState<Data | null>(null);
@@ -124,7 +134,6 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageHeader title={t("Reports")} back="/progress" />
       <div className="mb-3"><Segmented label={t("Reports")} value={mode} onChange={(m) => { setMode(m); setOffset(0); }} options={[["day", t("Daily")], ["week", t("Weekly")], ["month", t("Monthly")]]} /></div>
       <div className="mb-4"><DayStepper label={label} onPrev={() => setOffset((o) => o - 1)} onNext={() => setOffset((o) => o + 1)} nextDisabled={offset >= 0} /></div>
 

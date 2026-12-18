@@ -1,5 +1,6 @@
 "use client";
 
+import { withinFreeLimit } from "@/lib/pro";
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useHabits } from "@/hooks/useHabits";
@@ -41,6 +42,7 @@ export default function HabitsPage() {
   const selected = habits.find((h) => h.id === selectedId);
 
   async function addHabit(d: HabitDraft) {
+    if (!(await withinFreeLimit("habits"))) return;
     const sort = habits.reduce((m, h) => Math.max(m, h.sort ?? 0), 0) + 1;
     const { error } = await createClient().from("habits").insert({ ...d, sort });
     if (!error) reload();

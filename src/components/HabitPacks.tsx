@@ -1,5 +1,6 @@
 "use client";
 
+import { withinFreeLimit } from "@/lib/pro";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Sheet from "./Sheet";
@@ -59,6 +60,7 @@ export default function HabitPacks({ onClose, onAdded }: { onClose: () => void; 
   async function add() {
     if (pick === null) return;
     setBusy(true);
+    if (!(await withinFreeLimit("habits", chosen.size))) { setBusy(false); return; }
     const rows = PACKS[pick].habits.filter((_, k) => chosen.has(k)).map((x, k) => ({ ...x, name: t(x.name), cue: x.cue ? t(x.cue) : null, color: ["violet", "green", "blue", "pink", "amber", "teal"][(pick + k) % 6] }));
     if (rows.length) await createClient().from("habits").insert(rows);
     setBusy(false);

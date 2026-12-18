@@ -1,5 +1,6 @@
 "use client";
 
+import { withinFreeLimit } from "@/lib/pro";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Goal, GoalPeriod } from "@/lib/types";
@@ -25,6 +26,7 @@ export function useGoals() {
   }, [load]);
 
   const add = useCallback(async (title: string, period: GoalPeriod, target?: number | null, unit?: string | null) => {
+    if (!(await withinFreeLimit("goals"))) return;
     const { error } = await createClient().from("goals").insert({ title, period, target: target || null, unit: unit || null });
     if (error) setError(error.message);
     load();
