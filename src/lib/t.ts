@@ -37,6 +37,7 @@ export function locale(): string {
 }
 
 const TA: Record<string, string> = {
+  "Best day: {d} ({n} done)": "சிறந்த நாள்: {d} ({n} முடிந்தது)",
   "Tasks done": "முடித்த பணிகள்", "Habit %": "பழக்கம் %", "Last 7 days": "கடந்த 7 நாட்கள்", "Write your first goal": "உங்கள் முதல் இலக்கை எழுதுங்கள்",
   "{x} saved so far": "இதுவரை {x} சேமிப்பு", "{a} of {b} spent": "{b}-ல் {a} செலவு", "{x} spent this month": "இந்த மாதம் {x} செலவு",
   // Navigation
