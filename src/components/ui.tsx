@@ -149,10 +149,10 @@ export function DayStepper({ label, onPrev, onNext, nextDisabled, sub }: { label
 export function SwitchRow({ on, onChange, label, icon }: { on: boolean; onChange: (v: boolean) => void; label: React.ReactNode; icon?: IconName }) {
   return (
     <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
-      className="tap min-h-12 w-full rounded-2xl px-4 py-2 flex items-center gap-3 text-left font-semibold bg-segment text-ink">
-      {icon && <Icon name={icon} size={18} className={on ? "text-brand" : "text-muted"} />}
+      className="tap min-h-12 w-full rounded-2xl px-1 py-2 flex items-center gap-3 text-left font-semibold text-ink">
+      {icon && <span className="size-10 shrink-0 rounded-xl bg-[#bff0a0] text-[#111] ring-2 ring-[#111] grid place-items-center" aria-hidden="true"><Icon name={icon} size={19} /></span>}
       <span className="flex-1 min-w-0">{label}</span>
-      <span aria-hidden="true" className={`relative shrink-0 h-7 w-12 rounded-full ring-2 ring-[#111] transition-colors duration-200 ${on ? "bg-good" : "bg-segment"}`}>
+      <span aria-hidden="true" className={`relative shrink-0 h-7 w-12 rounded-full ring-2 ring-[#111] transition-colors duration-200 ${on ? "bg-good" : "bg-field"}`}>
         <span className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white ring-2 ring-[#111] transition-transform duration-200 ${on ? "translate-x-5" : ""}`} />
       </span>
     </button>
