@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Card, PageHeader } from "@/components/ui";
 import { t } from "@/lib/t";
 import Reminders from "@/components/Reminders";
+import YourData from "@/components/YourData";
 import { useSignOut } from "@/lib/session";
 
 export default function SettingsPage() {
@@ -66,6 +67,7 @@ export default function SettingsPage() {
           <button className="tap h-12 rounded-full bg-field ring-2 ring-[color:var(--outline)] font-bold">{t("Change password")}</button>
         </form>
       </Card>
+      <YourData />
       <button onClick={signOut} className="tap w-full h-14 rounded-full bg-[#ffab9f] text-[#8a1c12] shadow-card font-display font-extrabold text-lg mt-2">{t("Log out")}</button>
     </>
   );
