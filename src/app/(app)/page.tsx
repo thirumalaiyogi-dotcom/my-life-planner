@@ -20,7 +20,9 @@ import RolePrompt from "@/components/RolePicker";
 import ReviewCard from "@/components/ReviewCard";
 import { useFlag } from "@/lib/pref";
 import HelpButton from "@/components/HelpButton";
-import QuickAdd from "@/components/QuickAdd";
+import TodaySpend from "@/components/TodaySpend";
+import { openAdd } from "@/lib/events";
+import { goalPct } from "@/lib/goalPct";
 import OverdueNudge from "@/components/OverdueNudge";
 import { Card, SectionTitle } from "@/components/ui";
 import Onboarding from "@/components/Onboarding";
@@ -50,11 +52,11 @@ function Ring({ pct }: { pct: number }) {
 
 export default function TodayPage() {
   const today = todayISO();
-  const { tasks, loading: tLoading, update, remove, reload: reloadTasks } = useTasks(today);
+  const { tasks, loading: tLoading, update, remove } = useTasks(today);
   const { habits: allHabits, stats, valueOn, setValue, loading: hLoading, reload: reloadHabits } = useHabits();
   const habits = allHabits.filter((h) => isDue(h.days, today));
   const notToday = allHabits.length - habits.length;
-  const { goals, loading: gLoading, reload: reloadGoals } = useGoals();
+  const { goals, loading: gLoading, reload: reloadGoals, setCount, setProgress } = useGoals();
   const [onboarded, setOnboarded] = useState(readFlag);
   const [name, setName] = useState("");
   const [counting, setCounting] = useState<Habit | null>(null);
@@ -69,8 +71,7 @@ export default function TodayPage() {
   }, []);
 
   const doneTasks = tasks.filter((t) => t.done).length;
-  const { water, sleep } = useTodayHealth(today);
-  const focusMin = tasks.reduce((m, x) => m + (x.focus_min ?? 0), 0);
+  const { water, sleep, setWater } = useTodayHealth(today);
   const plantOn = useFlag("mlp-plant", true);
   // Important (starred) tasks first, finished ones last.
   const ordered = [...tasks].sort((x, y) => Number(x.done) - Number(y.done) || Number(!!y.starred) - Number(!!x.starred));
@@ -111,7 +112,11 @@ export default function TodayPage() {
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {bestStreak > 0 && <span className="hidden min-[350px]:flex items-center gap-1 rounded-full bg-[#8fd3ff] text-[#111] shadow-card px-2.5 py-1 text-sm font-bold whitespace-nowrap" title={t("{n}-day streak", { n: bestStreak })}>🔥 {bestStreak}</span>}
-          <HelpButton /><QuickAdd onTaskAdded={reloadTasks} onHabitAdded={reloadHabits} />
+          <HelpButton />
+          <button type="button" onClick={() => openAdd("menu")} title={t("Add (shortcut: N)")}
+            className="tap hidden md:flex shrink-0 h-12 pl-5 pr-6 rounded-full bg-brand font-bold text-base shadow-card items-center gap-2">
+            <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
+          </button>
         </div>
       </header>
 
@@ -138,7 +143,7 @@ export default function TodayPage() {
         <Card className="!p-3 flex flex-col min-w-0">
           <span className="font-bold font-display text-[15px] leading-tight flex items-center gap-1.5"><span aria-hidden="true">⭐</span>{t("Top 3 today")}</span>
           {top3.length === 0 ? (
-            <button type="button" onClick={() => window.dispatchEvent(new Event("mlp-quickadd"))} className="tap mt-2 flex-1 rounded-2xl border-2 border-dashed border-[var(--muted)] text-[13px] leading-snug font-semibold text-muted px-1.5 py-3 break-words min-w-0">{t("Tap + Add to add anything you need to do today.")}</button>
+            <button type="button" onClick={() => openAdd("task")} className="tap mt-2 flex-1 rounded-2xl border-2 border-dashed border-[var(--muted)] text-[13px] leading-snug font-semibold text-muted px-1.5 py-3 break-words min-w-0">{t("Tap + Add to add anything you need to do today.")}</button>
           ) : (
             <ul className="mt-1.5 flex flex-col">
               {top3.map((task) => (
@@ -204,36 +209,8 @@ export default function TodayPage() {
         )}
       </Card>
 
-      {/* Four coloured shortcut cards. */}
-      <div className="grid grid-cols-2 gap-3 mt-3">
-        {([
-          ["/track", "#8fd3ff", "💧", t("Water"), `${water}/${WATER_GOAL} ${t("glasses")}`],
-          ["/track", "#c9b8ff", "🛏️", t("Sleep"), sleep ? `${sleep}h` : t("Tap to log")],
-          ["/planner", "#9be27a", "🎯", t("Focus"), `${focusMin} ${t("min")}`],
-          ["#plant", "#ff8a7a", "🌱", t("My plant"), t("Every habit waters it")],
-        ] as const).map(([href, bg, emoji, title, sub]) => (
-          <Link key={title} href={href} className="tap rounded-2xl shadow-card px-2.5 py-2.5 min-h-16 flex items-center gap-2 text-[#111]" style={{ background: bg }}>
-            <span className="text-2xl leading-none shrink-0" aria-hidden="true">{emoji}</span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-[14px] font-bold font-display leading-tight">{title}</span>
-              <span className="block text-[11.5px] font-semibold leading-tight mt-0.5">{sub}</span>
-            </span>
-            <span className="size-6 shrink-0 rounded-full bg-[#111] text-white grid place-items-center" aria-hidden="true"><Icon name="chevron" size={14} stroke={3} /></span>
-          </Link>
-        ))}
-      </div>
-
-      {/* Quick add bar (opens the same add sheet as the + button). */}
-      <button type="button" onClick={() => window.dispatchEvent(new Event("mlp-quickadd"))}
-        className="tap mt-3.5 w-[calc(100%-5rem)] min-h-13 rounded-full bg-[var(--field)] shadow-card px-4 flex items-center gap-3 text-left md:hidden">
-        <Icon name="plus" size={24} stroke={2.8} />
-        <span className="font-semibold text-muted truncate">{t("Tomorrow 5 pm tuition…")}</span>
-      </button>
-
-      {!showOnboarding && plantOn && <div id="plant" className="mt-6 scroll-mt-6"><GrowPlant todayDone={doneTasks + doneHabits} /></div>}
-
       {!loading && tasks.length > 3 && (
-        <section className="mt-6" data-tour="list">
+        <section className="mt-4" data-tour="list">
           <SectionTitle icon="check" title={t("Today's tasks")} count={`${doneTasks}/${tasks.length}`}
             action={<Link href="/planner" className={more}>{t("See all")}</Link>} />
           <Card className="py-1.5">
@@ -247,7 +224,67 @@ export default function TodayPage() {
         </section>
       )}
 
-      {/* Room at the bottom so the floating "+ Add" button never covers the last row. */}
+      {!showOnboarding && <TodaySpend />}
+
+      {/* Water and sleep: +1 glass right here; sleep opens Health. */}
+      <div className="grid grid-cols-2 gap-3 mt-3">
+        <div className="rounded-2xl shadow-card px-2.5 py-2.5 min-h-16 flex items-center gap-2 text-[#111] bg-[#8fd3ff]">
+          <Link href="/track" className="tap flex-1 min-w-0 flex items-center gap-2">
+            <span className="text-2xl leading-none shrink-0" aria-hidden="true">💧</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-bold font-display leading-tight truncate">{t("Water")}</span>
+              <span className="block text-[11.5px] font-semibold leading-tight mt-0.5 tabular-nums">{water}/{WATER_GOAL} {t("glasses")}</span>
+            </span>
+          </Link>
+          <button type="button" onClick={() => { setWater(water + 1); }} aria-label={t("Add a glass of water")}
+            className="tap shrink-0 size-11 rounded-full bg-[#111] text-white font-bold text-[14px]">+1</button>
+        </div>
+        <Link href="/track" className="tap rounded-2xl shadow-card px-2.5 py-2.5 min-h-16 flex items-center gap-2 text-[#111] bg-[#c9b8ff]">
+          <span className="text-2xl leading-none shrink-0" aria-hidden="true">🛏️</span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[14px] font-bold font-display leading-tight">{t("Sleep")}</span>
+            <span className="block text-[11.5px] font-semibold leading-tight mt-0.5">{sleep ? `${sleep}h` : t("Tap to log")}</span>
+          </span>
+          <span className="size-6 shrink-0 rounded-full bg-[#111] text-white grid place-items-center" aria-hidden="true"><Icon name="chevron" size={14} stroke={3} /></span>
+        </Link>
+      </div>
+
+      {/* Goals: a thin bar each, +1 for counted goals. */}
+      {!showOnboarding && goals.length > 0 && (
+        <Card className="mt-3 !px-3 !py-3">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <h2 className="font-bold text-base flex items-center gap-1.5"><span aria-hidden="true">🏁</span>{t("Goals")}</h2>
+            <Link href="/goals" className="tap text-sm font-bold min-h-11 px-2 -mr-2 grid place-items-center">{t("See all")} →</Link>
+          </div>
+          <ul className="flex flex-col gap-2.5">
+            {[...goals].sort((x, y) => Number(goalPct(x) >= 100) - Number(goalPct(y) >= 100)).slice(0, 3).map((g) => {
+              const p = goalPct(g);
+              return (
+                <li key={g.id} className="flex items-center gap-2.5">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-[14px] font-semibold truncate">{g.title}</span>
+                      <span className="text-[12px] font-bold tabular-nums text-muted shrink-0">{g.target ? `${g.done ?? 0}/${g.target}` : `${p}%`}</span>
+                    </div>
+                    <div className="mt-1 h-2.5 rounded-full bg-[var(--line)] overflow-hidden ring-1 ring-[color:var(--outline)]">
+                      <div className="h-full bg-good rounded-full" style={{ width: `${p}%` }} />
+                    </div>
+                  </div>
+                  {p < 100 && (
+                    <button type="button" onClick={() => g.target ? setCount(g.id, (g.done ?? 0) + 1) : setProgress(g.id, g.progress + 10)}
+                      aria-label={`${g.title} ${g.target ? "+1" : "+10%"}`}
+                      className="tap shrink-0 h-10 min-w-12 px-2 rounded-full bg-mustard text-[#111] ring-2 ring-[#111] font-bold text-[13px]">{g.target ? "+1" : "+10%"}</button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
+
+      {!showOnboarding && plantOn && <div id="plant" className="mt-6 scroll-mt-6"><GrowPlant todayDone={doneTasks + doneHabits} /></div>}
+
+      {/* Room at the bottom so the tab bar never covers the last row. */}
       <div className="h-24 md:hidden" aria-hidden="true" />
     </>
   );

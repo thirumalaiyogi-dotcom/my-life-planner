@@ -10,7 +10,6 @@ import { inr } from "@/lib/money";
 import { Card, PageHeader, ProgressBar } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { t } from "@/lib/t";
-import { useAppMode } from "@/lib/mode";
 
 /** This month's spending, budget and savings, plus tasks done this week. */
 function useMoneySummary() {
@@ -64,7 +63,6 @@ function NavCard({ href, bg, emoji, title, sub }: { href: string; bg: string; em
 
 /** Progress tab: goals, money and reports together. */
 export default function ProgressPage() {
-  const simple = useAppMode() === "simple";
   const { goals } = useGoals();
   const { habits, stats, today } = useHabits();
   const money = useMoneySummary();
@@ -86,7 +84,7 @@ export default function ProgressPage() {
 
   return (
     <>
-      <PageHeader avatar={!simple} fit title={t("Progress")} back={simple ? "/profile" : undefined} />
+      <PageHeader fit title={t("Progress")} back="/profile" />
 
       <div className="grid grid-cols-3 gap-3 mb-6">
         <Stat label={t("Tasks done")} value={money ? money.tasks : "–"}

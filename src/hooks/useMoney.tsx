@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useOnChange } from "@/lib/events";
 import { createClient } from "@/lib/supabase/client";
 import { DEFAULT_LABEL, type Account, type Balance, type Cat, type CatKind, type Loan, type LoanPayment, type MoneySettings, type Schedule, type Tx } from "@/lib/money";
 import type { Saving } from "@/components/track/MoneySheets";
@@ -72,6 +73,7 @@ export function MoneyProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  useOnChange("money", reload);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load
     reload();

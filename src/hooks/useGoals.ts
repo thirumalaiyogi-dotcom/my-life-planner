@@ -2,6 +2,7 @@
 
 import { withinFreeLimit } from "@/lib/pro";
 import { useCallback, useEffect, useState } from "react";
+import { useOnChange } from "@/lib/events";
 import { createClient } from "@/lib/supabase/client";
 import type { Goal, GoalPeriod } from "@/lib/types";
 import { useToast } from "@/components/Toast";
@@ -24,6 +25,8 @@ export function useGoals() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load
     load();
   }, [load]);
+
+  useOnChange("goals", load);
 
   const add = useCallback(async (title: string, period: GoalPeriod, target?: number | null, unit?: string | null) => {
     if (!(await withinFreeLimit("goals"))) return;

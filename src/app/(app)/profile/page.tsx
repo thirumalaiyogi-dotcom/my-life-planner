@@ -7,7 +7,7 @@ import { useHabits } from "@/hooks/useHabits";
 import { useGoals } from "@/hooks/useGoals";
 import { t } from "@/lib/t";
 import { useSignOut } from "@/lib/session";
-import Icon, { type IconName } from "@/components/Icon";
+import Icon from "@/components/Icon";
 import { PageHeader } from "@/components/ui";
 import { LangSwitch } from "@/lib/i18n";
 import { TextSizeSwitch, ThemeSwitch } from "@/lib/theme";
@@ -18,19 +18,12 @@ import { setFlag, useFlag } from "@/lib/pref";
 import { usePro } from "@/lib/pro";
 import { AVATARS, Avatar, setAvatar, useAvatar } from "@/components/art/Art";
 
-const LINKS: { href: string; icon: IconName; title: string; text: string }[] = [
-  { href: "/settings", icon: "settings", title: "Reminders & account", text: "Notifications, your name, password" },
-  { href: "/goals", icon: "goals", title: "Goals", text: "Yearly, monthly, weekly and daily goals" },
-  { href: "/track", icon: "heart", title: "Health & growth", text: "Water, walking, sleep, reading, gratitude" },
-];
-
-/** Simple mode: every other screen as a big picture card, so nothing is hidden. */
+/** Every screen that is not a tab, as a big picture card, so nothing is hidden. */
 const CARDS: { href: string; emoji: string; title: string; text: string; bg: string }[] = [
   { href: "/progress", emoji: "📈", title: "Progress", text: "How your week is going", bg: "#d9c4ff" },
   { href: "/review", emoji: "🗓️", title: "Weekly review", text: "See the week, plan the next", bg: "#a5ecd7" },
   { href: "/reports", emoji: "📊", title: "Reports", text: "Save or share as image", bg: "#a8dcff" },
   { href: "/goals", emoji: "🎯", title: "Goals", text: "Big things to reach", bg: "#ffc2dd" },
-  { href: "/money", emoji: "💰", title: "Money", text: "Spending and savings", bg: "#ffc93c" },
   { href: "/track", emoji: "❤️", title: "Health & growth", text: "Water, sleep, reading", bg: "#bff0a0" },
   { href: "/settings", emoji: "🔔", title: "Reminders", text: "Notifications, account", bg: "#a5ecd7" },
 ];
@@ -63,7 +56,6 @@ export default function ProfilePage() {
 
   const tile = (bg: string) => `size-10 shrink-0 rounded-xl ring-2 ring-[#111] text-[#111] grid place-items-center`+ ` ${bg}`;
   const pref = "flex flex-wrap items-center justify-between gap-3 py-3 border-b-2 border-dashed border-line last:border-b-0";
-  const arrow = <span className="size-9 shrink-0 rounded-full ring-2 ring-[color:var(--outline)] grid place-items-center" aria-hidden="true"><Icon name="chevron" size={18} stroke={2.6} /></span>;
   return (
     <>
       <PageHeader title={t("Profile")} />
@@ -118,7 +110,7 @@ export default function ProfilePage() {
         </Link>
       )}
 
-      {simple && (
+      {(
         <>
           <h2 className="font-display font-extrabold text-lg px-1 mb-2">{t("Everything else")}</h2>
           <ul className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 mb-6">
@@ -150,25 +142,9 @@ export default function ProfilePage() {
         </div>
         <div className="py-2">
           <SwitchRow on={!simple} onChange={(v) => setAppMode(v ? "full" : "simple")} icon="sparkle"
-            label={<span className="flex flex-col"><span>{t("Full mode")}</span><span className="text-xs text-muted font-normal">{t("Show all tabs and every option. Off = simple mode.")}</span></span>} />
+            label={<span className="flex flex-col"><span>{t("Full mode")}</span><span className="text-xs text-muted font-normal">{t("Show every option when adding. Off = simple mode.")}</span></span>} />
         </div>
       </div>
-
-      {!simple && <h2 className="font-display font-extrabold text-lg px-1 mb-2">{t("More")}</h2>}
-      {!simple && <ul className="bg-surface shadow-card rounded-3xl overflow-hidden px-2">
-        {LINKS.map((l, i) => (
-          <li key={l.href} className="border-b-2 border-dashed border-line last:border-b-0">
-            <Link href={l.href} className="tap flex items-center gap-3 px-2 py-3 min-h-16">
-              <span className={tile(["bg-mustard", "bg-[#d9c4ff]", "bg-[#ffab9f]"][i % 3])}><Icon name={l.icon} size={20} /></span>
-              <span className="flex-1 min-w-0">
-                <span className="block font-bold">{t(l.title)}</span>
-                <span className="block text-sm text-muted">{t(l.text)}</span>
-              </span>
-              {arrow}
-            </Link>
-          </li>
-        ))}
-      </ul>}
 
       <button onClick={signOut} className="tap w-full h-14 rounded-full bg-[#ffab9f] text-[#8a1c12] shadow-card font-display font-extrabold text-lg mt-6 flex items-center justify-center gap-2">
         <Icon name="logout" size={20} stroke={2.4} />{t("Log out")}
