@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, currentStreakOn, longestStreakOn, todayISO } from "@/lib/dates";
 import { inRow } from "@/lib/habitStats";
+import { setFrozenDays } from "@/lib/freeze";
 import type { Habit, HabitLog } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { t } from "@/lib/t";
@@ -14,6 +15,7 @@ export function useHabits() {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [logs, setLogs] = useState<HabitLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [freezes, setFreezes] = useState<{ day: string; created_at: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const today = todayISO();
   const toast = useToast();
@@ -21,10 +23,14 @@ export function useHabits() {
   const load = useCallback(async () => {
     const supabase = createClient();
     const since = addDays(todayISO(), -HISTORY_DAYS);
-    const [h, l] = await Promise.all([
+    const [h, l, f] = await Promise.all([
       supabase.from("habits").select("id,name,target,unit,archived,days,sort,time_of_day,cue,color,emoji,created_at").eq("archived", false).order("sort").order("created_at"),
       supabase.from("habit_logs").select("habit_id,log_date,value,goal").gte("log_date", since),
+      supabase.from("streak_freezes").select("day,created_at").gte("day", since),
     ]);
+    // Frozen days count as rest days in every streak and calendar (set before the stats below are worked out).
+    setFrozenDays((f.data ?? []).map((x) => x.day));
+    setFreezes(f.data ?? []);
     if (h.error || l.error) setError((h.error ?? l.error)!.message);
     setHabits(h.data ?? []);
     setLogs(l.data ?? []);
@@ -54,7 +60,9 @@ export function useHabits() {
       out[h.id] = { done, current: currentStreakOn(done, today, h.days), longest: longestStreakOn(done, h.days), inRow: inRow(done, today, h.days, start), start };
     }
     return out;
-  }, [habits, logs, today]);
+    // freezes: the frozen-day list lives in lib/freeze, so recompute when it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [habits, logs, today, freezes]);
 
   /** Set a habit's value for a date (0 removes the check-in). */
   const setValue = useCallback(async (habitId: string, date: string, value: number) => {
@@ -83,5 +91,15 @@ export function useHabits() {
     }
   }, [load, habits, logs, toast]);
 
-  return { habits, logs, loading, error, today, valueOn, stats, setValue, reload: load };
+  /** Use one streak freeze on a missed day (the database allows 2 a month, last few days only). */
+  const freezeDay = useCallback(async (day: string) => {
+    const { error } = await createClient().from("streak_freezes").insert({ day });
+    if (error) return error.message;
+    const next = [...freezes, { day, created_at: new Date().toISOString() }];
+    setFrozenDays(next.map((x) => x.day));
+    setFreezes(next);
+    return null;
+  }, [freezes]);
+
+  return { habits, logs, loading, error, today, valueOn, stats, setValue, reload: load, freezes, freezeDay };
 }

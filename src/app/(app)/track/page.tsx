@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { addDays, formatLong, todayISO } from "@/lib/dates";
-import { Card, DayStepper, PageHeader, SectionTitle, SubTabs } from "@/components/ui";
+import { Card, DayStepper, PageHeader, SectionTitle, SubTabs, HABIT_TABS } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { useDailyLog } from "@/hooks/useDailyLog";
 import { METRICS, useTrackerGoals, type Metric } from "@/lib/trackers";
 import { LogSheet, RingTile } from "@/components/track/Rings";
 import { Art } from "@/components/art/Art";
-import TrendChart from "@/components/track/TrendChart";
+import dynamic from "next/dynamic";
+
+const TrendChart = dynamic(() => import("@/components/track/TrendChart"), { ssr: false });
 import ProGate from "@/components/ProGate";
 import Achievements from "@/components/track/Achievements";
 import { SaveStatus } from "@/components/track/fields";
@@ -45,7 +47,7 @@ export default function HealthPage() {
   return (
     <>
       <PageHeader avatar title={t("Habits")} />
-      <SubTabs label={t("Habits")} current="/track" items={[["/habits", t("Daily habits")], ["/track", t("Health & growth")]]} />
+      <SubTabs label={t("Habits")} current="/track" items={HABIT_TABS()} />
       <div className="mb-3">
         <DayStepper label={isToday ? t("Today") : formatLong(date)} onPrev={() => setDate((d) => addDays(d, -1))} onNext={() => setDate((d) => addDays(d, 1))} nextDisabled={isToday}
           sub={!isToday && <button onClick={() => setDate(todayISO())} className="text-xs text-brand font-semibold">{t("Back to today")}</button>} />

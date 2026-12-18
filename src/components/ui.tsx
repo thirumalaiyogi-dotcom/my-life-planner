@@ -160,6 +160,9 @@ export function SwitchRow({ on, onChange, label, icon }: { on: boolean; onChange
 }
 
 /** Two or three tabs that switch between related screens (e.g. Habits | Health). */
+/** The three tabs on top of Habits / Health & growth / Friends. */
+export const HABIT_TABS = (): [string, string][] => [["/habits", t("Daily habits")], ["/track", t("Health & growth")], ["/friends", t("Friends")]];
+
 export function SubTabs({ items, current, label }: { items: [string, string][]; current: string; label: string }) {
   return (
     <nav aria-label={label} className="grid bg-surface shadow-card rounded-full p-1 gap-1 mb-5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
