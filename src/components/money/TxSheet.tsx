@@ -22,7 +22,7 @@ export function AccountPills({ value, onChange, label, exclude }: { value: strin
     <div role="radiogroup" aria-label={label} className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5">
       {list.map((a) => (
         <button key={a.id} type="button" role="radio" aria-checked={value === a.id} onClick={() => { haptic("select"); onChange(a.id); }}
-          className={`tap shrink-0 min-h-12 px-3.5 rounded-2xl text-sm font-semibold flex items-center gap-2 text-left ${value === a.id ? "bg-ink text-canvas" : "bg-segment text-ink"}`}>
+          className={`tap shrink-0 min-h-12 px-3.5 rounded-2xl text-sm font-semibold flex items-center gap-2 text-left ${value === a.id ? "bg-mustard text-[#111] ring-[2.5px] ring-[color:var(--outline)] font-bold" : "bg-field text-ink ring-2 ring-[color:var(--outline)]/50"}`}>
           <span aria-hidden="true">{a.emoji}</span>
           <span className="leading-tight"><span className="block whitespace-nowrap">{a.name}</span>
             <span className={`block text-[11px] font-medium tabular-nums ${value === a.id ? "opacity-80" : "text-muted"}`}>{inr2(balances[a.id]?.balance ?? a.opening)}</span></span>
@@ -157,7 +157,7 @@ export default function TxSheet({ tx, startType = "expense", onClose, onSaved }:
                 return (
                   <button key={c.id} type="button" role="radio" aria-checked={cat === c.name} disabled={quick && !amt && !hasSubs}
                     onClick={() => { setCat(c.name); setSub(null); if (quick && !hasSubs) save(c.name); }}
-                    className={`tap min-h-[4.25rem] rounded-2xl flex flex-col items-center justify-center gap-0.5 px-1 text-[0.68rem] leading-tight text-center font-semibold disabled:opacity-45 ${cat === c.name ? "ring-2 ring-brand bg-brand-soft" : "bg-segment"}`}>
+                    className={`tap min-h-[4.25rem] rounded-2xl flex flex-col items-center justify-center gap-0.5 px-1 text-[0.68rem] leading-tight text-center font-semibold disabled:opacity-45 ${cat === c.name ? "bg-mustard text-[#111] ring-[2.5px] ring-[color:var(--outline)] shadow-[3px_3px_0_var(--hard)]" : "bg-field ring-2 ring-[color:var(--outline)]/50"}`}>
                     <span className="text-xl" aria-hidden="true">{c.emoji}</span>
                     <span className="line-clamp-2 [overflow-wrap:anywhere] max-w-full">{m.catLabel(kind, c.name)}</span>
                   </button>
@@ -174,7 +174,7 @@ export default function TxSheet({ tx, startType = "expense", onClose, onSaved }:
         )}
 
         {!details && !tx && (
-          <button type="button" onClick={() => setDetails(true)} className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand">
+          <button type="button" onClick={() => setDetails(true)} className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-bold underline underline-offset-4">
             {t("More details (date, payment method, note, receipt)")} ▾
           </button>
         )}
@@ -196,11 +196,11 @@ export default function TxSheet({ tx, startType = "expense", onClose, onSaved }:
               <div className={labelCls}>{t("Receipt")}
                 {receipt ? (
                   <div className="flex gap-2">
-                    <button type="button" onClick={openReceipt} className="tap h-12 flex-1 rounded-xl bg-segment font-semibold">📎 {t("View receipt")}</button>
+                    <button type="button" onClick={openReceipt} className="tap h-12 flex-1 rounded-full bg-field ring-2 ring-[color:var(--outline)] font-semibold">📎 {t("View receipt")}</button>
                     <button type="button" onClick={() => setReceipt(null)} className="tap h-12 px-4 rounded-xl text-bad font-semibold hover:bg-bad-soft">{t("Remove")}</button>
                   </div>
                 ) : (
-                  <label className="tap h-12 rounded-xl border-2 border-dashed border-line grid place-items-center text-brand font-semibold cursor-pointer">
+                  <label className="tap h-12 rounded-xl border-2 border-dashed border-line grid place-items-center font-bold underline underline-offset-4 cursor-pointer">
                     📎 {t("Add photo or PDF")}
                     <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); }} />
                   </label>
@@ -214,7 +214,7 @@ export default function TxSheet({ tx, startType = "expense", onClose, onSaved }:
         {(!quick || (cat && subs.length > 0)) && (
           <div className={`grid gap-2 ${tx ? "grid-cols-[auto_1fr]" : ""}`}>
             {tx && <button type="button" onClick={remove} className="tap h-12 px-4 rounded-2xl bg-bad-soft text-bad font-bold">{t("Delete")}</button>}
-            <button type="button" onClick={() => save()} disabled={busy} className="tap h-12 rounded-2xl bg-brand text-white font-bold disabled:opacity-60">
+            <button type="button" onClick={() => save()} disabled={busy} className="tap h-12 rounded-2xl bg-brand font-bold disabled:opacity-60">
               {amt ? t("Save {x}", { x: inr2(amt) }) : t("Save")}
             </button>
           </div>

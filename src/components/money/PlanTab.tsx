@@ -98,8 +98,8 @@ function Budgets() {
           );
         })}
       </ul>
-      {!showAll && <button onClick={() => setShowAll(true)} className="self-start text-sm text-brand font-semibold min-h-11">{t("Set for more categories")} ▾</button>}
-      <button onClick={save} className={`${btn} bg-brand text-white`}>{t("Save budgets")}</button>
+      {!showAll && <button onClick={() => setShowAll(true)} className="self-start text-sm font-bold underline underline-offset-4 min-h-11">{t("Set for more categories")} ▾</button>}
+      <button onClick={save} className={`${btn} bg-brand`}>{t("Save budgets")}</button>
     </Card>
   );
 }
@@ -162,7 +162,7 @@ function ScheduleSheet({ s, onClose }: { s?: Schedule; onClose: () => void }) {
         {err && <p role="alert" className="text-sm text-bad font-semibold">{err}</p>}
         <div className={`grid gap-2 ${s ? "grid-cols-[auto_1fr]" : ""}`}>
           {s && <button onClick={remove} className={`${btn} bg-bad-soft text-bad`}>{t("Delete")}</button>}
-          <button onClick={save} className={`${btn} bg-brand text-white`}>{t("Save")}</button>
+          <button onClick={save} className={`${btn} bg-brand`}>{t("Save")}</button>
         </div>
       </div>
     </Sheet>
@@ -183,7 +183,7 @@ function Recurring() {
     return (
       <li key={s.id} className="flex items-center gap-2 py-2 border-b border-line last:border-b-0">
         <button onClick={() => setOpen(s)} className="tap flex-1 min-w-0 flex items-center gap-3 text-left min-h-12">
-          <span className="size-10 rounded-2xl bg-segment grid place-items-center text-lg shrink-0" aria-hidden="true">{m.catEmoji(s.kind, s.category)}</span>
+          <span className="size-10 rounded-2xl bg-mustard/60 ring-2 ring-[color:var(--outline)] grid place-items-center text-lg shrink-0" aria-hidden="true">{m.catEmoji(s.kind, s.category)}</span>
           <span className="min-w-0">
             <span className="block font-semibold truncate">{s.title}</span><span className={`block text-sm font-bold tabular-nums ${s.kind === "income" ? "text-good-ink" : ""}`}>{inr2(s.amount)}</span>
             <span className={`block text-xs ${late ? "text-bad font-semibold" : "text-muted"}`}>
@@ -193,14 +193,14 @@ function Recurring() {
         </button>
         {s.active && !s.auto && (
           <button onClick={async () => { const e = await payBill(s); if (e) toast(e, "info"); else { toast(t("{x} marked paid", { x: s.title })); m.reload(); } }}
-            className="tap min-h-11 px-2.5 rounded-xl bg-brand-soft text-brand text-[13px] font-bold shrink-0">{s.kind === "income" ? t("Got it") : t("Paid")}</button>
+            className="tap min-h-11 px-2.5 rounded-xl bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] text-[13px] font-bold shrink-0">{s.kind === "income" ? t("Got it") : t("Paid")}</button>
         )}
       </li>
     );
   };
   return (
     <Card className="flex flex-col gap-2">
-      <SectionTitle title={t("Bills & repeating")} action={<button onClick={() => setOpen("new")} className="text-sm text-brand font-bold min-h-11 px-1">＋ {t("Add")}</button>} />
+      <SectionTitle title={t("Bills & repeating")} action={<button onClick={() => setOpen("new")} className="text-sm font-bold underline underline-offset-4 min-h-11 px-1">＋ {t("Add")}</button>} />
       {list.length === 0 && ended.length === 0 ? (
         <EmptyState icon="calendar" title={t("No bills yet.")} text={t("Add rent, EB bill, EMI or salary once. We remind you, or add it for you.")} />
       ) : (
@@ -268,7 +268,7 @@ function LoanSheet({ loan, onClose }: { loan?: Loan; onClose: () => void }) {
     <Sheet open title={loan ? loan.person : t("Lend or borrow")} onClose={onClose}>
       <div className="flex flex-col gap-4">
         {loan && (
-          <div className="rounded-2xl bg-segment p-4 flex flex-col gap-2">
+          <div className="rounded-2xl bg-field shadow-card p-4 flex flex-col gap-2">
             <div className="flex justify-between font-bold"><span>{loan.direction === "lent" ? t("They still owe you") : t("You still owe")}</span><span className="tabular-nums">{inr2(left)}</span></div>
             <ProgressBar value={((loan.amount - left) / loan.amount) * 100} label={t("Paid back")} color="bg-good" />
             {paid.length > 0 && (
@@ -288,7 +288,7 @@ function LoanSheet({ loan, onClose }: { loan?: Loan; onClose: () => void }) {
                 <div className="flex gap-2">
                   <input type="number" inputMode="decimal" min="0.01" value={pay} onChange={(e) => setPay(e.target.value)} placeholder={inr(left)} aria-label={t("Amount paid back")} className={`${field} flex-1`} />
                   <button onClick={() => setPay(String(left))} className="tap h-12 px-3 rounded-xl bg-surface text-sm font-semibold">{t("All")}</button>
-                  <button onClick={addPayment} className="tap h-12 px-4 rounded-xl bg-brand text-white font-bold">{t("Add")}</button>
+                  <button onClick={addPayment} className="tap h-12 px-4 rounded-xl bg-brand font-bold">{t("Add")}</button>
                 </div>
               </div>
             )}
@@ -306,7 +306,7 @@ function LoanSheet({ loan, onClose }: { loan?: Loan; onClose: () => void }) {
         {err && <p role="alert" className="text-sm text-bad font-semibold">{err}</p>}
         <div className={`grid gap-2 ${loan ? "grid-cols-[auto_1fr]" : ""}`}>
           {loan && <button onClick={remove} className={`${btn} bg-bad-soft text-bad`}>{t("Delete")}</button>}
-          <button onClick={save} className={`${btn} bg-brand text-white`}>{t("Save")}</button>
+          <button onClick={save} className={`${btn} bg-brand`}>{t("Save")}</button>
         </div>
       </div>
     </Sheet>
@@ -338,12 +338,12 @@ function Loans() {
   );
   return (
     <Card className="flex flex-col gap-2">
-      <SectionTitle title={t("Lend & borrow")} action={<button onClick={() => setOpen("new")} className="text-sm text-brand font-bold min-h-11 px-1">＋ {t("Add")}</button>} />
+      <SectionTitle title={t("Lend & borrow")} action={<button onClick={() => setOpen("new")} className="text-sm font-bold underline underline-offset-4 min-h-11 px-1">＋ {t("Add")}</button>} />
       {m.loans.length === 0 ? <EmptyState icon="hands" title={t("Nothing lent or borrowed.")} text={t("Keep track of money given to or taken from friends and family.")} /> : (
         <>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-2xl bg-good-soft px-3 py-2"><p className="text-xs text-muted">{t("To receive")}</p><p className="font-extrabold tabular-nums text-good-ink">{inr2(toGet)}</p></div>
-            <div className="rounded-2xl bg-segment px-3 py-2"><p className="text-xs text-muted">{t("To repay")}</p><p className="font-extrabold tabular-nums">{inr2(toPay)}</p></div>
+            <div className="rounded-2xl bg-field shadow-card px-3 py-2"><p className="text-xs text-muted">{t("To repay")}</p><p className="font-extrabold tabular-nums">{inr2(toPay)}</p></div>
           </div>
           <ul className="[&>li:last-child>button]:border-b-0">{openOnes.map(row)}</ul>
           {closed.length > 0 && <details><summary className="text-sm text-muted font-semibold min-h-11 flex items-center cursor-pointer">{t("Settled ({n})", { n: closed.length })}</summary><ul>{closed.map(row)}</ul></details>}
@@ -403,7 +403,7 @@ function Savings() {
             <div className="flex flex-wrap gap-2">
               <input type="number" inputMode="decimal" placeholder={t("Add ₹")} value={addTo[g.id] ?? ""} aria-label={`${t("Add ₹")} · ${g.title}`}
                 onChange={(e) => setAddTo((p) => ({ ...p, [g.id]: e.target.value }))} className={`${field} !w-28`} />
-              <button onClick={() => put(g)} className="tap h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Add")}</button>
+              <button onClick={() => put(g)} className="tap h-12 px-4 rounded-xl bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] font-bold">{t("Add")}</button>
               <button onClick={() => remove(g)} className="h-12 px-3 ml-auto text-sm text-bad font-semibold">{t("Delete")}</button>
             </div>
           </div>
@@ -411,12 +411,12 @@ function Savings() {
       })}
       <form onSubmit={add} className="flex flex-col gap-2">
         <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
-          {PRESETS.map((p) => <button key={p} type="button" onClick={() => setTitle(t(p))} className="tap shrink-0 min-h-10 px-3 rounded-full bg-segment text-sm font-semibold">{t(p)}</button>)}
+          {PRESETS.map((p) => <button key={p} type="button" onClick={() => setTitle(t(p))} className="tap shrink-0 min-h-10 px-3 rounded-full bg-field ring-2 ring-[color:var(--outline)]/50 text-sm font-semibold">{t(p)}</button>)}
         </div>
         <div className="flex gap-2 flex-wrap">
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("New goal, e.g. Emergency fund")} maxLength={120} aria-label={t("Savings goal name")} className={`${field} flex-1 !min-w-40`} />
           <input type="number" inputMode="decimal" min="1" value={target} onChange={(e) => setTarget(e.target.value)} placeholder={t("Target ₹")} aria-label={t("Target amount")} className={`${field} !w-28`} />
-          <button className="h-12 px-4 rounded-xl bg-brand text-white font-bold">{t("Add")}</button>
+          <button className="h-12 px-4 rounded-xl bg-brand font-bold">{t("Add")}</button>
         </div>
       </form>
       {edit && <SavingSheet g={edit} onClose={() => setEdit(null)} onSave={async (p) => { await db().update(p).eq("id", edit.id); m.reload(); }} />}

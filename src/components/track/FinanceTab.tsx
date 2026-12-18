@@ -41,13 +41,13 @@ function Money() {
     }
   }
 
-  const add = "tap min-h-12 rounded-2xl font-bold text-[15px] flex items-center justify-center gap-1.5 px-2";
+  const add = "tap min-h-12 rounded-full font-bold text-[15px] flex items-center justify-center gap-1.5 px-2";
   return (
     <div className="flex flex-col gap-3">
       {m.error && <p role="alert" className="text-sm text-bad">{m.error}</p>}
       <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
-        <button onClick={() => setSheet({ add: "expense" })} className={`${add} bg-brand text-white`}>− {t("Expense")}</button>
-        <button onClick={() => setSheet({ add: "income" })} className={`${add} bg-surface shadow-card text-good-ink`}>+ {t("Income")}</button>
+        <button onClick={() => setSheet({ add: "expense" })} className={`${add} bg-[#ff8a7a] text-[#111] shadow-card`}>− {t("Expense")}</button>
+        <button onClick={() => setSheet({ add: "income" })} className={`${add} bg-[#9be27a] text-[#111] shadow-card`}>+ {t("Income")}</button>
         <button onClick={() => setSheet({ add: "transfer" })} aria-label={t("Transfer")} title={t("Transfer")} className={`${add} bg-surface shadow-card w-12`}>⇄</button>
       </div>
       <Segmented label={t("Money")} value={tabNow} onChange={setTab}

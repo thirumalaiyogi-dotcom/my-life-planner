@@ -42,11 +42,11 @@ export default function PeriodPicker({ value, onChange }: { value: Period; onCha
   const field = "h-12 w-full min-w-0 rounded-xl border border-line bg-surface px-2 outline-none focus:border-brand";
   return (
     <div className="flex flex-col gap-2">
-      <div role="radiogroup" aria-label={t("Period")} className="grid grid-cols-5 bg-segment rounded-2xl p-1">
+      <div role="radiogroup" aria-label={t("Period")} className="grid grid-cols-5 bg-surface shadow-card rounded-full p-1">
         {KINDS.map(([k, l]) => (
           <button key={k} type="button" role="radio" aria-checked={value.kind === k}
             onClick={() => { haptic("select"); onChange(k === "custom" ? { kind: "custom", from: value.from, to: value.to > today ? today : value.to } : periodFor(k)); }}
-            className={`tap min-h-11 rounded-xl text-[13px] leading-tight px-0.5 ${value.kind === k ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>{t(l)}</button>
+            className={`tap min-h-10 rounded-full text-[13px] leading-tight px-0.5 ${value.kind === k ? "bg-mustard font-bold text-[#111] ring-2 ring-[#111]" : "font-semibold"}`}>{t(l)}</button>
         ))}
       </div>
       {value.kind === "custom" ? (
