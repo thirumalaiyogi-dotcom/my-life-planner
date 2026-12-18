@@ -21,11 +21,11 @@ export default function HabitDashboard({ habits, info, today }: { habits: Habit[
 
   return (
     <Card className="mb-4 flex flex-col gap-3.5">
-      <div className="flex items-center gap-2.5">
-        <div className="flex-1 min-w-0 grid grid-cols-3 gap-1.5 min-[380px]:gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <div className="grow basis-[11rem] min-w-0 grid grid-cols-3 gap-1.5 min-[380px]:gap-2">
           {tiles.map(([l, n, bg], i) => (
-            <div key={l} className="rounded-2xl shadow-card px-1 py-2 text-center" style={{ background: bg, color: i ? "#111" : "var(--ink)" }}>
-              <p className="text-[clamp(9px,2.7vw,11px)] font-bold leading-tight whitespace-nowrap">{l}</p>
+            <div key={l} className="fitbox rounded-2xl shadow-card px-1 py-2 text-center" style={{ background: bg, color: i ? "#111" : "var(--ink)" }}>
+              <p className="text-[min(0.72rem,17cqi)] font-bold leading-tight whitespace-nowrap">{l}</p>
               <p className="font-number text-[1.7rem] leading-tight tabular-nums">{n}</p>
             </div>
           ))}
@@ -42,7 +42,7 @@ export default function HabitDashboard({ habits, info, today }: { habits: Habit[
       <p className="font-display font-bold leading-snug">
         {due.length === 0 ? t("Rest day for all habits") : full ? t("All habits done!") : t("{a} of {b} done", { a: done, b: due.length })}
       </p>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="@container"><div className="grid grid-cols-1 @min-[17rem]:grid-cols-2 gap-2.5">
         {([[t("This week"), week], [t("This month"), month]] as const).map(([l, r]) => (
           <div key={l} className="flex flex-col gap-1.5">
             <div className="flex justify-between items-baseline gap-1 text-sm"><span className="font-semibold truncate">{l}</span>
@@ -52,7 +52,7 @@ export default function HabitDashboard({ habits, info, today }: { habits: Habit[
             </div>
           </div>
         ))}
-      </div>
+      </div></div>
     </Card>
   );
 }

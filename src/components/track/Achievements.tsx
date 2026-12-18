@@ -54,7 +54,7 @@ function GradeCell({ label, pct }: { label: string; pct: number | null }) {
       <p className="text-xs text-muted font-semibold">{label}</p>
       <div className="flex items-center gap-2">
         <span className="size-9 rounded-full grid place-items-center text-lg shrink-0 ring-2 ring-[color:var(--outline)]" style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})` }} aria-hidden="true">{g.emoji}</span>
-        <span className="min-w-0"><span className="block text-sm font-extrabold leading-tight [overflow-wrap:anywhere]" style={{ color: `color-mix(in srgb, ${g.ink} 70%, var(--ink))` }}>{t(g.label)}</span>
+        <span className="fitbox flex-1 min-w-0"><span className="block text-[min(0.875rem,14.5cqi)] font-extrabold leading-tight" style={{ color: `color-mix(in srgb, ${g.ink} 70%, var(--ink))` }}>{t(g.label)}</span>
           <span className="block text-sm font-bold tabular-nums">{pct}%</span></span>
       </div>
       <div className="h-2.5 rounded-full bg-field ring-2 ring-[color:var(--outline)] overflow-hidden">
@@ -168,10 +168,10 @@ export default function Achievements({ goal, version }: { goal: (m: Metric) => n
             </span>
           </button>
         )}
-        <div role="tablist" aria-label={t("Badge collection")} className="grid grid-cols-2 bg-surface shadow-card rounded-full p-1">
+        <div role="tablist" aria-label={t("Badge collection")} className="flex flex-wrap gap-1 bg-surface shadow-card rounded-[1.6rem] p-1">
           {(["health", "growth"] as const).map((a) => (
             <button key={a} role="tab" aria-selected={area === a} onClick={() => setArea(a)}
-              className={`tap min-h-11 rounded-full text-sm px-1 leading-tight ${area === a ? "bg-mustard font-bold text-[#111] ring-2 ring-[#111]" : "font-semibold"}`}>
+              className={`tap grow basis-0 whitespace-nowrap min-h-11 rounded-full text-sm px-3 leading-tight ${area === a ? "bg-mustard font-bold text-[#111] ring-2 ring-[#111]" : "font-semibold"}`}>
               {a === "health" ? `❤️ ${t("Health")}` : `🌱 ${t("Growth")}`} <span className="text-xs text-muted font-semibold tabular-nums">{states.filter((s) => s.badge.area === a && s.level > 0).length}/6</span>
             </button>
           ))}
@@ -179,10 +179,10 @@ export default function Achievements({ goal, version }: { goal: (m: Metric) => n
         <ul className="stagger grid grid-cols-3 lg:grid-cols-6 gap-x-2 gap-y-4" key={area}>
           {shown.map((s) => (
             <li key={s.badge.key}>
-              <button onClick={() => setOpen(s)} className="tap w-full flex flex-col items-center gap-1.5 text-center min-w-0"
+              <button onClick={() => setOpen(s)} className="fitbox tap w-full flex flex-col items-center gap-1.5 text-center min-w-0"
                 aria-label={`${t(s.badge.label)}: ${s.level ? t(LEVELS[s.level]) : t("Locked")}`}>
                 <Medal emoji={s.badge.emoji} level={s.level} pct={s.pct} size={68} fresh={fresh.has(s.badge.key)} />
-                <span className="text-[13px] font-bold leading-tight [overflow-wrap:anywhere]">{t(s.badge.label)}</span>
+                <span className="text-[min(13px,12cqi)] font-bold leading-tight">{t(s.badge.label)}</span>
                 <span className={`text-[11px] leading-tight font-semibold ${s.level ? "" : "text-muted"}`} style={s.level ? { color: `color-mix(in srgb, ${LEVEL_METAL[s.level]!.ink} 75%, var(--ink))` } : undefined}>
                   {s.level ? t(LEVELS[s.level]) : `${Math.round(s.pct)}%`}
                 </span>

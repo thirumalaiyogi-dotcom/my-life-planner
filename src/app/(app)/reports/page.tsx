@@ -189,10 +189,10 @@ function ReportsBody() {
             {r.goalPeriods.length === 0 ? <p className="text-muted text-sm">{t("No goals yet.")}</p> : (
               <ul className="grid grid-cols-2 gap-2.5">
                 {r.goalPeriods.map((g) => (
-                  <li key={g.p} className="rounded-2xl bg-[#d9c4ff] text-[#111] ring-2 ring-[#111] p-3">
+                  <li key={g.p} className="fitbox rounded-2xl bg-[#d9c4ff] text-[#111] ring-2 ring-[#111] p-3 min-w-0">
                     <p className="text-xs capitalize font-bold">{t(({ year: "Yearly", month: "Monthly", week: "Weekly", day: "Daily" } as Record<string, string>)[g.p])}</p>
                     <p className="text-xl font-number">{t("{a} of {b}", { a: g.done, b: g.total })}</p>
-                    <p className="text-xs font-semibold">{t("achieved · avg {n}%", { n: g.avg })}</p>
+                    <p className="text-[min(0.75rem,8.5cqi)] font-semibold">{t("achieved · avg {n}%", { n: g.avg })}</p>
                   </li>
                 ))}
               </ul>
@@ -270,9 +270,9 @@ function Summary({ mode, r }: { mode: Mode; r: R }) {
       </div>
       <ul className="flex-1 min-w-0 grid grid-cols-2 gap-2">
         {tiles.map(([e, v, l, bg]) => (
-          <li key={l} className="rounded-xl ring-2 ring-[#111] text-[#111] px-2 py-1.5 min-w-0" style={{ background: bg }}>
+          <li key={l} className="fitbox rounded-xl ring-2 ring-[#111] text-[#111] px-2 py-1.5 min-w-0" style={{ background: bg }}>
             <p className="font-number text-[clamp(0.9rem,4.2vw,1.1rem)] leading-tight truncate"><span aria-hidden="true">{e} </span>{v}</p>
-            <p className="text-[clamp(9.5px,2.8vw,11px)] font-bold leading-tight break-words">{l}</p>
+            <p className="text-[min(11px,13cqi)] font-bold leading-tight">{l}</p>
           </li>
         ))}
       </ul>

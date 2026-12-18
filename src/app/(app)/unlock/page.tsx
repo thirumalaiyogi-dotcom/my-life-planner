@@ -93,8 +93,8 @@ export default function UnlockPage() {
       <div className="relative -rotate-2 mx-1 mb-1 rounded-[1.4rem] bg-mustard text-[#111] ring-[3px] ring-[#111] shadow-[5px_5px_0_#111] pl-9 pr-4 py-3 flex items-center gap-3">
         <span className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 rounded-full bg-[#fffaf0] ring-[3px] ring-[#111]" aria-hidden="true" />
         <span className="font-number text-[clamp(3rem,16vw,4.2rem)] leading-none">₹99</span>
-        <span className="font-display font-extrabold leading-tight text-[clamp(0.95rem,4.4vw,1.2rem)]">
-          <span className="block whitespace-nowrap text-[0.85em]">ஒரு முறை மட்டும்</span>
+        <span className="min-w-0 font-display font-extrabold leading-tight text-[clamp(0.95rem,4.4vw,1.2rem)]">
+          <span className="block text-[0.85em]">ஒரு முறை மட்டும்</span>
           <span className="block">one time only</span>
         </span>
       </div>

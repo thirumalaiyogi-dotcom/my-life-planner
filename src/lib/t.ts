@@ -28,6 +28,8 @@ export function setLang(l: Lang) {
 export function t(en: string, vars?: Record<string, string | number>): string {
   let s = current === "ta" ? (TA[en] ?? en) : en;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+  // "file-ஆக", "✓-ம்": a non-breaking hyphen keeps the Tamil ending on the same line.
+  if (current === "ta") s = s.replace(/-(?=[\u0B80-\u0BFF])/g, "\u2011");
   return s;
 }
 

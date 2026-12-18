@@ -19,25 +19,27 @@ export function ProgressBar({ value, color = "bg-brand", label }: { value: numbe
   );
 }
 
-export function PageHeader({ title, sub, action, back, fit, avatar }: { title: string; sub?: string; action?: React.ReactNode; back?: string; /** Shrink a long title on narrow phones so it never runs under the buttons. */ fit?: boolean; /** Show the person's avatar (links to Profile) before the title. */ avatar?: boolean }) {
+export function PageHeader({ title, sub, action, back, avatar }: { title: string; sub?: string; action?: React.ReactNode; back?: string; /** Shrink a long title on narrow phones so it never runs under the buttons. */ fit?: boolean; /** Show the person's avatar (links to Profile) before the title. */ avatar?: boolean }) {
   // Goals, Reports and the weekly review open from Profile, so "back" goes there.
   const to = back === "/progress" ? "/profile" : back;
   return (
-    <header className="flex items-center justify-between gap-2 mb-5">
-      <div className="flex items-center gap-2 min-w-0">
+    // Back/avatar · title · buttons. When the text is big for the screen, the title gets its own line (never cut).
+    <header className="@container mb-5"><div className={`grid items-center gap-x-2 gap-y-2 ${to || avatar ? "grid-cols-[auto_1fr_auto] @max-[19rem]:grid-cols-[auto_1fr]" : "grid-cols-[1fr_auto]"}`}>
+      {(to || avatar) && <div className="flex items-center gap-2">
         {to && (
           <Link href={to} aria-label={t("Back")} className="tap size-12 -ml-2 rounded-full grid place-items-center text-ink hover:bg-segment shrink-0">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </Link>
         )}
         {avatar && <Link href="/profile" aria-label={t("Profile")} className="tap shrink-0 rounded-full shadow-card"><Avatar size={52} ring={false} /></Link>}
-        <div className="min-w-0">
-          {sub && <p className="text-sm text-muted font-medium">{sub}</p>}
-          <h1 className={`${fit ? (avatar ? "text-[clamp(1.1rem,5.6vw,1.9rem)]" : "text-[clamp(1.2rem,6.2vw,1.65rem)]") : avatar ? "text-[1.9rem]" : "text-[1.65rem]"} leading-tight font-bold tracking-tight`}>{title}</h1>
-        </div>
+      </div>}
+      <div className={`fitbox min-w-0 ${to || avatar ? "@max-[19rem]:col-span-2 @max-[19rem]:order-last" : ""}`}>
+        {sub && <p className="text-sm text-muted font-medium">{sub}</p>}
+        {/* The title shrinks (never breaks a word) when its space is small. */}
+        <h1 className={`${avatar ? "text-[min(1.9rem,13cqi)]" : "text-[min(1.65rem,13cqi)]"} leading-tight font-bold tracking-tight`}>{title}</h1>
       </div>
-      <div className="flex items-center gap-1 shrink-0"><HelpButton />{action}</div>
-    </header>
+      <div className="flex items-center gap-1 shrink-0 justify-self-end"><HelpButton />{action}</div>
+    </div></header>
   );
 }
 
@@ -116,11 +118,11 @@ export function LoadingRows({ rows = 3 }: { rows?: number }) {
 /** Segmented control (tabs). */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="grid bg-surface shadow-card rounded-full p-1 gap-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="tablist" aria-label={label} className="grid bg-surface shadow-card rounded-[1.6rem] p-1 gap-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map(([k, l]) => (
         <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}
-          className={`tap min-h-11 px-2 rounded-full text-sm leading-tight ${value === k ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
-          {l}
+          className={`fitbox tap min-h-11 px-1.5 py-1 rounded-full leading-tight ${value === k ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
+          <span className="block text-[min(0.875rem,15cqi)]">{l}</span>
         </button>
       ))}
     </div>
@@ -163,11 +165,11 @@ export const HABIT_TABS = (): [string, string][] => [["/habits", t("Daily habits
 
 export function SubTabs({ items, current, label }: { items: [string, string][]; current: string; label: string }) {
   return (
-    <nav aria-label={label} className="grid bg-surface shadow-card rounded-full p-1 gap-1 mb-5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+    <nav aria-label={label} className="grid bg-surface shadow-card rounded-[1.6rem] p-1 gap-1 mb-5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
       {items.map(([href, text]) => (
         <Link key={href} href={href} aria-current={href === current ? "page" : undefined}
-          className={`tap min-h-11 px-2 rounded-full text-sm leading-tight grid place-items-center text-center ${href === current ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
-          {text}
+          className={`fitbox tap min-h-11 px-1.5 py-1 rounded-full leading-tight grid place-items-center text-center ${href === current ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
+          <span className="text-[min(0.875rem,15cqi)]">{text}</span>
         </Link>
       ))}
     </nav>

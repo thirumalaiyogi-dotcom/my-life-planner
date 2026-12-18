@@ -44,11 +44,11 @@ export default function TrendChart({ goal, version }: { goal: (m: Metric) => num
 
   return (
     <Card className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="card-title"><span className="size-7 rounded-lg bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] grid place-items-center"><Icon name="trend" size={16} stroke={2.2} /></span>{t("Trends")}</h2>
-        <div className="w-40"><Segmented label={t("Period")} value={span} onChange={setSpan} options={[["7", t("Week")], ["30", t("Month")]]} /></div>
+        <div className="ml-auto"><Segmented label={t("Period")} value={span} onChange={setSpan} options={[["7", t("Week")], ["30", t("Month")]]} /></div>
       </div>
-      <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1" role="tablist" aria-label={t("Metric")}>
+      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1.5 px-1.5 -my-1 py-1.5" role="tablist" aria-label={t("Metric")}>
         {METRICS.map((x) => (
           <button key={x.key} role="tab" aria-selected={x.key === key} onClick={() => setKey(x.key)}
             className={`tap shrink-0 min-h-12 px-3 rounded-full text-sm font-semibold ${x.key === key ? "bg-mustard text-[#111] font-bold ring-[2.5px] ring-[color:var(--outline)]" : "bg-field ring-2 ring-[color:var(--outline)]/50"}`}>{x.emoji} {t(x.label)}</button>
