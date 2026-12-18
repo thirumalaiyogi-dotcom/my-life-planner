@@ -36,9 +36,9 @@ export default function TaskSearch({ onClose, onPick }: { onClose: () => void; o
         <ul className="flex flex-col">
           {list.map((h) => (
             <li key={h.id}>
-              <button onClick={() => onPick(h.task_date)} className="tap w-full text-left min-h-14 py-2 border-b border-line flex flex-col">
+              <button onClick={() => onPick(h.task_date)} className="tap w-full text-left min-h-14 py-2 border-b-2 border-dashed border-line flex flex-col">
                 <span className={`font-semibold ${h.done ? "line-through text-faint" : ""}`}>{h.title}</span>
-                <span className="text-xs text-muted">{formatLong(h.task_date)}</span>
+                <span className="self-start mt-1 text-xs font-bold px-2 py-0.5 rounded-full bg-mustard text-[#111] ring-2 ring-[#111]">{formatLong(h.task_date)}</span>
               </button>
             </li>
           ))}
