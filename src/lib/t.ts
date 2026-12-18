@@ -37,6 +37,8 @@ export function locale(): string {
 }
 
 const TA: Record<string, string> = {
+  "Tasks done": "முடித்த பணிகள்", "Habit %": "பழக்கம் %", "Last 7 days": "கடந்த 7 நாட்கள்", "Write your first goal": "உங்கள் முதல் இலக்கை எழுதுங்கள்",
+  "{x} saved so far": "இதுவரை {x} சேமிப்பு", "{a} of {b} spent": "{b}-ல் {a} செலவு", "{x} spent this month": "இந்த மாதம் {x} செலவு",
   // Navigation
   "Today": "இன்று", "Planner": "திட்டம்", "Habits": "பழக்கங்கள்", "Goals": "இலக்குகள்", "Track": "கண்காணிப்பு", "Reports": "அறிக்கைகள்",
   "Pick your avatar": "உங்கள் படம்", "Total": "மொத்தம்", "Daily %": "தினசரி %", "Habit packs": "பழக்கத் தொகுப்புகள்", "Add a ready set in one tap": "ஒரே தட்டில் தயார் தொகுப்பு", "Add pack": "சேர்", "Now": "இப்போ", "{a}/{b} steps": "{a}/{b} படிகள்", "Small steps every day.": "தினமும் சிறு அடிகள்.",
