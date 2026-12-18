@@ -8,9 +8,9 @@ import Sheet from "@/components/Sheet";
 import { habitLook } from "@/lib/habitLook";
 import HabitSheet, { type HabitDraft } from "@/components/HabitSheet";
 import HabitPacks from "@/components/HabitPacks";
-import HabitCard from "@/components/HabitCard";
+import HabitRow from "@/components/habits/HabitRow";
 import { useToast } from "@/components/Toast";
-import type { Habit } from "@/lib/types";
+import type { Habit, TimeOfDay } from "@/lib/types";
 import { Card, EmptyState, LoadingRows, PageHeader, SubTabs } from "@/components/ui";
 import { useConfirm } from "@/components/Confirm";
 import Icon from "@/components/Icon";
@@ -22,6 +22,9 @@ import { Segmented } from "@/components/ui";
 import { getLang, locale, t } from "@/lib/t";
 
 const DOW_EN = ["M", "T", "W", "T", "F", "S", "S"];
+const GROUPS: [TimeOfDay, string, string, string][] = [
+  ["morning", "Morning", "🌅", "#ffc93c"], ["afternoon", "Afternoon", "☀️", "#8fd3ff"], ["evening", "Evening", "🌙", "#c9b8ff"], ["any", "Any time", "✨", "var(--surface)"],
+];
 const DOW_TA = ["தி", "செ", "பு", "வி", "வெ", "ச", "ஞா"];
 
 export default function HabitsPage() {
@@ -104,10 +107,9 @@ export default function HabitsPage() {
 
   return (
     <>
-      <PageHeader fit title={t("Habits")} action={
+      <PageHeader avatar fit title={t("Habits")} action={
         <div className="flex gap-2 shrink-0">
-          <button onClick={() => setPacks(true)} aria-label={t("Ready habit packs")} className="tap size-12 rounded-full grid place-items-center bg-surface shadow-card text-brand"><Icon name="sparkle" size={20} /></button>
-          <button onClick={() => setShowForm(true)} aria-label={t("New habit")} className="tap h-12 px-3 sm:px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand text-white">
+          <button onClick={() => setShowForm(true)} aria-label={t("New habit")} className="tap h-12 px-3 sm:px-4 rounded-full font-bold text-sm flex items-center gap-1.5 bg-brand">
             <Icon name="plus" size={20} /><span className="hidden sm:inline">{t("New habit")}</span>
           </button>
         </div>
@@ -123,7 +125,7 @@ export default function HabitsPage() {
 
       {loading ? <LoadingRows /> : habits.length === 0 ? (
         <Card><EmptyState icon="leaf" title={t("No habits yet.")} text={t("Start with one small habit, like drinking water.")}
-          action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-12 px-4 rounded-xl bg-brand text-white font-bold">{t("New habit")}</button></div>} /></Card>
+          action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-12 px-5 rounded-full bg-field ring-[2.5px] ring-[color:var(--outline)] font-bold">{t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-12 px-5 rounded-full bg-brand font-bold">{t("New habit")}</button></div>} /></Card>
       ) : (
         <>
           <HabitDashboard habits={habits} info={stats} today={today} />
@@ -134,14 +136,40 @@ export default function HabitsPage() {
           {view === "week" ? (
             <HabitWeek habits={habits} info={stats} today={today} onSet={(h, d, on) => setValue(h.id, d, on ? h.target : 0)} />
           ) : (
-          <ul className="stagger grid lg:grid-cols-2 gap-3 items-start">
-            {habits.map((h, i) => (
-              <li key={h.id}>
-                <HabitCard habit={h} index={i} done={stats[h.id].done} today={today} value={valueOn(h.id, today)} current={stats[h.id].current}
-                  onChange={(v) => setValue(h.id, today, v)} onEdit={() => setEditing(h)} selected={selected?.id === h.id} onSelect={() => setSelectedId(h.id)} />
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-4">
+            {GROUPS.map(([key, label, icon, bg]) => {
+              const list = habits.filter((h) => (h.time_of_day ?? "any") === key);
+              if (!list.length) return null;
+              const showTag = habits.some((h) => (h.time_of_day ?? "any") !== "any");
+              return (
+                <section key={key} aria-label={t(label)}>
+                  {showTag && (
+                    <h2 className="inline-flex items-center gap-1.5 mb-2.5 rounded-full px-3.5 py-1.5 text-[15px] font-bold ring-[2.5px] ring-[color:var(--outline)] shadow-[3px_3px_0_var(--hard)]"
+                      style={{ background: bg, color: key === "any" ? "var(--ink)" : "#111" }}><span aria-hidden="true">{icon}</span>{t(label)}</h2>
+                  )}
+                  <ul className="stagger grid lg:grid-cols-2 gap-3 items-start">
+                    {list.map((h) => {
+                      const i = habits.indexOf(h);
+                      return (
+                        <li key={h.id} className="min-w-0">
+                          <HabitRow habit={h} index={i} done={stats[h.id].done} start={stats[h.id].start} today={today} value={valueOn(h.id, today)} current={stats[h.id].current}
+                            onChange={(v) => setValue(h.id, today, v)} onEdit={() => setEditing(h)} onOpen={() => setSelectedId(h.id)} />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+            <button onClick={() => setPacks(true)} className="tap bg-[#c9b8ff] text-[#111] shadow-card rounded-3xl p-4 flex items-center gap-3 text-left">
+              <span className="text-3xl" aria-hidden="true">🎁</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-display font-bold text-lg leading-tight">{t("Habit packs")}</span>
+                <span className="block text-sm font-semibold">{t("Add a ready set in one tap")}</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-mustard ring-[2.5px] ring-[#111] shadow-[3px_3px_0_#111] px-4 py-2 font-bold text-sm">{t("Add pack")}</span>
+            </button>
+          </div>
           )}
         </>
       )}
@@ -150,9 +178,9 @@ export default function HabitsPage() {
         <Sheet open title={`${habitLook(selected, habits.indexOf(selected)).emoji} ${selected.name}`} onClose={() => setSelectedId(null)}>
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="tap size-12 rounded-full text-brand font-bold text-xl hover:bg-brand-soft">‹</button>
-              <span className="font-semibold">{calendar.label}</span>
-              <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="tap size-12 rounded-full text-brand font-bold text-xl hover:bg-brand-soft">›</button>
+              <button onClick={() => shiftMonth(-1)} aria-label={t("Previous month")} className="tap size-11 rounded-full bg-field shadow-card font-bold text-xl">‹</button>
+              <span className="font-display font-bold">{calendar.label}</span>
+              <button onClick={() => shiftMonth(1)} aria-label={t("Next month")} className="tap size-11 rounded-full bg-field shadow-card font-bold text-xl">›</button>
             </div>
             <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] text-faint font-semibold">
               {(getLang() === "ta" ? DOW_TA : DOW_EN).map((d, i) => <span key={i}>{d}</span>)}
@@ -166,14 +194,14 @@ export default function HabitsPage() {
                   <button key={i} disabled={c.iso > today}
                     onClick={() => setValue(selected.id, c.iso, st === "done" ? 0 : selected.target)}
                     aria-label={`${formatLong(c.iso)}: ${t(STATE_LABEL[st])}`} aria-pressed={st === "done"}
-                    className={`tap h-12 flex flex-col items-center justify-center gap-0.5 rounded-xl ${c.iso === today ? "bg-brand-soft" : ""}`}>
-                    <span className={`text-[11px] font-bold leading-none ${c.iso === today ? "text-brand" : "text-muted"}`}>{c.day}</span>
-                    <DayDot state={st} fg={fg} size="size-6" />
+                    className={`tap h-14 flex flex-col items-center justify-center gap-1 rounded-xl ${c.iso === today ? "bg-mustard/50" : ""}`}>
+                    <span className={`text-[11px] font-bold leading-none ${c.iso === today ? "" : "text-muted"}`}>{c.day}</span>
+                    <DayDot state={st} fg={fg} size="size-7" square />
                   </button>
                 );
               })}
             </div>
-            <DayLegend fg={habitLook(selected, habits.indexOf(selected)).fg} />
+            <DayLegend fg={habitLook(selected, habits.indexOf(selected)).fg} square />
             <p className="text-xs text-muted">{t("Tap a past day to fix a missed check-in.")}</p>
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -185,16 +213,19 @@ export default function HabitsPage() {
               [String(monthStats.done), t("Done days")],
               [String(monthStats.missed), t("Missed days")],
             ] as [string, string][]).map(([v, l]) => (
-              <div key={l} className="rounded-2xl bg-segment px-1 py-3 text-center">
-                <p className="text-xl font-extrabold tabular-nums">{v}</p>
+              <div key={l} className="rounded-2xl bg-field shadow-card px-1 py-3 text-center">
+                <p className="font-number text-xl tabular-nums">{v}</p>
                 <p className="text-[11px] text-muted leading-tight">{l}</p>
               </div>
             ))}
           </div>
           <p className="text-xs text-muted">{t("Current streak forgives one missed day; two missed days in a row end it. Days in a row counts only unbroken days.")}</p>
-          <button onClick={() => archiveHabit(selected.id, selected.name)} className="tap self-start px-3 rounded-xl text-sm text-bad font-semibold min-h-12 hover:bg-bad-soft">
-            {t("Remove “{x}”", { x: selected.name })}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => { setEditing(selected); setSelectedId(null); }} className="tap h-12 px-5 rounded-full bg-brand font-bold">{t("Edit {x}", { x: selected.name })}</button>
+            <button onClick={() => archiveHabit(selected.id, selected.name)} className="tap px-3 rounded-full text-sm text-bad font-semibold min-h-12">
+              {t("Remove “{x}”", { x: selected.name })}
+            </button>
+          </div>
         </Sheet>
       )}
     </>

@@ -35,7 +35,7 @@ export function PageHeader({ title, sub, action, back, fit, avatar }: { title: s
         {avatar && <Link href="/profile" aria-label={t("Profile")} className="tap shrink-0 rounded-full shadow-card"><Avatar size={52} ring={false} /></Link>}
         <div className="min-w-0">
           {sub && <p className="text-sm text-muted font-medium">{sub}</p>}
-          <h1 className={`${fit ? "text-[clamp(1.2rem,6.2vw,1.65rem)]" : avatar ? "text-[1.9rem]" : "text-[1.65rem]"} leading-tight font-bold tracking-tight`}>{title}</h1>
+          <h1 className={`${fit ? (avatar ? "text-[clamp(1.1rem,5.6vw,1.9rem)]" : "text-[clamp(1.2rem,6.2vw,1.65rem)]") : avatar ? "text-[1.9rem]" : "text-[1.65rem]"} leading-tight font-bold tracking-tight`}>{title}</h1>
         </div>
       </div>
       <div className="flex items-center gap-1 shrink-0"><HelpButton />{action}</div>

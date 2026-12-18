@@ -72,7 +72,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("Daily target")}>
             {[1, 5, 10, 25, 50, 100].map((n) => (
               <button key={n} type="button" onClick={() => { setTarget(String(n)); setTargetTouched(true); }} aria-pressed={Number(target) === n}
-                className={`tap min-h-12 min-w-12 px-3 rounded-full text-sm font-bold ${Number(target) === n ? "bg-ink text-canvas" : "bg-segment text-muted"}`}>{n}</button>
+                className={`tap min-h-12 min-w-12 px-3 rounded-full text-sm font-bold ${Number(target) === n ? "bg-mustard text-[#111] ring-[2.5px] ring-[color:var(--outline)] shadow-[3px_3px_0_var(--hard)]" : "bg-field text-ink ring-2 ring-[color:var(--outline)]/70"}`}>{n}</button>
             ))}
             <input type="number" inputMode="numeric" min={1} max={100000} value={target} aria-label={t("Daily target")}
               onChange={(e) => { setTarget(e.target.value); setTargetTouched(true); }} onFocus={(e) => e.target.select()} placeholder="1"
@@ -81,7 +81,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
           <span className="text-xs text-muted font-normal">{t("1 = just tick it once. More = count it, like 8 glasses of water.")}</span>
         </div>
         <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
-          className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand flex items-center gap-1">
+          className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-bold underline underline-offset-4 flex items-center gap-1">
           {more ? t("Fewer options") : t("More options (colour, days, time)")}
           <span aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>▾</span>
         </button>
@@ -100,12 +100,12 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
         </label>
         <div className={labelCls}>
           <span className="flex justify-between gap-2">{t("Which days?")}
-            <button type="button" onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])} className="text-brand text-sm font-semibold">{t("Every day")}</button>
+            <button type="button" onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])} className="text-sm font-bold underline underline-offset-4">{t("Every day")}</button>
           </span>
           <div className="grid grid-cols-7 gap-1.5" role="group" aria-label={t("Which days?")}>
             {order.map((d) => (
               <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => toggle(d)}
-                className={`tap h-12 rounded-xl text-xs font-bold ${days.includes(d) ? "bg-brand text-white" : "bg-segment text-muted"}`}>{names[d]}</button>
+                className={`tap h-12 rounded-xl text-xs font-bold ${days.includes(d) ? "bg-mustard text-[#111] ring-[2.5px] ring-[color:var(--outline)]" : "bg-field text-muted ring-2 ring-[color:var(--outline)]/50"}`}>{names[d]}</button>
             ))}
           </div>
         </div>
@@ -125,7 +125,7 @@ export default function HabitSheet({ habit, onClose, onSave, onRemove, onMove, h
         </>}
         <div className={`grid ${onRemove ? "grid-cols-[auto_1fr]" : ""} gap-2 pt-1`}>
           {onRemove && <button type="button" onClick={() => { onRemove(); onClose(); }} className="tap h-12 px-4 rounded-2xl bg-bad-soft text-bad font-bold">{t("Remove")}</button>}
-          <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t(habit ? "Save" : "Save habit")}</button>
+          <button className="tap h-14 rounded-full bg-brand font-display text-lg font-bold">{t(habit ? "Save" : "Save habit")}</button>
         </div>
       </form>
     </Sheet>
