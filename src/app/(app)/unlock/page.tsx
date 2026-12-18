@@ -70,7 +70,7 @@ export default function UnlockPage() {
         config: { display: { preferences: { show_default_blocks: true } } },
         modal: { ondismiss: () => setBusy(false) },
         handler: async (r: RzpResponse) => {
-          const v = await supabase.functions.invoke("pay", { body: { action: "verify", ...r } });
+          const v = await supabase.functions.invoke("pay", { body: { action: "verify", order_id: r.razorpay_order_id, payment_id: r.razorpay_payment_id, signature: r.razorpay_signature } });
           setBusy(false);
           if (v.error || !v.data?.unlocked) { setErr(t("Payment received but not confirmed yet. It will unlock in a few minutes.")); return; }
           markPro(); setDone(true);
