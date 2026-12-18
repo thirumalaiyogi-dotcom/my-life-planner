@@ -14,6 +14,9 @@ type Filter = "all" | "top" | "high" | TaskCategory;
 type Group = { key: string; title: string; tasks: Task[]; late?: boolean };
 
 /** Every open task in one list: Overdue, Today, Tomorrow, This week, Later, with simple filters. */
+/** Colour of each group's heading tag. */
+const GROUP_BG: Record<string, string> = { late: "var(--bad)", today: "#ffc93c", tomorrow: "#9be27a", week: "#c9b8ff" };
+
 export default function Upcoming({ onOpenDay }: { onOpenDay: (date: string) => void }) {
   const { tasks, loading, update, remove, moveAll, today } = useUpcoming();
   const [filter, setFilter] = useState<Filter>("all");
@@ -48,7 +51,7 @@ export default function Upcoming({ onOpenDay }: { onOpenDay: (date: string) => v
         <div role="radiogroup" aria-label={t("Filter")} className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1 no-scrollbar">
           {chips.map(([k, l]) => (
             <button key={k} type="button" role="radio" aria-checked={filter === k} onClick={() => { haptic("select"); setFilter(k); }}
-              className={`tap shrink-0 min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap ${filter === k ? "bg-ink text-canvas" : "bg-surface shadow-card text-muted"}`}>{l}</button>
+              className={`tap shrink-0 min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap ${filter === k ? "bg-mustard text-[#111] font-bold ring-[2.5px] ring-[color:var(--outline)]" : "bg-surface shadow-card text-ink"}`}>{l}</button>
           ))}
         </div>
       )}
@@ -60,9 +63,10 @@ export default function Upcoming({ onOpenDay }: { onOpenDay: (date: string) => v
         </Card>
       ) : groups.map((g) => (
         <section key={g.key} aria-labelledby={`up-${g.key}`}>
-          <div className="flex items-center justify-between gap-3 mb-1.5 px-1 min-h-11">
-            <h2 id={`up-${g.key}`} className={`text-[19px] leading-tight font-bold tracking-tight ${g.late ? "text-bad" : ""}`}>
-              {g.title} <span className="text-[15px] font-semibold text-muted tabular-nums">{g.tasks.length}</span>
+          <div className="flex items-center justify-between gap-3 mb-2 min-h-11">
+            <h2 id={`up-${g.key}`} className="rounded-full px-3.5 py-1.5 text-[15px] leading-tight font-bold ring-[2.5px] ring-[color:var(--outline)] shadow-[3px_3px_0_var(--hard)]"
+              style={{ background: GROUP_BG[g.key] ?? "var(--surface)", color: g.late ? "#fff" : g.key === "later" ? "var(--ink)" : "#111" }}>
+              {g.late ? "! " : ""}{g.title} <span className="tabular-nums">({g.tasks.length})</span>
             </h2>
             {g.late && filter === "all" && late.length > 0 && (
               <button onClick={() => moveAll(late.map((x) => x.id), today)} className="tap min-h-11 px-3 -mr-2 rounded-xl text-[15px] font-semibold text-brand hover:bg-brand-soft">
@@ -75,16 +79,14 @@ export default function Upcoming({ onOpenDay }: { onOpenDay: (date: string) => v
               </button>
             )}
           </div>
-          <Card className="py-1.5">
-            <ul>
+          <ul className="mt-1">
               {g.tasks.map((task) => (
-                <TaskRow key={task.id} task={task}
+                <TaskRow card key={task.id} task={task}
                   dateLabel={g.key === "today" || g.key === "tomorrow" ? undefined : label(task.task_date)} overdue={g.late}
                   onToggle={() => update(task.id, { done: !task.done })}
                   onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
               ))}
-            </ul>
-          </Card>
+          </ul>
         </section>
       ))}
     </div>

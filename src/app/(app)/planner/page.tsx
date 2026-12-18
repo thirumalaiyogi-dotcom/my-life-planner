@@ -18,11 +18,11 @@ import Upcoming from "@/components/Upcoming";
 import { CategoryPills } from "@/components/TaskSheet";
 import { parseTask } from "@/lib/parseTask";
 import { useToast } from "@/components/Toast";
-import { Card, DayStepper, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
+import { Card, EmptyState, LoadingRows, PageHeader, Segmented } from "@/components/ui";
 import Icon from "@/components/Icon";
 import { getLang, locale, t } from "@/lib/t";
 
-const DOW_EN = ["M", "T", "W", "T", "F", "S", "S"];
+const DOW_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const DOW_TA = ["தி", "செ", "பு", "வி", "வெ", "ச", "ஞா"];
 
 function mondayOf(iso: string) {
@@ -128,6 +128,9 @@ export default function PlannerPage() {
   const dow = getLang() === "ta" ? DOW_TA : DOW_EN;
   const monthLabel = new Date(date + "T00:00").toLocaleDateString(locale(), { month: "long", year: "numeric" });
   const short = (d: string) => new Date(d + "T00:00").toLocaleDateString(locale(), { day: "numeric", month: "short" });
+  // "14 – 20 Dec", or "29 Dec – 4 Jan" across months.
+  const mon = (d: string) => new Date(d + "T00:00").toLocaleDateString(locale(), { month: "short" });
+  const weekLabel = mon(range.start) === mon(range.end) ? `${Number(range.start.slice(8))} – ${Number(range.end.slice(8))} ${mon(range.end)}` : `${short(range.start)} – ${short(range.end)}`;
   const shift = (n: number) => {
     if (view === "week") return setDate((d) => addDays(d, n * 7));
     const [y, m] = date.split("-").map(Number);
@@ -136,9 +139,9 @@ export default function PlannerPage() {
 
   return (
     <>
-      <PageHeader title={t("Plan")} sub={formatLong(date)} action={
+      <PageHeader avatar title={t("Plan")} sub={formatLong(date)} action={
         <div className="flex items-center gap-2 shrink-0">
-          {!isToday && <button onClick={() => setDate(today)} className="tap h-12 px-4 rounded-full bg-brand-soft text-brand text-sm font-bold">{t("Today")}</button>}
+          {!isToday && <button onClick={() => setDate(today)} className="tap h-12 px-4 rounded-full bg-brand text-sm font-bold">{t("Today")}</button>}
           <button onClick={() => setSearching(true)} aria-label={t("Search tasks")} className="tap size-12 rounded-full bg-surface shadow-card grid place-items-center text-ink">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           </button>
@@ -150,34 +153,46 @@ export default function PlannerPage() {
       </div>
 
       {tab === "upcoming" ? <Upcoming onOpenDay={(d) => { setDate(d); openTab("day"); }} /> : (<>
-      <Card className="mb-4 flex flex-col gap-3">
-        <Segmented label={t("Calendar")} value={view} onChange={setView} options={[["week", t("Week")], ["month", t("Month")]]} />
-        <DayStepper label={view === "week" ? `${short(range.start)} – ${short(range.end)}` : monthLabel}
-          onPrev={() => shift(-1)} onNext={() => shift(1)} />
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-faint font-semibold">{dow.map((d, i) => <span key={i}>{d}</span>)}</div>
-        <div className="grid grid-cols-7 gap-1">
+      {tab === "day" && <div className="mb-4 flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <button onClick={() => shift(-1)} aria-label={t("Previous")} className="tap size-9 rounded-full bg-surface shadow-card grid place-items-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+          </button>
+          <p className="flex-1 min-w-0 text-center font-display font-bold whitespace-nowrap text-sm min-[380px]:text-[15px]">{view === "week" ? weekLabel : monthLabel}</p>
+          <button onClick={() => shift(1)} aria-label={t("Next")} className="tap size-9 rounded-full bg-surface shadow-card grid place-items-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+          <div role="tablist" aria-label={t("Calendar")} className="flex bg-surface shadow-card rounded-full p-1 shrink-0">
+            {(["week", "month"] as const).map((v) => (
+              <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                className={`tap h-9 px-2.5 min-[380px]:px-3 rounded-full text-xs ${view === v ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "font-semibold"}`}>{t(v === "week" ? "Week" : "Month")}</button>
+            ))}
+          </div>
+        </div>
+        {view === "month" && <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted font-bold">{dow.map((d, i) => <span key={i}>{d.slice(0, getLang() === "ta" ? 2 : 1)}</span>)}</div>}
+        <div className={`grid grid-cols-7 ${view === "week" ? "gap-1.5" : "gap-1 bg-surface shadow-card rounded-3xl p-2"}`}>
           {range.cells.map((d, i) => {
             if (!d) return <span key={i} />;
             const c = counts[d];
             const sel = d === date;
             const marks = datesOn(dates, d);
+            const dot = marks.length ? `var(--hc-${KIND_COLOR[marks[0].kind]}-s)` : !c ? "transparent" : c.done === c.all ? "var(--good)" : "var(--ink)";
             return (
               <button key={d} onClick={() => setDate(d)} aria-pressed={sel}
                 aria-label={`${formatLong(d)}${c ? ` · ${t("{a} of {b} done", { a: c.done, b: c.all })}` : ""}`}
-                className={`tap flex flex-col items-center justify-center gap-1 rounded-2xl font-bold ${view === "week" ? "h-16" : "h-12"}
-                  ${sel ? "bg-brand text-white" : d === today ? "bg-brand-soft text-brand" : "hover:bg-segment"}`}>
-                <span className="text-sm">{Number(d.slice(8))}</span>
-                <span className="flex items-center gap-0.5 h-1.5">
-                  {marks.slice(0, 2).map((m) => <span key={m.id} className="h-1.5 w-3 rounded-full" style={{ background: `var(--hc-${KIND_COLOR[m.kind]}-s)` }} />)}
-                  {!marks.length && <span className={`size-1.5 rounded-full ${!c ? "bg-transparent" : sel ? "bg-white" : c.done === c.all ? "bg-good" : "bg-accent"}`} />}
-                </span>
+                className={`tap flex flex-col items-center justify-center rounded-2xl ${view === "week"
+                  ? `h-[4.4rem] shadow-card ${sel ? "bg-mustard text-[#111] -translate-y-0.5" : "bg-surface"}`
+                  : `h-12 ${sel ? "bg-mustard text-[#111] ring-2 ring-[color:var(--outline)]" : ""}`}`}>
+                {view === "week" && <span className={`text-[11px] leading-none ${sel ? "font-bold" : "font-semibold text-muted"}`}>{dow[i]}</span>}
+                <span className={`font-number leading-tight ${view === "week" ? "text-[1.35rem] mt-0.5" : "text-sm"} ${d === today && !sel ? "text-bad" : ""}`}>{Number(d.slice(8))}</span>
+                <span className="size-1.5 rounded-full mt-0.5" style={{ background: dot }} />
               </button>
             );
           })}
         </div>
-      </Card>
+      </div>}
 
-      {datesOn(dates, date).length > 0 && (
+      {tab === "day" && datesOn(dates, date).length > 0 && (
         <div className="flex flex-wrap gap-2 mb-3">
           {datesOn(dates, date).map((m) => (
             <span key={m.id} className="rounded-full px-3 py-1.5 text-sm font-bold" style={{ background: `var(--hc-${KIND_COLOR[m.kind]})`, color: `var(--hc-${KIND_COLOR[m.kind]}-s)` }}>{m.title}</span>
@@ -192,8 +207,8 @@ export default function PlannerPage() {
           <div className="flex gap-2">
             <label className="sr-only" htmlFor="new-task">{t("New task")}</label>
             <input id="new-task" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Add a task…")} maxLength={200}
-              className="flex-1 min-w-0 h-12 rounded-xl border border-line bg-surface px-4 outline-none focus:border-brand" />
-            <button disabled={!title.trim()} aria-label={t("Add")} className="tap size-12 rounded-xl bg-brand text-white grid place-items-center shrink-0 disabled:opacity-50"><Icon name="plus" /></button>
+              className="flex-1 min-w-0 h-12 rounded-full px-5" />
+            <button disabled={!title.trim()} aria-label={t("Add")} className="tap size-12 rounded-full bg-brand grid place-items-center shrink-0 disabled:opacity-60"><Icon name="plus" stroke={2.8} /></button>
           </div>
           {(parsed.day || parsed.time) && (
             <p className="-mt-1 text-sm font-semibold text-brand flex flex-wrap gap-x-3" aria-live="polite">
@@ -202,7 +217,7 @@ export default function PlannerPage() {
             </p>
           )}
           <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more}
-            className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-semibold text-brand flex items-center gap-1">
+            className="tap self-start min-h-12 -my-1 px-1 text-[15px] font-bold underline underline-offset-4 flex items-center gap-1">
             {more ? t("Fewer options") : t("More options (time, priority, category)")}
             <span aria-hidden="true" className={`transition-transform ${more ? "rotate-180" : ""}`}>▾</span>
           </button>
@@ -234,50 +249,46 @@ export default function PlannerPage() {
 
       {error && <p role="alert" className="text-sm text-bad mb-3">{error}</p>}
 
-      <Card className="mb-4">
-        <div className="flex flex-col gap-2.5 mb-2">
-          <div className="flex justify-between items-baseline gap-2">
-            <h2 className="card-title">{isToday ? t("Today's tasks") : t("Tasks")}</h2>
-            <span className="text-sm text-muted">{t("{a} of {b} done", { a: done, b: tasks.length })}</span>
-          </div>
-          <div>
-            <Segmented label={t("View")} value={layout} onChange={(v) => { setLayout(v); try { localStorage.setItem("mlp-plan-layout", v); } catch {} }}
-              options={[["list", t("List")], ["timeline", t("Timeline")]]} />
-          </div>
-        </div>
-        {!loading && layout === "timeline" && (
-          <>
+      <div className="mb-3">
+        <Segmented label={t("View")} value={layout} onChange={(v) => { setLayout(v); try { localStorage.setItem("mlp-plan-layout", v); } catch {} }}
+          options={[["list", `☰  ${t("List")}`], ["timeline", `◷  ${t("Timeline")}`]]} />
+      </div>
+      <div className="flex justify-between items-baseline gap-2 mb-2.5 px-1">
+        <h2 className="card-title">{isToday ? t("Today's tasks") : t("Tasks")}</h2>
+        <span className="text-sm font-semibold text-muted whitespace-nowrap">{t("{a} of {b} done", { a: done, b: tasks.length })}</span>
+      </div>
+      {loading ? <Card className="mb-4"><LoadingRows rows={2} /></Card> : layout === "timeline" ? (
+        <>
+          <Card className="mb-4">
             <Timeline tasks={tasks} isToday={isToday} onEdit={update} onDelete={remove}
               onPickHour={(tm) => { setTime(tm); setMore(true); document.getElementById("new-task")?.focus(); }} />
-            {tasks.some((x) => !x.start_time) && <p className="text-sm font-bold mt-4 mb-1">{t("No time set")}</p>}
-          </>
-        )}
-        {loading ? <LoadingRows rows={2} /> : layout === "timeline" ? (
-          <ul>
+          </Card>
+          {tasks.some((x) => !x.start_time) && <p className="card-title mb-2.5 px-1">{t("No time set")}</p>}
+          <ul className="mb-2">
             {tasks.filter((x) => !x.start_time).map((task) => (
-              <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
+              <TaskRow card key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
                 onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
             ))}
           </ul>
-        ) : tasks.length === 0 ? (
-          <EmptyState icon="calendar" title={t("No tasks for this day.")} text={t("Add one above. Tap a day on the calendar to plan ahead.")} />
-        ) : (
-          <ul>
-            {tasks.map((task) => (
-              <TaskRow key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
-                onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
-            ))}
-          </ul>
-        )}
-      </Card>
+        </>
+      ) : tasks.length === 0 ? (
+        <Card className="mb-4"><EmptyState icon="calendar" title={t("No tasks for this day.")} text={t("Add one above. Tap a day on the calendar to plan ahead.")} /></Card>
+      ) : (
+        <ul className="mb-2">
+          {tasks.map((task) => (
+            <TaskRow card key={task.id} task={task} onToggle={() => update(task.id, { done: !task.done })}
+              onEdit={(patch) => update(task.id, patch)} onDelete={() => remove(task.id)} />
+          ))}
+        </ul>
+      )}
 
       <Card>
         <div className="flex justify-between items-baseline mb-2">
-          <label htmlFor="day-note" className="font-bold">{t("Notes")}</label>
+          <label htmlFor="day-note" className="card-title">{t("Notes")}</label>
           <span className="text-xs text-muted">{noteState === "saving" ? t("Saving…") : noteState === "saved" ? t("Saved") : ""}</span>
         </div>
         <textarea id="day-note" value={note} onChange={(e) => { setNote(e.target.value); setNoteState("idle"); }} onBlur={saveNote}
-          rows={4} placeholder={t("Personal notes for this day…")} className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
+          rows={4} placeholder={t("Personal notes for this day…")} className="w-full rounded-2xl p-3 resize-y" />
       </Card>
       </>)}
       </>)}
