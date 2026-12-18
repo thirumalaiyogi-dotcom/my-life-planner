@@ -165,13 +165,13 @@ export default function HabitsPage() {
                 </section>
               );
             })}
-            <button onClick={() => setPacks(true)} className="tap bg-[#c9b8ff] text-[#111] shadow-card rounded-3xl p-4 flex items-center gap-3 text-left">
+            <button onClick={() => setPacks(true)} className="tap bg-[#c9b8ff] text-[#111] shadow-card rounded-3xl p-4 flex flex-wrap items-center gap-3 text-left">
               <span className="text-3xl" aria-hidden="true">🎁</span>
-              <span className="flex-1 min-w-0">
+              <span className="grow basis-[9rem] min-w-0">
                 <span className="block font-display font-bold text-lg leading-tight">{t("Habit packs")}</span>
                 <span className="block text-sm font-semibold">{t("Add a ready set in one tap")}</span>
               </span>
-              <span className="shrink-0 rounded-full bg-mustard ring-[2.5px] ring-[#111] shadow-[3px_3px_0_#111] px-4 py-2 font-bold text-sm">{t("Add pack")}</span>
+              <span className="shrink-0 ml-auto rounded-full bg-mustard ring-[2.5px] ring-[#111] shadow-[3px_3px_0_#111] px-4 py-2 font-bold text-sm">{t("Add pack")}</span>
             </button>
           </div>
           )}

@@ -23,8 +23,8 @@ export function RingTile({ m, value, goal, onOpen }: { m: Metric; value: number;
   return (
     <button onClick={onOpen} className="tap rounded-3xl shadow-card p-3 flex text-left min-w-0 text-[#111]" style={{ background: TILE[m.key] ?? "#ffd166" }}
       aria-label={`${t(m.label)}: ${fmt(value, m)} / ${fmt(goal, m)} ${t(m.unit)}`}>
-      <span className="flex-1 min-w-0 flex flex-col gap-1">
-        <span className="flex items-start gap-1.5 text-sm font-bold leading-tight min-w-0"><span aria-hidden="true">{m.emoji}</span><span className="min-w-0 break-words">{t(m.label)}</span></span>
+      <span className="fitbox flex-1 min-w-0 flex flex-col gap-1">
+        <span className="flex items-start gap-1.5 text-[min(0.875rem,11cqi)] font-bold leading-tight min-w-0"><span aria-hidden="true">{m.emoji}</span><span className="min-w-0">{t(m.label)}</span></span>
         <span className="flex items-end justify-between gap-1">
           <span className="min-w-0">
             <span className="block font-number text-[1.3rem] leading-tight tabular-nums whitespace-nowrap">{fmt(value, m)}<span className="text-sm"> / {fmt(goal, m)}</span></span>

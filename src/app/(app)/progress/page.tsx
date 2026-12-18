@@ -52,9 +52,9 @@ function NavCard({ href, bg, emoji, title, sub }: { href: string; bg: string; em
   return (
     <Link href={href} className="tap flex items-center gap-3 rounded-3xl shadow-card p-3 min-h-20 text-[#111]" style={{ background: bg }}>
       <span className="size-14 shrink-0 rounded-2xl bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center text-[28px]" aria-hidden="true">{emoji}</span>
-      <span className="flex-1 min-w-0 border-l-2 border-[#111] pl-3">
-        <span className="block font-display font-extrabold text-lg leading-tight break-words">{title}</span>
-        <span className="block text-sm font-semibold leading-snug break-words">{sub}</span>
+      <span className="fitbox flex-1 min-w-0 border-l-2 border-[#111] pl-3">
+        <span className="block font-display font-extrabold text-[min(1.125rem,12cqi)] leading-tight">{title}</span>
+        <span className="block text-[min(0.875rem,8.5cqi)] font-semibold leading-snug">{sub}</span>
       </span>
       <span className="size-10 shrink-0 rounded-full bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center" aria-hidden="true"><Icon name="chevron" size={20} stroke={2.6} /></span>
     </Link>

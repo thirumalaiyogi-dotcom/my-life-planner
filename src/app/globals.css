@@ -167,8 +167,14 @@ p { text-wrap-style: pretty; }
 /* Tamil words are long: smaller hero headings, no letter-spacing. */
 html[lang="ta"] h1.text-3xl, html[lang="ta"] h1.text-4xl { font-size: 1.5rem; line-height: 1.35; }
 html[lang="ta"] [class*="tracking-"] { letter-spacing: 0; }
-html[lang="ta"] .tabbar a { font-size: 0.68rem; letter-spacing: 0; }
-html[lang="ta"] .tabbar a span + * { overflow-wrap: anywhere; }
+html[lang="ta"] .tabbar a { letter-spacing: 0; }
+/* Tab labels stay one line at every text size (like phone apps): they shrink with the tab width. */
+.tabbar a { container-type: inline-size; }
+.tabbar a > span:last-child { white-space: nowrap; font-size: min(0.72rem, 17cqi); }
+html[lang="ta"] .tabbar a > span:last-child { font-size: min(0.68rem, 15.5cqi); }
+
+/* Words are never cut in the middle. A box with .fitbox lets its text shrink to fit (text-[min(1.5rem,12cqi)]). */
+.fitbox { container-type: inline-size; }
 
 /* No tiny spinner arrows on number boxes. */
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

@@ -104,21 +104,22 @@ export default function TodayPage() {
 
   return (
     <>
-      <header className="mb-3 flex items-center gap-2.5">
-        <Link href="/profile" aria-label={t("Profile")} className="tap shrink-0 rounded-full shadow-card"><Avatar size={56} ring={false} /></Link>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-[1.15rem] min-[380px]:text-[1.25rem] leading-tight font-bold break-words">{greeting()}{name ? `, ${name}` : ""}</h1>
+      {/* Avatar · greeting · buttons. When the text is big for the screen, the greeting gets its own line. */}
+      <header className="@container mb-3"><div className="grid grid-cols-[auto_1fr_auto] @max-[22rem]:grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-2">
+        <Link href="/profile" aria-label={t("Profile")} className="tap shrink-0 rounded-full shadow-card justify-self-start"><Avatar size={56} ring={false} /></Link>
+        <div className="fitbox min-w-0 @max-[22rem]:col-span-2 @max-[22rem]:order-last">
+          <h1 className="text-[min(1.5rem,9cqi)] leading-tight font-bold">{greeting()}{name ? `, ${name}` : ""}</h1>
           <p className="text-[13px] font-semibold text-muted flex items-center gap-1"><span aria-hidden="true">📅</span>{formatLong(today)}</p>
         </div>
-        <div className="flex items-center gap-1 shrink-0">
-          {bestStreak > 0 && <span className="hidden min-[350px]:flex items-center gap-1 rounded-full bg-[#8fd3ff] text-[#111] shadow-card px-2.5 py-1 text-sm font-bold whitespace-nowrap" title={t("{n}-day streak", { n: bestStreak })}>🔥 {bestStreak}</span>}
+        <div className="flex items-center gap-1 shrink-0 justify-self-end">
+          {bestStreak > 0 && <span className="flex items-center gap-1 rounded-full bg-[#8fd3ff] text-[#111] shadow-card px-2.5 py-1 text-sm font-bold whitespace-nowrap" title={t("{n}-day streak", { n: bestStreak })}>🔥 {bestStreak}</span>}
           <HelpButton />
           <button type="button" onClick={() => openAdd("menu")} title={t("Add (shortcut: N)")}
             className="tap hidden md:flex shrink-0 h-12 pl-5 pr-6 rounded-full bg-brand font-bold text-base shadow-card items-center gap-2">
             <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
           </button>
         </div>
-      </header>
+      </div></header>
 
       <WeekStrip today={today} perfect={(d) => { const due = allHabits.filter((h) => isDue(h.days, d)); return due.length > 0 && due.every((h) => valueOn(h.id, d) >= h.target); }} />
 
@@ -129,7 +130,7 @@ export default function TodayPage() {
       {showOnboarding && <div className="mb-4"><Onboarding name={name} onDone={finishOnboarding} /></div>}
 
       {/* Score and Top 3 side by side. */}
-      <div className="grid grid-cols-2 gap-3 items-stretch">
+      <div className="@container"><div className="grid grid-cols-1 @min-[21rem]:grid-cols-2 gap-3 items-stretch">
         <Card className="!p-3 flex flex-col gap-1.5 min-w-0" tour="ring">
           <span className="text-[15px] font-bold font-display leading-tight">{t("Today's score")}</span>
           <div className="flex flex-wrap items-center gap-2">
@@ -154,14 +155,14 @@ export default function TodayPage() {
                     {task.done && <Icon name="check" size={16} stroke={3.2} />}
                   </button>
                   <span className={`flex-1 min-w-0 text-[13px] font-semibold leading-tight line-clamp-2 ${task.done ? "text-muted" : ""}`}>{task.title}</span>
-                  {task.priority === "high" && !task.done ? <span aria-label={t("high")} className="text-bad text-sm">⚑</span>
-                    : task.start_time ? <span className="text-[11px] font-semibold text-muted tabular-nums">{task.start_time.slice(0, 5)}</span> : null}
+                  {task.priority === "high" && !task.done ? <span aria-label={t("high")} className="shrink-0 text-bad text-sm">⚑</span>
+                    : task.start_time ? <span className="shrink-0 text-[11px] font-semibold text-muted tabular-nums">{task.start_time.slice(0, 5)}</span> : null}
                 </li>
               ))}
             </ul>
           )}
         </Card>
-      </div>
+      </div></div>
       <div className="mt-3"><NextEvent today={today} /></div>
       {!showOnboarding && !loading && <RolePrompt />}
       {!showOnboarding && <ReviewCard />}
@@ -170,15 +171,15 @@ export default function TodayPage() {
 
       {/* Daily habits as a row of tiles: tap to tick (or +1 for counted habits). */}
       <Card className="mt-3 !px-3 !pt-3 !pb-3">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <h2 className="font-bold text-base flex items-center gap-1.5"><span aria-hidden="true">🎯</span>{t("Daily habits")}
-            {habits.length > 0 && <span className="text-muted font-semibold text-sm tabular-nums">{doneHabits}/{habits.length}</span>}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1.5">
+          <h2 className="grow font-bold text-base leading-snug"><span aria-hidden="true">🎯 </span>{t("Daily habits")}
+            {habits.length > 0 && <span className="ml-1.5 text-muted font-semibold text-sm tabular-nums">{doneHabits}/{habits.length}</span>}</h2>
           <Link href="/habits" className="tap text-sm font-bold min-h-11 px-2 -mr-2 grid place-items-center">{allHabits.length ? t("See all") : t("+ New habit")} →</Link>
         </div>
         {loading ? <div className="skel h-24" /> : habits.length === 0 ? (
           <p className="text-sm font-semibold text-muted">{notToday > 0 ? t("{n} habits are set for other days.", { n: notToday }) : t("Start with one small habit, like drinking water.")}</p>
         ) : (
-          <ul className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-1 px-1 pt-0.5 pb-2">
+          <ul className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-1.5 px-1.5 -mt-1 pt-1.5 pb-2.5">
             {habits.map((h) => {
               const v = valueOn(h.id, today);
               const done = v >= h.target;
@@ -226,34 +227,34 @@ export default function TodayPage() {
 
       {!showOnboarding && <TodaySpend />}
 
-      {/* Water and sleep: +1 glass right here; sleep opens Health. */}
+      {/* Water and sleep: +1 glass right here; sleep opens Health. Emoji and button on top, words below (room for big text). */}
       <div className="grid grid-cols-2 gap-3 mt-3">
-        <div className="rounded-2xl shadow-card px-2.5 py-2.5 min-h-16 flex items-center gap-2 text-[#111] bg-[#8fd3ff]">
-          <Link href="/track" className="tap flex-1 min-w-0 flex items-center gap-2">
-            <span className="text-2xl leading-none shrink-0" aria-hidden="true">💧</span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-bold font-display leading-tight truncate">{t("Water")}</span>
-              <span className="block text-[11.5px] font-semibold leading-tight mt-0.5 tabular-nums">{water}/{WATER_GOAL} {t("glasses")}</span>
-            </span>
+        <div className="rounded-2xl shadow-card p-2.5 flex flex-col gap-1 text-[#111] bg-[#8fd3ff] min-w-0">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-2xl leading-none" aria-hidden="true">💧</span>
+            <button type="button" onClick={() => { setWater(water + 1); }} aria-label={t("Add a glass of water")}
+              className="tap shrink-0 h-10 px-3.5 rounded-full bg-[#111] text-white font-bold text-[15px]">+1</button>
+          </div>
+          <Link href="/track" className="tap min-w-0">
+            <span className="block text-[15px] font-bold font-display leading-tight">{t("Water")}</span>
+            <span className="block text-[12px] font-semibold leading-tight mt-0.5 tabular-nums">{water}/{WATER_GOAL} {t("glasses")}</span>
           </Link>
-          <button type="button" onClick={() => { setWater(water + 1); }} aria-label={t("Add a glass of water")}
-            className="tap shrink-0 size-11 rounded-full bg-[#111] text-white font-bold text-[14px]">+1</button>
         </div>
-        <Link href="/track" className="tap rounded-2xl shadow-card px-2.5 py-2.5 min-h-16 flex items-center gap-2 text-[#111] bg-[#c9b8ff]">
-          <span className="text-2xl leading-none shrink-0" aria-hidden="true">🛏️</span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-[14px] font-bold font-display leading-tight">{t("Sleep")}</span>
-            <span className="block text-[11.5px] font-semibold leading-tight mt-0.5">{sleep ? `${sleep}h` : t("Tap to log")}</span>
-          </span>
-          <span className="size-6 shrink-0 rounded-full bg-[#111] text-white grid place-items-center" aria-hidden="true"><Icon name="chevron" size={14} stroke={3} /></span>
+        <Link href="/track" className="tap rounded-2xl shadow-card p-2.5 flex flex-col gap-1 text-[#111] bg-[#c9b8ff] min-w-0">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-2xl leading-none" aria-hidden="true">🛏️</span>
+            <span className="size-10 shrink-0 rounded-full bg-[#111] text-white grid place-items-center" aria-hidden="true"><Icon name="chevron" size={16} stroke={3} /></span>
+          </div>
+          <span className="block text-[15px] font-bold font-display leading-tight">{t("Sleep")}</span>
+          <span className="block text-[12px] font-semibold leading-tight">{sleep ? `${sleep}h` : t("Tap to log")}</span>
         </Link>
       </div>
 
       {/* Goals: a thin bar each, +1 for counted goals. */}
       {!showOnboarding && goals.length > 0 && (
         <Card className="mt-3 !px-3 !py-3">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <h2 className="font-bold text-base flex items-center gap-1.5"><span aria-hidden="true">🏁</span>{t("Goals")}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1">
+            <h2 className="grow font-bold text-base leading-snug"><span aria-hidden="true">🏁 </span>{t("Goals")}</h2>
             <Link href="/goals" className="tap text-sm font-bold min-h-11 px-2 -mr-2 grid place-items-center">{t("See all")} →</Link>
           </div>
           <ul className="flex flex-col gap-2.5">
@@ -263,7 +264,7 @@ export default function TodayPage() {
                 <li key={g.id} className="flex items-center gap-2.5">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[14px] font-semibold truncate">{g.title}</span>
+                      <span className="flex-1 min-w-0 text-[14px] font-semibold leading-snug line-clamp-2">{g.title}</span>
                       <span className="text-[12px] font-bold tabular-nums text-muted shrink-0">{g.target ? `${g.done ?? 0}/${g.target}` : `${p}%`}</span>
                     </div>
                     <div className="mt-1 h-2.5 rounded-full bg-[var(--line)] overflow-hidden ring-1 ring-[color:var(--outline)]">

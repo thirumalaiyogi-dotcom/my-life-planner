@@ -118,8 +118,8 @@ export default function ProfilePage() {
               <li key={c.href}>
                 <Link href={c.href} className="tap h-full min-h-[4.5rem] shadow-card rounded-3xl p-3 flex items-center gap-3 text-[#111]" style={{ background: c.bg }}>
                   <span className="size-12 shrink-0 rounded-2xl bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center text-2xl" aria-hidden="true">{c.emoji}</span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-display font-extrabold leading-snug">{t(c.title)}</span>
+                  <span className="fitbox flex-1 min-w-0">
+                    <span className="block font-display font-extrabold leading-snug text-[min(1rem,11cqi)]">{t(c.title)}</span>
                     <span className="block text-sm font-semibold leading-snug">{t(c.text)}</span>
                   </span>
                   <span className="size-9 shrink-0 rounded-full bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center" aria-hidden="true"><Icon name="chevron" size={18} stroke={2.6} /></span>
@@ -142,7 +142,7 @@ export default function ProfilePage() {
         </div>
         <div className="py-2">
           <SwitchRow on={!simple} onChange={(v) => setAppMode(v ? "full" : "simple")} icon="sparkle"
-            label={<span className="flex flex-col"><span>{t("Full mode")}</span><span className="text-xs text-muted font-normal">{t("Show every option when adding. Off = simple mode.")}</span></span>} />
+            label={<span className="fitbox flex flex-col"><span>{t("Full mode")}</span><span className="text-[min(0.75rem,6.5cqi)] text-muted font-normal">{t("Show every option when adding. Off = simple mode.")}</span></span>} />
         </div>
       </div>
 

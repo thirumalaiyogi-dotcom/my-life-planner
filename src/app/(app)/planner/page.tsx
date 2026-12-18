@@ -154,7 +154,9 @@ export default function PlannerPage() {
 
       {tab === "upcoming" ? <Upcoming onOpenDay={(d) => { setDate(d); openTab("day"); }} /> : (<>
       {tab === "day" && <div className="mb-4 flex flex-col gap-3">
-        <div className="flex items-center gap-2">
+        {/* Dates on the left, Week/Month on the right; with big text the switch moves to its own line. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex-1 min-w-[12rem] flex items-center gap-2">
           <button onClick={() => shift(-1)} aria-label={t("Previous")} className="tap size-9 rounded-full bg-surface shadow-card grid place-items-center shrink-0">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
@@ -162,7 +164,8 @@ export default function PlannerPage() {
           <button onClick={() => shift(1)} aria-label={t("Next")} className="tap size-9 rounded-full bg-surface shadow-card grid place-items-center shrink-0">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </button>
-          <div role="tablist" aria-label={t("Calendar")} className="flex bg-surface shadow-card rounded-full p-1 shrink-0">
+          </div>
+          <div role="tablist" aria-label={t("Calendar")} className="flex bg-surface shadow-card rounded-full p-1 shrink-0 ml-auto">
             {(["week", "month"] as const).map((v) => (
               <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
                 className={`tap h-9 px-2.5 min-[380px]:px-3 rounded-full text-xs ${view === v ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "font-semibold"}`}>{t(v === "week" ? "Week" : "Month")}</button>

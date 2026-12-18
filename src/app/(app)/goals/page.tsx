@@ -172,14 +172,13 @@ export default function GoalsPage() {
               <div key={g.id} className={`relative rounded-3xl p-4 shadow-card flex flex-col gap-3 ${fin ? "bg-good-soft" : "bg-surface"}`}>
                 <div className="flex gap-3 items-start">
                   {fin && <span className="size-11 shrink-0 rounded-full bg-[#9be27a] ring-[2.5px] ring-[#111] text-[#111] grid place-items-center" aria-hidden="true"><Icon name="tick" size={22} stroke={3.4} /></span>}
-                  <p className="font-display font-extrabold text-lg leading-snug min-w-0 flex-1 break-words">{g.title}</p>
-                  {fin ? (
-                    <span className="shrink-0 -rotate-6 mt-1 px-2.5 py-1 rounded-lg bg-[#9be27a] ring-[2.5px] ring-[#111] text-[#111] font-number text-sm tracking-wide">{t("Done ✓")}</span>
-                  ) : !g.target && <span className="shrink-0 font-number text-[1.7rem] leading-none">{g.progress}%</span>}
+                  <div className="fitbox min-w-0 flex-1"><p className="font-display font-extrabold text-[min(1.125rem,10cqi)] leading-snug">{g.title}</p></div>
+                  {!fin && !g.target && <span className="shrink-0 font-number text-[1.7rem] leading-none">{g.progress}%</span>}
                 </div>
                 {g.target ? <GoalCounter goal={g} onSet={(n) => setCount(g.id, n)} />
                   : !fin && <GoalSlider value={g.progress} label={g.title} onCommit={(v) => setProgress(g.id, v)} />}
                 <div className="flex flex-wrap items-center gap-2">
+                  {fin && <span className="-rotate-6 px-2.5 py-1 rounded-lg bg-[#9be27a] ring-[2.5px] ring-[#111] text-[#111] font-number text-sm tracking-wide">{t("Done ✓")}</span>}
                   {!fin && <button onClick={() => (g.target ? setCount(g.id, Number(g.target)) : setProgress(g.id, 100))} className="tap h-11 px-4 rounded-full bg-[#9be27a] text-[#111] ring-2 ring-[#111] text-sm font-bold">{t("Mark done")}</button>}
                   <button onClick={() => setEditing(g)} className="tap h-11 px-4 rounded-full bg-field ring-2 ring-[color:var(--outline)] text-sm font-bold">{t("Edit")}</button>
                   <button onClick={async () => { if (await confirm({ title: t("Delete this goal?"), text: g.title })) remove(g.id); }} className="tap h-11 px-3 ml-auto rounded-full text-sm text-bad font-bold underline underline-offset-4 decoration-2">{t("Delete")}</button>

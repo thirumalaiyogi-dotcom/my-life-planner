@@ -42,10 +42,10 @@ export function ThemeSwitch() {
   }
   const opts: [ThemePref, string][] = [["system", "Auto"], ["light", "Light"], ["dark", "Dark"]];
   return (
-    <div role="group" aria-label={t("Appearance")} className="inline-grid grid-cols-3 gap-1 bg-surface shadow-card rounded-full p-1">
+    <div role="group" aria-label={t("Appearance")} className="flex flex-wrap gap-1 bg-surface shadow-card rounded-[1.6rem] p-1">
       {opts.map(([p, label]) => (
         <button key={p} type="button" onClick={() => choose(p)} aria-pressed={pref === p}
-          className={`min-h-11 px-3.5 rounded-full text-sm leading-tight ${pref === p ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
+          className={`grow min-h-11 px-3.5 rounded-full text-sm leading-tight whitespace-nowrap ${pref === p ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "text-ink font-semibold"}`}>
           {t(label)}
         </button>
       ))}
@@ -78,10 +78,10 @@ export function TextSizeSwitch() {
   }
   const opts: [TextSize, string, string][] = [["md", "Normal", "text-xs"], ["lg", "Large", "text-base"], ["xl", "Extra large", "text-xl"]];
   return (
-    <div role="group" aria-label={t("Text size")} className="inline-grid grid-cols-3 gap-1.5">
+    <div role="group" aria-label={t("Text size")} className="flex flex-wrap gap-1.5">
       {opts.map(([z, label, cls]) => (
         <button key={z} type="button" onClick={() => choose(z)} aria-pressed={size === z} aria-label={t(label)}
-          className={`min-h-11 min-w-12 px-3 rounded-full font-bold ring-2 ring-[color:var(--outline)] ${cls} ${size === z ? "bg-mustard text-[#111]" : "bg-field text-ink"}`}>
+          className={`grow min-h-11 min-w-12 px-3 rounded-full font-bold whitespace-nowrap ring-2 ring-[color:var(--outline)] ${cls} ${size === z ? "bg-mustard text-[#111]" : "bg-field text-ink"}`}>
           {t("Aa")}<span className="sr-only"> {t(label)}</span>
         </button>
       ))}
