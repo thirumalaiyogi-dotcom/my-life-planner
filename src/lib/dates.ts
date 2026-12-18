@@ -1,3 +1,4 @@
+import { isFrozen } from "./freeze";
 import { getLang, locale, t } from "./t";
 
 /** Local calendar date as YYYY-MM-DD (not UTC, so "today" matches the user's clock). */
@@ -68,6 +69,7 @@ export function weekdayNames(): string[] {
 
 /** Is a habit planned for this date? (no days set = every day) */
 export function isDue(days: number[] | null | undefined, iso: string): boolean {
+  if (isFrozen(iso)) return false;
   return !days || days.length === 0 || days.includes(weekday(iso));
 }
 

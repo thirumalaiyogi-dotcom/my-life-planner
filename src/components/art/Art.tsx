@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 /** Hand-drawn character art (transparent WebP in /public/art). Sizes are the files' real pixel sizes. */
 const ART = {
@@ -34,6 +35,9 @@ export function useAvatar(): AvatarName {
 export function setAvatar(a: AvatarName) {
   try { localStorage.setItem(KEY, a); } catch {}
   window.dispatchEvent(new Event(EVENT));
+  // Friends see this face too.
+  const s = createClient();
+  s.auth.getUser().then(({ data }) => { if (data.user) s.from("profiles").update({ avatar: a }).eq("id", data.user.id).then(() => {}); });
 }
 
 /** Round avatar with the Neo Brutalism outline. Uses the person's pick unless `name` is given. */

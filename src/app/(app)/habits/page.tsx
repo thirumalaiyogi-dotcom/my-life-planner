@@ -12,7 +12,8 @@ import HabitPacks from "@/components/HabitPacks";
 import HabitRow from "@/components/habits/HabitRow";
 import { useToast } from "@/components/Toast";
 import type { Habit, TimeOfDay } from "@/lib/types";
-import { Card, EmptyState, LoadingRows, PageHeader, SubTabs } from "@/components/ui";
+import FreezeCard from "@/components/FreezeCard";
+import { Card, EmptyState, LoadingRows, PageHeader, SubTabs, HABIT_TABS } from "@/components/ui";
 import { useConfirm } from "@/components/Confirm";
 import Icon from "@/components/Icon";
 import HabitDashboard from "@/components/habits/HabitDashboard";
@@ -29,7 +30,7 @@ const GROUPS: [TimeOfDay, string, string, string][] = [
 const DOW_TA = ["தி", "செ", "பு", "வி", "வெ", "ச", "ஞா"];
 
 export default function HabitsPage() {
-  const { habits, loading, error, today, valueOn, stats, setValue, reload } = useHabits();
+  const { habits, loading, error, today, valueOn, stats, setValue, reload, freezes, freezeDay } = useHabits();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Habit | null>(null);
   const [packs, setPacks] = useState(false);
@@ -116,7 +117,7 @@ export default function HabitsPage() {
           </button>
         </div>
       } />
-      <SubTabs label={t("Habits")} current="/habits" items={[["/habits", t("Daily habits")], ["/track", t("Health & growth")]]} />
+      <SubTabs label={t("Habits")} current="/habits" items={HABIT_TABS()} />
 
       {error && <p role="alert" className="text-sm text-bad mb-3">{error}</p>}
 
@@ -130,6 +131,7 @@ export default function HabitsPage() {
           action={<div className="flex flex-col gap-2 items-center"><button onClick={() => setPacks(true)} className="tap mt-1 h-12 px-5 rounded-full bg-field ring-[2.5px] ring-[color:var(--outline)] font-bold">{t("Pick from ready packs")}</button><button onClick={() => setShowForm(true)} className="tap mt-1 h-12 px-5 rounded-full bg-brand font-bold">{t("New habit")}</button></div>} /></Card>
       ) : (
         <>
+          <FreezeCard habits={habits} info={stats} today={today} freezes={freezes} onFreeze={freezeDay} />
           <HabitDashboard habits={habits} info={stats} today={today} />
           <div className="mb-3">
             <Segmented label={t("View")} value={view} onChange={(v) => { setView(v); try { localStorage.setItem("mlp-habit-view", v); } catch {} }}

@@ -1,7 +1,8 @@
 import type { Habit } from "./types";
 import { addDays, isDue } from "./dates";
+import { isFrozen } from "./freeze";
 
-export type DayState = "done" | "missed" | "open" | "rest" | "future" | "before";
+export type DayState = "done" | "missed" | "open" | "rest" | "frozen" | "future" | "before";
 
 /**
  * What a day looks like for one habit:
@@ -12,6 +13,7 @@ export function dayState(h: Habit, done: Set<string>, start: string, iso: string
   if (done.has(iso)) return "done";
   if (iso > today) return "future";
   if (iso < start) return "before";
+  if (isFrozen(iso)) return "frozen";
   if (!isDue(h.days, iso)) return "rest";
   return iso === today ? "open" : "missed";
 }
