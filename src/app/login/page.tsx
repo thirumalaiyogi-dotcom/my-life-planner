@@ -164,6 +164,11 @@ export default function LoginPage() {
           {/* Placeholder: price, GST and refund policy are still to be decided. */}
           {t("One-time ₹99 for lifetime access · Payment coming soon")}
         </p>
+        <p className="text-center text-xs font-semibold text-muted -mt-6 mb-10">
+          <a href="/legal/privacy" className="underline underline-offset-4">Privacy Policy</a>
+          {" · "}
+          <a href="/legal/terms" className="underline underline-offset-4">Terms of Service</a>
+        </p>
       </div>
     </main>
   );
