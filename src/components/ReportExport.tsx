@@ -52,27 +52,27 @@ export default function ReportExport({ build, buildStory, fileName }: { build: (
     }
   }
 
-  const btn = "tap min-h-12 flex-1 min-w-[8.5rem] px-4 rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-2 disabled:opacity-60";
+  const btn = "tap min-h-12 flex-1 min-w-[8.5rem] px-3 rounded-full font-bold text-[14px] leading-tight flex items-center justify-center gap-2 disabled:opacity-60";
   const label = (k: Kind, l: string) => (busy === k ? t("Preparing…") : l);
 
   return (
     <div className="flex flex-col gap-2">
       <button type="button" onClick={() => run("story")} disabled={!!busy}
-        className="tap min-h-14 w-full px-4 rounded-2xl font-bold text-white flex items-center justify-center gap-2 disabled:opacity-60 bg-[linear-gradient(110deg,#4F46E5,#9333EA_55%,#EC4899)] shadow-float">
+        className="tap min-h-14 w-full px-4 rounded-full font-display font-extrabold text-lg text-[#111] flex items-center justify-center gap-2 disabled:opacity-60 bg-[#ff8ac6] shadow-card">
         <span aria-hidden="true">✨</span>{label("story", t("Status image"))}
       </button>
       <p className="text-xs text-muted -mt-0.5 px-1">{t("9:16 size, ready for WhatsApp or Instagram status.")}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => run("png")} disabled={!!busy} className={`${btn} bg-surface text-brand shadow-card`}>
+        <button type="button" onClick={() => run("png")} disabled={!!busy} className={`${btn} bg-field text-ink shadow-card`}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 9" /></svg>
           {label("png", t("Full report image"))}
         </button>
-        <button type="button" onClick={() => run("pdf")} disabled={!!busy} className={`${btn} bg-surface text-brand shadow-card`}>
+        <button type="button" onClick={() => run("pdf")} disabled={!!busy} className={`${btn} bg-field text-ink shadow-card`}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 12v6M9.5 15.5 12 18l2.5-2.5" /></svg>
           {label("pdf", t("Save PDF"))}
         </button>
         {share && (
-          <button type="button" onClick={() => run("share")} disabled={!!busy} aria-label={t("Share")} className={`${btn} !flex-none !min-w-12 bg-surface text-brand shadow-card`}>
+          <button type="button" onClick={() => run("share")} disabled={!!busy} aria-label={t("Share")} className={`${btn} !flex-none !min-w-12 bg-field text-ink shadow-card`}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
           </button>
         )}

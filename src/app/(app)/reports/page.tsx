@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, isDue, todayISO, toISODate } from "@/lib/dates";
 import { CATEGORY_COLORS, inr } from "@/lib/money";
@@ -104,7 +104,15 @@ export default function ReportsPage() {
     const spend = new Map<string, number>();
     data.expenses.forEach((e) => spend.set(e.category, (spend.get(e.category) ?? 0) + e.amount));
     const spendTotal = data.expenses.reduce((s, e) => s + e.amount, 0);
+    const kept = habitRows.filter((h) => h.due > 0);
+    const habitPct = kept.length ? Math.round(kept.reduce((a, h) => a + h.pct, 0) / kept.length) : null;
+    const taskPct = data.tasks.length ? Math.round((doneTasks / data.tasks.length) * 100) : null;
+    const parts = [taskPct, habitPct].filter((x): x is number => x != null);
+    const score = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : 0;
+    const top = Math.max(0, ...chart.map((c) => c.Done));
+    const best = top > 0 ? chart.findIndex((c) => c.Done === top) : -1;
     return {
+      best, habitPct, score,
       taskList: [...data.tasks].sort((a, b) => (a.start_time ?? "99").localeCompare(b.start_time ?? "99")),
       gratitude: data.growth.map((x) => x.gratitude?.trim()).filter(Boolean) as string[],
       chart, doneTasks, totalTasks: data.tasks.length, focus: data.tasks.reduce((s, x) => s + (x.focus_min ?? 0), 0), habitRows, goalPeriods,
@@ -122,12 +130,13 @@ export default function ReportsPage() {
 
       {!r ? <LoadingRows rows={4} /> : (
         <div className="flex flex-col gap-3">
+          <Summary mode={mode} r={r} />
           <ReportExport fileName={`my-life-planner-${mode === "day" ? start : mode === "week" ? "week-" + start : "month-" + start.slice(0, 7)}`}
             build={() => buildDoc(mode, label, r)} buildStory={() => buildStory(mode, start, r)} />
           <Card>
             <div className="flex justify-between items-baseline mb-3">
               <h2 className="card-title">{t("Tasks completed")}</h2>
-              <span className="text-sm font-bold text-good">
+              <span className="text-sm font-number text-good">
                 {t("{a} of {b}", { a: r.doneTasks, b: r.totalTasks })}{r.totalTasks ? ` · ${Math.round((r.doneTasks / r.totalTasks) * 100)}%` : ""}
               </span>
             </div>
@@ -135,8 +144,8 @@ export default function ReportsPage() {
               r.taskList.length === 0 ? <p className="text-muted text-sm">{t("No tasks for today")}</p> : (
                 <ul className="flex flex-col">
                   {r.taskList.map((x, i) => (
-                    <li key={i} className="flex items-center gap-3 py-2 border-b border-line last:border-b-0 text-[15px]">
-                      <span className={`size-5 shrink-0 rounded-full grid place-items-center text-[11px] text-white ${x.done ? "bg-brand" : "border-[1.5px] border-check"}`} aria-hidden="true">{x.done ? "✓" : ""}</span>
+                    <li key={i} className="flex items-center gap-3 py-2 border-b-2 border-dashed border-line last:border-b-0 text-[15px]">
+                      <span className={`size-6 shrink-0 rounded-md grid place-items-center text-[13px] font-black ring-2 ring-[color:var(--outline)] ${x.done ? "bg-[#9be27a] text-[#111]" : "bg-field"}`} aria-hidden="true">{x.done ? "✓" : ""}</span>
                       <span className={`flex-1 min-w-0 break-words ${x.done ? "text-muted" : ""}`}>{x.title}</span>
                       {x.start_time && <span className="text-xs text-muted tabular-nums">{x.start_time.slice(0, 5)}</span>}
                     </li>
@@ -147,15 +156,20 @@ export default function ReportsPage() {
             <div className="h-48" role="img" aria-label={`${t("Tasks completed")}: ${t("{a} of {b}", { a: r.doneTasks, b: r.totalTasks })}`}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={r.chart} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke={cssVar("--line", "#eeedf4")} />
+                  <CartesianGrid vertical={false} stroke={cssVar("--line", "#eeedf4")} strokeDasharray="4 4" />
                   <XAxis dataKey="day" tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} interval={mode === "month" ? 4 : 0} />
                   <YAxis allowDecimals={false} tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} />
-                  <Tooltip cursor={{ fill: cssVar("--segment", "#f6f5fb") }} contentStyle={{ background: cssVar("--surface", "#fff"), border: "none", borderRadius: 12, color: cssVar("--ink", "#1b1a2e") }} />
-                  <Bar dataKey="Done" name={t("Done")} stackId="a" fill={cssVar("--brand", "#4f46e5")} />
-                  <Bar dataKey="Pending" name={t("Pending")} stackId="a" fill={cssVar("--check", "#c9c6f5")} radius={[6, 6, 0, 0]} />
+                  <Tooltip cursor={{ fill: cssVar("--segment", "#f6f5fb") }} contentStyle={{ background: cssVar("--surface", "#fff"), border: `2px solid ${cssVar("--outline", "#111")}`, borderRadius: 12, color: cssVar("--ink", "#1b1a2e") }} />
+                  <Bar dataKey="Done" name={t("Done")} stackId="a" fill="#7cc8ff" stroke={cssVar("--outline", "#111")} strokeWidth={2}>
+                    {r.chart.map((c, i) => <Cell key={i} fill={i === r.best ? "#ffc93c" : "#7cc8ff"} />)}
+                  </Bar>
+                  <Bar dataKey="Pending" name={t("Pending")} stackId="a" fill={cssVar("--field", "#fff")} stroke={cssVar("--outline", "#111")} strokeWidth={2} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            )}
+            {mode !== "day" && r.best >= 0 && (
+              <p className="mt-3 rounded-2xl bg-mustard text-[#111] ring-2 ring-[#111] px-3 py-2 font-bold text-center">🏆 {t("Best day: {d} ({n} done)", { d: r.chart[r.best].day, n: r.chart[r.best].Done })}</p>
             )}
             {r.focus > 0 && <p className="text-sm font-semibold mt-3">⏱ {t("Focus time")}: {r.focus >= 60 ? `${Math.floor(r.focus / 60)}h ${r.focus % 60}m` : `${r.focus}m`}</p>}
           </Card>
@@ -164,8 +178,8 @@ export default function ReportsPage() {
             <h2 className="card-title">{t("Habit completion")}</h2>
             {r.habitRows.length === 0 ? <p className="text-muted text-sm">{t("No habits yet.")}</p> : r.habitRows.map((h) => (
               <div key={h.name} className="flex flex-col gap-1.5">
-                <div className="flex justify-between gap-3 text-sm"><span className="min-w-0 break-words">{h.name}</span><span className="font-bold shrink-0">{mode === "day" ? (h.due ? (h.pct >= 100 ? "✓" : "–") : t("Rest day")) : `${h.pct}%`}</span></div>
-                <ProgressBar value={h.pct} label={h.name} color={h.pct >= 80 ? "bg-good" : "bg-brand"} />
+                <div className="flex justify-between gap-3 text-sm"><span className="min-w-0 break-words">{h.name}</span><span className="font-number shrink-0">{mode === "day" ? (h.due ? (h.pct >= 100 ? "✓" : "–") : t("Rest day")) : `${h.pct}%`}</span></div>
+                <ProgressBar value={h.pct} label={h.name} color={h.pct >= 80 ? "bg-good" : "bg-mustard"} />
               </div>
             ))}
           </Card>
@@ -175,10 +189,10 @@ export default function ReportsPage() {
             {r.goalPeriods.length === 0 ? <p className="text-muted text-sm">{t("No goals yet.")}</p> : (
               <ul className="grid grid-cols-2 gap-2.5">
                 {r.goalPeriods.map((g) => (
-                  <li key={g.p} className="rounded-2xl bg-canvas p-3">
-                    <p className="text-xs text-muted capitalize font-semibold">{t(({ year: "Yearly", month: "Monthly", week: "Weekly", day: "Daily" } as Record<string, string>)[g.p])}</p>
-                    <p className="text-xl font-extrabold">{t("{a} of {b}", { a: g.done, b: g.total })}</p>
-                    <p className="text-xs text-muted">{t("achieved · avg {n}%", { n: g.avg })}</p>
+                  <li key={g.p} className="rounded-2xl bg-[#d9c4ff] text-[#111] ring-2 ring-[#111] p-3">
+                    <p className="text-xs capitalize font-bold">{t(({ year: "Yearly", month: "Monthly", week: "Weekly", day: "Daily" } as Record<string, string>)[g.p])}</p>
+                    <p className="text-xl font-number">{t("{a} of {b}", { a: g.done, b: g.total })}</p>
+                    <p className="text-xs font-semibold">{t("achieved · avg {n}%", { n: g.avg })}</p>
                   </li>
                 ))}
               </ul>
@@ -192,14 +206,14 @@ export default function ReportsPage() {
               <p className="text-muted text-sm">{t("Nothing tracked in this period yet.")}</p>
             ) : (
               <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <li className="rounded-2xl bg-canvas p-3"><p className="text-lg font-extrabold">{r.health.water.toFixed(1)}</p><p className="text-xs text-muted">{t("glasses water / day")}</p></li>
-                <li className="rounded-2xl bg-canvas p-3"><p className="text-lg font-extrabold">{Math.round(r.health.steps).toLocaleString(locale())}</p><p className="text-xs text-muted">{t("steps / day")}</p></li>
-                <li className="rounded-2xl bg-canvas p-3"><p className="text-lg font-extrabold">{r.health.sleep.toFixed(1)} h</p><p className="text-xs text-muted">{t("sleep / night")}</p></li>
-                <li className="rounded-2xl bg-canvas p-3"><p className="text-lg font-extrabold">{r.health.workout} {t("min")}</p><p className="text-xs text-muted">{t("workout total")}</p></li>
-                <li className="rounded-2xl bg-canvas p-3"><p className="text-lg font-extrabold">{r.health.meditation} {t("min")}</p><p className="text-xs text-muted">{t("meditation total")}</p></li>
-                <li className="rounded-2xl bg-canvas p-3"><p className="text-lg font-extrabold">{r.growth.pages}</p><p className="text-xs text-muted">{t("pages read")}</p></li>
-                <li className="rounded-2xl bg-canvas p-3"><p className="text-lg font-extrabold">{r.growth.learning} {t("min")}</p><p className="text-xs text-muted">{t("learning + skills")}</p></li>
-                <li className="rounded-2xl bg-canvas p-3"><p className="text-lg font-extrabold">{r.growth.gratitude}</p><p className="text-xs text-muted">{t("gratitude entries")}</p></li>
+                <li className="rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><p className="text-lg font-number">{r.health.water.toFixed(1)}</p><p className="text-xs text-muted">{t("glasses water / day")}</p></li>
+                <li className="rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><p className="text-lg font-number">{Math.round(r.health.steps).toLocaleString(locale())}</p><p className="text-xs text-muted">{t("steps / day")}</p></li>
+                <li className="rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><p className="text-lg font-number">{r.health.sleep.toFixed(1)} h</p><p className="text-xs text-muted">{t("sleep / night")}</p></li>
+                <li className="rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><p className="text-lg font-number">{r.health.workout} {t("min")}</p><p className="text-xs text-muted">{t("workout total")}</p></li>
+                <li className="rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><p className="text-lg font-number">{r.health.meditation} {t("min")}</p><p className="text-xs text-muted">{t("meditation total")}</p></li>
+                <li className="rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><p className="text-lg font-number">{r.growth.pages}</p><p className="text-xs text-muted">{t("pages read")}</p></li>
+                <li className="rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><p className="text-lg font-number">{r.growth.learning} {t("min")}</p><p className="text-xs text-muted">{t("learning + skills")}</p></li>
+                <li className="rounded-2xl bg-field ring-2 ring-[color:var(--outline)] p-3"><p className="text-lg font-number">{r.growth.gratitude}</p><p className="text-xs text-muted">{t("gratitude entries")}</p></li>
               </ul>
             )}
             {r.health.days > 0 && <p className="text-xs text-faint mt-2">{t("Averages over {n} logged days.", { n: r.health.days })}</p>}
@@ -208,12 +222,12 @@ export default function ReportsPage() {
           <Card className="flex flex-col gap-3">
             <div className="flex justify-between items-baseline">
               <h2 className="card-title">{t("Spending")}</h2>
-              <span className="text-sm font-bold">{inr(r.spendTotal)}</span>
+              <span className="font-number">{inr(r.spendTotal)}</span>
             </div>
             {r.spend.length === 0 ? <p className="text-muted text-sm">{t("No expenses in this period.")}</p> : r.spend.map(([c, v]) => (
               <div key={c} className="flex flex-col gap-1">
                 <div className="flex justify-between text-sm"><span>{t(c)}</span><span className="font-semibold">{inr(v)}</span></div>
-                <div className="h-2 rounded bg-line"><div className="h-2 rounded" style={{ width: `${(v / r.spendTotal) * 100}%`, background: CATEGORY_COLORS[c] ?? "#77768a" }} /></div>
+                <div className="h-3 rounded-full bg-field ring-2 ring-[color:var(--outline)] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${(v / r.spendTotal) * 100}%`, background: CATEGORY_COLORS[c] ?? "#77768a" }} /></div>
               </div>
             ))}
           </Card>
@@ -229,9 +243,42 @@ type R = {
   goalPeriods: { p: string; total: number; done: number; avg: number }[];
   health: { days: number; water: number; steps: number; sleep: number; workout: number; meditation: number };
   growth: { pages: number; learning: number; gratitude: number };
-  spend: [string, number][]; spendTotal: number;
+  spend: [string, number][]; spendTotal: number; best: number; habitPct: number | null; score: number;
   taskList: { title: string; done: boolean; start_time: string | null }[]; gratitude: string[];
 };
+
+/** Score ring plus four bright tiles, the first thing on the report. */
+function Summary({ mode, r }: { mode: Mode; r: R }) {
+  const C = 2 * Math.PI * 42;
+  const tiles: [string, string, string, string][] = [
+    ["✅", r.totalTasks ? `${r.doneTasks}/${r.totalTasks}` : "–", t("Tasks"), "#ff8a7a"],
+    ["🔁", r.habitPct != null ? `${r.habitPct}%` : "–", t("Habits"), "#9be27a"],
+    ["⏱", r.focus ? fmtMin(r.focus) : "–", t("Focus"), "#a8dcff"],
+    ["💧", r.health.days ? r.health.water.toFixed(mode === "day" ? 0 : 1) : "–", t("Water"), "#d9c4ff"],
+  ];
+  return (
+    <Card className="flex items-center gap-3">
+      <div className="relative size-[clamp(96px,28vw,116px)] shrink-0" role="img" aria-label={`${t(mode === "day" ? "day score" : "score")}: ${r.score}/100`}>
+        <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
+          <circle cx="50" cy="50" r="42" fill="var(--field)" stroke="var(--outline)" strokeWidth="14" />
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--field)" strokeWidth="9" />
+          <circle cx="50" cy="50" r="42" fill="none" stroke={r.score >= 70 ? "#4cc35a" : "#ffc93c"} strokeWidth="9" strokeDasharray={`${(r.score / 100) * C} ${C}`} />
+        </svg>
+        <div className="absolute inset-0 grid place-items-center text-center leading-none">
+          <span><span className="block font-number text-[clamp(1.6rem,8vw,2.1rem)]">{r.score}</span><span className="text-xs font-bold text-muted">/100</span></span>
+        </div>
+      </div>
+      <ul className="flex-1 min-w-0 grid grid-cols-2 gap-2">
+        {tiles.map(([e, v, l, bg]) => (
+          <li key={l} className="rounded-xl ring-2 ring-[#111] text-[#111] px-2 py-1.5 min-w-0" style={{ background: bg }}>
+            <p className="font-number text-[clamp(0.9rem,4.2vw,1.1rem)] leading-tight truncate"><span aria-hidden="true">{e} </span>{v}</p>
+            <p className="text-[clamp(9.5px,2.8vw,11px)] font-bold leading-tight break-words">{l}</p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
 
 function fmtMin(m: number) { return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; }
 
