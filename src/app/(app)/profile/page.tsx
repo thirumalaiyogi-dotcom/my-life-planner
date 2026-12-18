@@ -8,7 +8,7 @@ import { useGoals } from "@/hooks/useGoals";
 import { t } from "@/lib/t";
 import { useSignOut } from "@/lib/session";
 import Icon, { type IconName } from "@/components/Icon";
-import { Card, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { LangSwitch } from "@/lib/i18n";
 import { TextSizeSwitch, ThemeSwitch } from "@/lib/theme";
 import { setAppMode, useAppMode } from "@/lib/mode";
@@ -25,13 +25,13 @@ const LINKS: { href: string; icon: IconName; title: string; text: string }[] = [
 
 /** Simple mode: every other screen as a big picture card, so nothing is hidden. */
 const CARDS: { href: string; emoji: string; title: string; text: string; bg: string }[] = [
-  { href: "/progress", emoji: "📈", title: "Progress", text: "How your week is going", bg: "var(--hc-violet)" },
-  { href: "/review", emoji: "🗓️", title: "Weekly review", text: "See the week, plan the next", bg: "var(--hc-teal)" },
-  { href: "/reports", emoji: "📊", title: "Reports", text: "Save or share as image", bg: "var(--hc-blue)" },
-  { href: "/goals", emoji: "🎯", title: "Goals", text: "Big things to reach", bg: "var(--hc-pink)" },
-  { href: "/money", emoji: "💰", title: "Money", text: "Spending and savings", bg: "var(--hc-amber)" },
-  { href: "/track", emoji: "❤️", title: "Health & growth", text: "Water, sleep, reading", bg: "var(--hc-green)" },
-  { href: "/settings", emoji: "🔔", title: "Reminders", text: "Notifications, account", bg: "var(--hc-teal)" },
+  { href: "/progress", emoji: "📈", title: "Progress", text: "How your week is going", bg: "#d9c4ff" },
+  { href: "/review", emoji: "🗓️", title: "Weekly review", text: "See the week, plan the next", bg: "#a5ecd7" },
+  { href: "/reports", emoji: "📊", title: "Reports", text: "Save or share as image", bg: "#a8dcff" },
+  { href: "/goals", emoji: "🎯", title: "Goals", text: "Big things to reach", bg: "#ffc2dd" },
+  { href: "/money", emoji: "💰", title: "Money", text: "Spending and savings", bg: "#ffc93c" },
+  { href: "/track", emoji: "❤️", title: "Health & growth", text: "Water, sleep, reading", bg: "#bff0a0" },
+  { href: "/settings", emoji: "🔔", title: "Reminders", text: "Notifications, account", bg: "#a5ecd7" },
 ];
 
 export default function ProfilePage() {
@@ -57,20 +57,22 @@ export default function ProfilePage() {
   const best = habits.reduce((m, h) => Math.max(m, stats[h.id]?.longest ?? 0), 0);
   const goalsDone = goals.filter((g) => g.progress >= 100).length;
 
-  const row = "bg-surface shadow-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3";
+  const tile = (bg: string) => `size-10 shrink-0 rounded-xl ring-2 ring-[#111] text-[#111] grid place-items-center`+ ` ${bg}`;
+  const pref = "flex flex-wrap items-center justify-between gap-3 py-3 border-b-2 border-dashed border-line last:border-b-0";
+  const arrow = <span className="size-9 shrink-0 rounded-full ring-2 ring-[color:var(--outline)] grid place-items-center" aria-hidden="true"><Icon name="chevron" size={18} stroke={2.6} /></span>;
   return (
     <>
       <PageHeader title={t("Profile")} />
-      <Card className="mb-5 !p-5">
+      <div className="bg-surface shadow-card rounded-3xl p-4 mb-4">
         <div className="flex items-center gap-4">
-          <Avatar size={64} className="shrink-0" />
-          <div className="min-w-0">
-            <h2 className="text-xl font-extrabold truncate">{name || t("Profile")}</h2>
+          <span className="shrink-0 rounded-full ring-[3px] ring-[color:var(--outline)] bg-[#d9c4ff]"><Avatar size={84} ring={false} /></span>
+          <div className="min-w-0 flex flex-col gap-1">
+            <h2 className="font-display font-extrabold text-[clamp(1.4rem,6.5vw,1.9rem)] leading-tight break-words">{name || t("Profile")}</h2>
             <p className="text-sm text-muted truncate">{email}</p>
           </div>
         </div>
-        <div className="mt-4 flex items-center gap-3" role="radiogroup" aria-label={t("Pick your avatar")}>
-          <span className="text-sm font-semibold text-muted">{t("Pick your avatar")}</span>
+        <div className="mt-4 flex flex-wrap items-center gap-3" role="radiogroup" aria-label={t("Pick your avatar")}>
+          <span className="text-sm font-bold">{t("Pick your avatar")}</span>
           {AVATARS.map((a) => (
             <button key={a} type="button" role="radio" aria-checked={avatar === a} aria-label={a} onClick={() => setAvatar(a)}
               className={`tap rounded-full p-0.5 ${avatar === a ? "bg-mustard ring-2 ring-[color:var(--outline)]" : "opacity-70"}`}>
@@ -78,29 +80,30 @@ export default function ProfilePage() {
             </button>
           ))}
         </div>
-        <dl className="grid grid-cols-3 gap-2 mt-5 text-center">
-          {[[habits.length, "Habits"], [best, "Best streak"], [goalsDone, "Goals done"]].map(([n, l]) => (
-            <div key={l as string} className="bg-segment rounded-2xl py-3 px-1 flex flex-col-reverse">
-              <dt className="text-xs text-muted font-semibold leading-tight">{t(l as string)}</dt>
-              <dd className="text-xl font-extrabold">{n}</dd>
-            </div>
-          ))}
-        </dl>
-      </Card>
+      </div>
+
+      <dl className="grid grid-cols-3 gap-3 mb-6 text-center">
+        {([[habits.length, "Habits", "🔁"], [best, "Best streak", "🔥"], [goalsDone, "Goals done", "🏅"]] as const).map(([n, l, e]) => (
+          <div key={l} className="bg-surface shadow-card rounded-2xl py-2.5 px-1 flex flex-col-reverse items-center">
+            <dt className="text-[clamp(10px,3vw,12px)] font-bold leading-tight">{t(l)}</dt>
+            <dd className="font-number text-[clamp(1.2rem,6vw,1.6rem)] leading-tight"><span aria-hidden="true" className="text-[0.8em]">{e} </span>{n}</dd>
+          </div>
+        ))}
+      </dl>
 
       {simple && (
         <>
-          <h2 className="text-sm font-bold text-muted uppercase tracking-wide px-1 mb-2">{t("Everything else")}</h2>
+          <h2 className="font-display font-extrabold text-lg px-1 mb-2">{t("Everything else")}</h2>
           <ul className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 mb-6">
             {CARDS.map((c) => (
               <li key={c.href}>
-                <Link href={c.href} className="tap h-full min-h-20 bg-surface shadow-card rounded-3xl p-4 flex items-center gap-4 hover:bg-segment">
-                  <span className="size-12 shrink-0 rounded-2xl grid place-items-center text-2xl" style={{ background: c.bg }} aria-hidden="true">{c.emoji}</span>
+                <Link href={c.href} className="tap h-full min-h-[4.5rem] shadow-card rounded-3xl p-3 flex items-center gap-3 text-[#111]" style={{ background: c.bg }}>
+                  <span className="size-12 shrink-0 rounded-2xl bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center text-2xl" aria-hidden="true">{c.emoji}</span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-bold leading-snug">{t(c.title)}</span>
-                    <span className="block text-sm text-muted leading-snug">{t(c.text)}</span>
+                    <span className="block font-display font-extrabold leading-snug">{t(c.title)}</span>
+                    <span className="block text-sm font-semibold leading-snug">{t(c.text)}</span>
                   </span>
-                  <Icon name="chevron" className="text-faint shrink-0" />
+                  <span className="size-9 shrink-0 rounded-full bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center" aria-hidden="true"><Icon name="chevron" size={18} stroke={2.6} /></span>
                 </Link>
               </li>
             ))}
@@ -108,39 +111,40 @@ export default function ProfilePage() {
         </>
       )}
 
-      <h2 className="text-sm font-bold text-muted uppercase tracking-wide px-1 mb-2">{t("Preferences")}</h2>
-      <div className="flex flex-col gap-2.5 mb-6">
-        <div className="bg-surface shadow-card rounded-3xl p-4 flex flex-col gap-3"><span className="font-semibold flex items-center gap-2"><Icon name="user" size={18} className="text-brand" />{t("I am a…")}</span><RoleChips /></div>
-        <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="sparkle" size={18} className="text-brand" />{t("Language")}</span><LangSwitch /></div>
-        <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="moon" size={18} className="text-brand" />{t("Appearance")}</span><ThemeSwitch /></div>
-        <div className={row}><span className="font-semibold flex items-center gap-2"><Icon name="pen" size={18} className="text-brand" />{t("Text size")}</span><TextSizeSwitch /></div>
-        <div className="bg-surface shadow-card rounded-3xl p-2">
+      <h2 className="font-display font-extrabold text-lg px-1 mb-2">{t("Preferences")}</h2>
+      <div className="bg-surface shadow-card rounded-3xl px-4 py-1 mb-6">
+        <div className="py-3 border-b-2 border-dashed border-line flex flex-col gap-3"><span className="font-bold flex items-center gap-3"><span className={tile("bg-[#d9c4ff]")} aria-hidden="true">🎓</span>{t("I am a…")}</span><RoleChips /></div>
+        <div className={pref}><span className="font-bold flex items-center gap-3"><span className={tile("bg-[#a8dcff]")} aria-hidden="true">🌐</span>{t("Language")}</span><LangSwitch /></div>
+        <div className={pref}><span className="font-bold flex items-center gap-3"><span className={tile("bg-mustard")} aria-hidden="true">🎨</span>{t("Appearance")}</span><ThemeSwitch /></div>
+        <div className={pref}><span className="font-bold flex items-center gap-3"><span className={tile("bg-mustard font-number")} aria-hidden="true">Aa</span>{t("Text size")}</span><TextSizeSwitch /></div>
+        <div className="py-2 border-b-2 border-dashed border-line">
           <SwitchRow on={plantOn} onChange={(v) => setFlag("mlp-plant", v)} icon="leaf"
             label={<span className="flex flex-col"><span>{t("Growing plant on Home")}</span><span className="text-xs text-muted font-normal">{t("Every ✓ waters it. Turn off for a cleaner Home.")}</span></span>} />
-          <div className="h-2" />
+        </div>
+        <div className="py-2">
           <SwitchRow on={!simple} onChange={(v) => setAppMode(v ? "full" : "simple")} icon="sparkle"
             label={<span className="flex flex-col"><span>{t("Full mode")}</span><span className="text-xs text-muted font-normal">{t("Show all tabs and every option. Off = simple mode.")}</span></span>} />
         </div>
       </div>
 
-      {!simple && <h2 className="text-sm font-bold text-muted uppercase tracking-wide px-1 mb-2">{t("More")}</h2>}
-      {!simple && <ul className="bg-surface shadow-card rounded-3xl overflow-hidden">
-        {LINKS.map((l) => (
-          <li key={l.href} className="border-b border-line last:border-b-0">
-            <Link href={l.href} className="tap flex items-center gap-4 p-4 min-h-16 hover:bg-segment">
-              <span className="size-11 rounded-2xl grid place-items-center shrink-0 bg-brand-soft text-brand"><Icon name={l.icon} size={22} /></span>
+      {!simple && <h2 className="font-display font-extrabold text-lg px-1 mb-2">{t("More")}</h2>}
+      {!simple && <ul className="bg-surface shadow-card rounded-3xl overflow-hidden px-2">
+        {LINKS.map((l, i) => (
+          <li key={l.href} className="border-b-2 border-dashed border-line last:border-b-0">
+            <Link href={l.href} className="tap flex items-center gap-3 px-2 py-3 min-h-16">
+              <span className={tile(["bg-mustard", "bg-[#d9c4ff]", "bg-[#ffab9f]"][i % 3])}><Icon name={l.icon} size={20} /></span>
               <span className="flex-1 min-w-0">
-                <span className="block font-semibold">{t(l.title)}</span>
+                <span className="block font-bold">{t(l.title)}</span>
                 <span className="block text-sm text-muted">{t(l.text)}</span>
               </span>
-              <Icon name="chevron" className="text-faint shrink-0" />
+              {arrow}
             </Link>
           </li>
         ))}
       </ul>}
 
-      <button onClick={signOut} className="tap w-full h-14 rounded-2xl bg-surface shadow-card text-bad font-bold mt-6 flex items-center justify-center gap-2">
-        <Icon name="logout" size={20} />{t("Log out")}
+      <button onClick={signOut} className="tap w-full h-14 rounded-full bg-[#ffab9f] text-[#8a1c12] shadow-card font-display font-extrabold text-lg mt-6 flex items-center justify-center gap-2">
+        <Icon name="logout" size={20} stroke={2.4} />{t("Log out")}
       </button>
     </>
   );

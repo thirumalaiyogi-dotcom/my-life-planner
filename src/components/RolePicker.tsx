@@ -12,7 +12,7 @@ export function RoleChips({ compact = false }: { compact?: boolean }) {
       {ROLES.map(([r, e, l]) => (
         <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => { haptic("select"); setRole(r); }}
           className={`tap min-h-12 px-1 rounded-2xl font-semibold text-sm flex ${compact ? "flex-col" : ""} items-center justify-center gap-1 leading-tight
-            ${role === r ? "bg-brand text-white" : "bg-segment text-ink"}`}>
+            ${role === r ? "bg-mustard text-[#111] font-bold ring-2 ring-[#111]" : "bg-field text-ink ring-2 ring-[color:var(--outline)]"}`}>
           <span aria-hidden="true">{e}</span><span className="min-w-0">{t(l)}</span>
         </button>
       ))}

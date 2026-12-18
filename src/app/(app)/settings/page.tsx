@@ -44,29 +44,29 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title={t("Reminders & account")} back="/profile" />
+      <PageHeader fit title={t("Reminders & account")} back="/profile" />
       <Reminders />
       <Card className="mb-3">
         <form onSubmit={saveName} className="flex flex-col gap-3">
           <p className="text-sm text-muted">{t("Signed in as")} <span className="font-semibold text-ink">{email}</span></p>
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("Your name")}
             <input value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} maxLength={80}
-              className="h-12 rounded-xl border border-line bg-surface px-3 font-normal outline-none focus:border-brand focus:ring-4 focus:ring-brand/15" />
+              className="h-12 rounded-xl px-3 font-normal outline-none focus:ring-4 focus:ring-mustard/50" />
           </label>
-          <button className="tap h-12 rounded-xl bg-brand text-white font-bold">{t(saved ? "Saved ✓" : "Save")}</button>
+          <button className="tap h-12 rounded-full bg-brand font-bold">{t(saved ? "Saved ✓" : "Save")}</button>
         </form>
       </Card>
       <Card className="mb-3">
         <form onSubmit={changePassword} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("New password")}
             <input type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password" className="h-12 rounded-xl border border-line bg-surface px-3 font-normal outline-none focus:border-brand focus:ring-4 focus:ring-brand/15" />
+              autoComplete="new-password" className="h-12 rounded-xl px-3 font-normal outline-none focus:ring-4 focus:ring-mustard/50" />
           </label>
           {pwMsg && <p className="text-sm text-muted">{pwMsg}</p>}
-          <button className="tap h-12 rounded-xl border border-line font-bold">{t("Change password")}</button>
+          <button className="tap h-12 rounded-full bg-field ring-2 ring-[color:var(--outline)] font-bold">{t("Change password")}</button>
         </form>
       </Card>
-      <button onClick={signOut} className="tap w-full h-12 rounded-2xl bg-surface shadow-card text-bad font-bold mt-2">{t("Log out")}</button>
+      <button onClick={signOut} className="tap w-full h-14 rounded-full bg-[#ffab9f] text-[#8a1c12] shadow-card font-display font-extrabold text-lg mt-2">{t("Log out")}</button>
     </>
   );
 }

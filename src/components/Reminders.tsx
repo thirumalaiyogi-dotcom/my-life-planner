@@ -102,7 +102,7 @@ export default function Reminders() {
       </label>
       <input type="time" value={s[timeKey]} disabled={!s[onKey]} aria-label={t(label)}
         onChange={(e) => e.target.value && save({ ...s, [timeKey]: e.target.value })}
-        className="h-12 rounded-xl border border-line px-2 disabled:opacity-40" />
+        className="h-12 rounded-xl px-2 disabled:opacity-40" />
     </div>
   );
 
@@ -113,13 +113,13 @@ export default function Reminders() {
         <p className="text-sm text-muted mt-0.5">{t("Get a gentle nudge to plan your day and finish your habits.")}</p>
       </div>
       {support === "ios-install" ? (
-        <p className="text-sm bg-brand-soft text-brand rounded-xl p-3">{t("On iPhone, first add this app to your Home Screen (Share → Add to Home Screen), then open it from there to turn on reminders.")}</p>
+        <p className="text-sm bg-warn-soft text-ink ring-2 ring-[color:var(--outline)] rounded-xl p-3">{t("On iPhone, first add this app to your Home Screen (Share → Add to Home Screen), then open it from there to turn on reminders.")}</p>
       ) : support === "unsupported" ? (
         <p className="text-sm text-muted">{t("This browser does not support reminders. Try Chrome on Android or a computer.")}</p>
       ) : blocked ? (
         <p className="text-sm text-bad">{t("Notifications are blocked. Allow them for this site in your browser settings, then try again.")}</p>
       ) : !on ? (
-        <button onClick={enable} disabled={busy} className="h-12 rounded-2xl bg-brand text-white font-bold disabled:opacity-60">
+        <button onClick={enable} disabled={busy} className="tap h-12 rounded-full bg-brand font-bold disabled:opacity-60">
           {busy ? t("Please wait…") : t("Turn on reminders")}
         </button>
       ) : (
@@ -128,7 +128,7 @@ export default function Reminders() {
           {row("Morning: plan your day", "morning_on", "morning_time")}
           {row("Evening: habit check-in", "evening_on", "evening_time")}
           <div className="flex gap-2">
-            <button onClick={test} className="h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold text-sm">{t("Send a test")}</button>
+            <button onClick={test} className="tap h-12 px-4 rounded-full bg-field ring-2 ring-[color:var(--outline)] font-bold text-sm">{t("Send a test")}</button>
             <button onClick={disable} disabled={busy} className="h-12 px-3 ml-auto text-sm text-bad font-semibold">{t("Turn off on this device")}</button>
           </div>
         </>
@@ -155,8 +155,8 @@ export function ReminderNudge() {
     setShow(false);
   }
   return (
-    <div className="fade-up mt-3.5 bg-surface rounded-3xl p-4 flex items-center gap-3">
-      <span className="size-12 rounded-2xl bg-warn-soft text-streak grid place-items-center shrink-0" aria-hidden="true">
+    <div className="fade-up mt-3.5 bg-surface shadow-card rounded-3xl p-4 flex items-center gap-3">
+      <span className="size-12 rounded-2xl bg-mustard text-[#111] ring-2 ring-[#111] grid place-items-center shrink-0" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
       </span>
       <div className="flex-1 min-w-0">
@@ -164,7 +164,7 @@ export function ReminderNudge() {
         <p className="text-xs text-muted">{t("Get a reminder each morning and evening.")}</p>
       </div>
       <div className="flex flex-col items-end gap-1">
-        <a href="/settings#reminders" className="tap h-12 px-4 rounded-xl bg-brand text-white text-sm font-bold grid place-items-center">{t("Turn on")}</a>
+        <a href="/settings#reminders" className="tap h-12 px-4 rounded-full bg-brand text-sm font-bold grid place-items-center">{t("Turn on")}</a>
         <button onClick={dismiss} className="text-xs font-semibold text-muted min-h-12 px-2">{t("Not now")}</button>
       </div>
     </div>
