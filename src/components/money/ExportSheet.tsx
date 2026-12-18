@@ -132,7 +132,7 @@ export default function ExportSheet({ period, onClose }: { period: Period; onClo
           <h3 className="font-bold">{t("Monthly report (PDF)")}</h3>
           <div className="flex gap-2">
             <input type="month" value={month} max={todayISO().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label={t("Month")} className={`${field} flex-1`} />
-            <button onClick={pdf} disabled={!!busy} className={`${btn} bg-brand text-white`}>{busy === "pdf" ? t("Preparing…") : t("Save PDF")}</button>
+            <button onClick={pdf} disabled={!!busy} className={`${btn} bg-brand`}>{busy === "pdf" ? t("Preparing…") : t("Save PDF")}</button>
           </div>
         </section>
         <section className="flex flex-col gap-2">

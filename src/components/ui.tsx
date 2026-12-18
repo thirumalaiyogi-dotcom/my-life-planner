@@ -14,8 +14,8 @@ export function Card({ children, className = "", tour }: { children: React.React
 export function ProgressBar({ value, color = "bg-brand", label }: { value: number; color?: string; label: string }) {
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   return (
-    <div className="h-2 rounded-full bg-line overflow-hidden" role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className={`h-2 rounded-full ${color} transition-[width] duration-500`} style={{ width: `${pct}%` }} />
+    <div className="h-3 rounded-full bg-field ring-2 ring-[color:var(--outline)] overflow-hidden" role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div className={`h-full rounded-full ${color} transition-[width] duration-500`} style={{ width: `${pct}%` }} />
     </div>
   );
 }

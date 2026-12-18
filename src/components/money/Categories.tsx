@@ -94,11 +94,11 @@ function CategoryEdit({ cat, onBack }: { cat: Cat; onBack: () => void }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <button type="button" onClick={onBack} className="tap self-start min-h-11 px-1 text-brand font-semibold">‹ {t("All categories")}</button>
+      <button type="button" onClick={onBack} className="tap self-start min-h-11 px-1 font-bold underline underline-offset-4">‹ {t("All categories")}</button>
       <label className={labelCls}>{t("Name")}<input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} className={field} /></label>
       <div className={labelCls}>{t("Icon")}<EmojiGrid value={emoji} onChange={setEmoji} /></div>
       <div className={labelCls}>{t("Colour")}<ColorRow value={color} onChange={setColor} /></div>
-      <button type="button" onClick={save} className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t("Save")}</button>
+      <button type="button" onClick={save} className="tap h-12 rounded-2xl bg-brand font-bold">{t("Save")}</button>
 
       <div className={labelCls}>{t("Subcategories")}
         {subs.length > 0 && (
@@ -114,7 +114,7 @@ function CategoryEdit({ cat, onBack }: { cat: Cat; onBack: () => void }) {
         <div className="flex gap-2">
           <input value={subName} onChange={(e) => setSubName(e.target.value)} maxLength={40} placeholder={t("e.g. Petrol, Bus, Auto")}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSub(); } }} className={`${field} flex-1 min-w-0`} />
-          <button type="button" onClick={addSub} disabled={!subName.trim()} className="tap h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold disabled:opacity-50">{t("Add")}</button>
+          <button type="button" onClick={addSub} disabled={!subName.trim()} className="tap h-12 px-4 rounded-xl bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] font-bold disabled:opacity-50">{t("Add")}</button>
         </div>
       </div>
 
@@ -182,17 +182,17 @@ export default function Categories({ onClose }: { onClose: () => void }) {
             })}
           </ul>
           {adding ? (
-            <form onSubmit={add} className="flex flex-col gap-3 rounded-2xl bg-segment p-3">
+            <form onSubmit={add} className="flex flex-col gap-3 rounded-2xl bg-field shadow-card p-3">
               <label className={labelCls}>{t("New category name")}
                 <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={kind === "expense" ? t("e.g. Petrol, School fees") : t("e.g. Tuition fees, Pension")} className={field} />
               </label>
               <EmojiGrid value={emoji} onChange={setEmoji} />
               <ColorRow value={color} onChange={setColor} />
               {err && <p role="alert" className="text-sm text-bad">{err}</p>}
-              <button disabled={!name.trim()} className="tap h-12 rounded-2xl bg-brand text-white font-bold disabled:opacity-50">{t("Add category")}</button>
+              <button disabled={!name.trim()} className="tap h-12 rounded-2xl bg-brand font-bold disabled:opacity-50">{t("Add category")}</button>
             </form>
           ) : (
-            <button onClick={() => setAdding(true)} className="tap h-12 rounded-2xl border-2 border-dashed border-line text-brand font-bold">＋ {t("New category")}</button>
+            <button onClick={() => setAdding(true)} className="tap h-12 rounded-2xl border-2 border-dashed border-line font-bold underline underline-offset-4">＋ {t("New category")}</button>
           )}
         </div>
       )}

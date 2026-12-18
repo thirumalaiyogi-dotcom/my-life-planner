@@ -34,7 +34,7 @@ export default function EntriesTab({ period, setPeriod, onOpen }: { period: Peri
       .some((v) => v && v.toLowerCase().includes(term))));
   const days = [...new Set(shown.map((x) => x.date))];
   const sum = (k: TxType) => shown.filter((x) => x.type === k).reduce((a, x) => a + x.amount, 0);
-  const chip = (on: boolean) => `tap shrink-0 min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap ${on ? "bg-ink text-canvas" : "bg-surface shadow-card text-muted"}`;
+  const chip = (on: boolean) => `tap shrink-0 min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap ${on ? "bg-mustard text-[#111] font-bold ring-[2.5px] ring-[color:var(--outline)]" : "bg-surface shadow-card text-ink"}`;
   const sel = "h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-2 text-sm";
 
   return (

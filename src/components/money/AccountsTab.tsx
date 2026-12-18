@@ -45,7 +45,7 @@ function AccountSheet({ acc, onClose }: { acc?: Account; onClose: () => void }) 
           <div className="flex flex-wrap gap-2">
             {ACCOUNT_PRESETS.map((p) => (
               <button key={p.name} type="button" onClick={() => { setName(p.name); setKind(p.kind); setEmoji(p.emoji); }}
-                className="tap min-h-11 px-3 rounded-full bg-segment text-sm font-semibold">{p.emoji} {t(p.name)}</button>
+                className="tap min-h-11 px-3 rounded-full bg-field ring-2 ring-[color:var(--outline)]/50 text-sm font-semibold">{p.emoji} {t(p.name)}</button>
             ))}
           </div>
         )}
@@ -59,9 +59,9 @@ function AccountSheet({ acc, onClose }: { acc?: Account; onClose: () => void }) 
         </label>
         <p className="text-xs text-muted">{t("Google Pay, PhonePe and Paytm UPI are ways to pay, not accounts: pick them as the payment method and the money comes from your bank. Add a wallet only if money is stored in it.")}</p>
         {err && <p role="alert" className="text-sm text-bad">{err}</p>}
-        <button className="tap h-12 rounded-2xl bg-brand text-white font-bold">{t("Save")}</button>
+        <button className="tap h-12 rounded-2xl bg-brand font-bold">{t("Save")}</button>
         {acc && (
-          <button type="button" onClick={() => archive(!acc.archived)} className="tap h-12 rounded-2xl bg-segment font-bold">
+          <button type="button" onClick={() => archive(!acc.archived)} className="tap h-12 rounded-full bg-field ring-2 ring-[color:var(--outline)] font-bold">
             {acc.archived ? t("Bring back this account") : t("Archive (hide, keep history)")}
           </button>
         )}
@@ -85,12 +85,12 @@ function AccountDetail({ acc, onClose, onEdit, onOpenTx }: { acc: Account; onClo
   return (
     <Sheet open title={`${acc.emoji} ${acc.name}`} onClose={onClose}>
       <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-2xl bg-segment p-2.5"><p className="text-xs text-muted">{acc.kind === "card" && (b?.balance ?? 0) < 0 ? t("You owe") : t("Balance")}</p><p className="font-extrabold tabular-nums">{inr2(Math.abs(b?.balance ?? acc.opening))}</p></div>
-        <div className="rounded-2xl bg-segment p-2.5"><p className="text-xs text-muted">{t("Money in")}</p><p className="font-bold tabular-nums text-good">{inr2(b?.money_in ?? 0)}</p></div>
-        <div className="rounded-2xl bg-segment p-2.5"><p className="text-xs text-muted">{t("Money out")}</p><p className="font-bold tabular-nums">{inr2(b?.money_out ?? 0)}</p></div>
+        <div className="rounded-2xl bg-field shadow-card p-2.5"><p className="text-xs text-muted">{acc.kind === "card" && (b?.balance ?? 0) < 0 ? t("You owe") : t("Balance")}</p><p className="font-extrabold tabular-nums">{inr2(Math.abs(b?.balance ?? acc.opening))}</p></div>
+        <div className="rounded-2xl bg-field shadow-card p-2.5"><p className="text-xs text-muted">{t("Money in")}</p><p className="font-bold tabular-nums text-good">{inr2(b?.money_in ?? 0)}</p></div>
+        <div className="rounded-2xl bg-field shadow-card p-2.5"><p className="text-xs text-muted">{t("Money out")}</p><p className="font-bold tabular-nums">{inr2(b?.money_out ?? 0)}</p></div>
       </div>
       <p className="text-xs text-muted">{t("Opening balance")}: {inr2(acc.opening)}</p>
-      <button onClick={onEdit} className="tap h-12 rounded-2xl bg-segment font-bold">{t("Edit account")}</button>
+      <button onClick={onEdit} className="tap h-12 rounded-full bg-field ring-2 ring-[color:var(--outline)] font-bold">{t("Edit account")}</button>
       <h3 className="font-bold">{t("History (last 12 months)")}</h3>
       {!list ? <p className="text-sm text-muted">…</p> : list.length === 0 ? <p className="text-sm text-muted">{t("No entries in this account yet.")}</p> : (
         <ul>{list.map((x) => <TxRow key={x.type + x.id} tx={x} onOpen={() => onOpenTx(x)} />)}</ul>
@@ -119,35 +119,33 @@ export default function AccountsTab({ onTransfer, onOpenTx }: { onTransfer: () =
 
   return (
     <div className="flex flex-col gap-3">
-      <section className="rounded-[28px] p-5 text-white bg-gradient-to-br from-hero-a to-hero-b shadow-card">
-        <p className="text-sm text-white/85 font-medium">{t("Total balance")}</p>
-        <p className="text-4xl font-extrabold tracking-tight tabular-nums">{total < 0 ? "−" : ""}{inr2(Math.abs(total))}</p>
-        <p className="text-xs text-white/80 mt-1">{t("All your accounts together. Transfers between them do not change this.")}</p>
+      <section className="rounded-[28px] p-5 text-[#111] bg-[#ffe7a0] shadow-card">
+        <p className="text-sm text-[#111]/75 font-medium">{t("Total balance")}</p>
+        <p className="font-number text-4xl tracking-tight tabular-nums">{total < 0 ? "−" : ""}{inr2(Math.abs(total))}</p>
+        <p className="text-xs text-[#111]/70 mt-1">{t("All your accounts together. Transfers between them do not change this.")}</p>
       </section>
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => setSheet("new")} className="tap h-12 rounded-2xl bg-surface shadow-card font-bold text-sm">＋ {t("Account")}</button>
-        <button onClick={onTransfer} className="tap h-12 rounded-2xl bg-surface shadow-card font-bold text-sm">⇄ {t("Transfer")}</button>
+        <button onClick={() => setSheet("new")} className="tap h-12 rounded-full bg-brand font-bold text-sm">＋ {t("Account")}</button>
+        <button onClick={onTransfer} className="tap h-12 rounded-full bg-surface shadow-card font-bold text-sm">⇄ {t("Transfer")}</button>
       </div>
 
-      <Card className="py-1">
-        <ul>
+      <ul className="flex flex-col gap-3">
           {active.map((a) => {
             const bal = m.balances[a.id]?.balance ?? a.opening;
             return (
               <li key={a.id}>
-                <button onClick={() => setSheet({ view: a })} className="tap w-full flex items-center gap-3 min-h-16 border-b border-line text-left">
-                  <span className="size-11 rounded-2xl bg-segment grid place-items-center text-xl shrink-0" aria-hidden="true">{a.emoji}</span>
+                <button onClick={() => setSheet({ view: a })} className="tap w-full flex items-center gap-3 min-h-16 bg-surface shadow-card rounded-3xl p-3 text-left">
+                  <span className="size-12 rounded-2xl bg-mustard/60 ring-2 ring-[color:var(--outline)] grid place-items-center text-xl shrink-0" aria-hidden="true">{a.emoji}</span>
                   <span className="flex-1 min-w-0"><span className="block font-semibold truncate">{a.name}</span>
                     <span className="block text-xs text-muted">{t(ACCOUNT_KINDS.find(([k]) => k === a.kind)?.[1] ?? "")}</span></span>
-                  <span className={`text-right font-bold tabular-nums ${bal < 0 ? "text-bad" : ""}`}>
+                  <span className={`text-right font-number text-lg tabular-nums ${bal < 0 ? "text-bad" : ""}`}>
                     {a.kind === "card" && bal < 0 ? <><span className="block text-[11px] font-semibold text-muted">{t("You owe")}</span>{inr2(-bal)}</> : `${bal < 0 ? "−" : ""}${inr2(Math.abs(bal))}`}
                   </span>
                 </button>
               </li>
             );
           })}
-        </ul>
-      </Card>
+      </ul>
 
       {m.unlinked > 0 && active.length > 0 && (
         <Card className="flex flex-col gap-2">
@@ -156,7 +154,7 @@ export default function AccountsTab({ onTransfer, onOpenTx }: { onTransfer: () =
             <select value={linkTo} onChange={(e) => setLinkTo(e.target.value)} aria-label={t("Account")} className="h-12 flex-1 min-w-0 rounded-xl border border-line bg-surface px-2">
               {active.map((a) => <option key={a.id} value={a.id}>{a.emoji} {a.name}</option>)}
             </select>
-            <button onClick={linkOld} className="tap h-12 px-4 rounded-xl bg-brand-soft text-brand font-bold">{t("Link them")}</button>
+            <button onClick={linkOld} className="tap h-12 px-4 rounded-xl bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] font-bold">{t("Link them")}</button>
           </div>
         </Card>
       )}
@@ -165,7 +163,7 @@ export default function AccountsTab({ onTransfer, onOpenTx }: { onTransfer: () =
         <details className="rounded-2xl bg-surface shadow-card px-4 py-2">
           <summary className="min-h-11 flex items-center font-semibold text-muted cursor-pointer">{t("Archived accounts")} ({archived.length})</summary>
           <ul>{archived.map((a) => (
-            <li key={a.id}><button onClick={() => setSheet({ edit: a })} className="tap w-full min-h-12 text-left flex justify-between"><span>{a.emoji} {a.name}</span><span className="text-brand text-sm font-semibold">{t("Edit")}</span></button></li>
+            <li key={a.id}><button onClick={() => setSheet({ edit: a })} className="tap w-full min-h-12 text-left flex justify-between"><span>{a.emoji} {a.name}</span><span className="text-sm font-bold underline underline-offset-4">{t("Edit")}</span></button></li>
           ))}</ul>
         </details>
       )}

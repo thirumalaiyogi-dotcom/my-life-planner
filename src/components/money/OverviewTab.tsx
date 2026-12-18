@@ -53,11 +53,11 @@ function Bars({ groups, series, label }: { groups: { label: string; title: strin
           {series.map((s) => <span key={s.name} className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: s.color }} />{s.name}</span>)}
         </div>
       )}
-      <div className="relative h-36 flex items-end gap-[2px] border-b border-line">
+      <div className="relative h-36 flex items-end gap-[3px] border-b-2 border-[color:var(--outline)]">
         {groups.map((g, i) => (
           <div key={i} title={g.title} role="img" aria-label={g.title} className="flex-1 min-w-0 h-full flex items-end justify-center gap-[2px] hover:bg-segment/60 rounded-t">
             {g.values.map((v, j) => (
-              <div key={j} className="flex-1 max-w-4 rounded-t-[4px]" style={{ height: `${v > 0 ? Math.max(2, (v / max) * 100) : 0}%`, background: series[j].color }} />
+              <div key={j} className="flex-1 max-w-4 rounded-t-[4px] ring-[1.5px] ring-[color:var(--outline)]" style={{ height: `${v > 0 ? Math.max(2, (v / max) * 100) : 0}%`, background: series[j].color }} />
             ))}
           </div>
         ))}
@@ -157,16 +157,16 @@ export default function OverviewTab({ period, setPeriod, onOpenTab, onPaid }: {
     <div className="flex flex-col gap-3">
       <PeriodPicker value={period} onChange={setPeriod} />
 
-      <section className="rounded-[28px] p-5 text-white bg-gradient-to-br from-hero-a to-hero-b shadow-card flex flex-col gap-3">
+      <section className="rounded-[28px] p-5 text-[#111] bg-[#ffe7a0] shadow-card flex flex-col gap-3">
         <button onClick={() => onOpenTab("accounts")} className="text-left">
-          <p className="text-sm text-white/85 font-medium">{t("Total balance")}</p>
-          <p className="text-4xl font-extrabold tracking-tight tabular-nums"><CountUp value={total} format={inr} /></p>
-          <p className="text-xs text-white/80">{t("{n} accounts", { n: active.length })} ›</p>
+          <p className="text-sm text-[#111]/75 font-medium">{t("Total balance")}</p>
+          <p className="font-number text-4xl tracking-tight tabular-nums"><CountUp value={total} format={inr} /></p>
+          <p className="text-xs text-[#111]/70">{t("{n} accounts", { n: active.length })} ›</p>
         </button>
         <div className="grid grid-cols-3 gap-2">
           {[[t("Income"), income], [t("Spent"), spent], [saved < 0 ? t("Overspent") : t("Net saved"), Math.abs(saved)]].map(([l, v]) => (
-            <div key={l as string} className="rounded-2xl bg-white/15 px-2.5 py-2 min-w-0">
-              <p className="text-[11px] text-white/85 truncate">{l}</p>
+            <div key={l as string} className="rounded-2xl bg-[#fff8e7] ring-2 ring-[#111] px-2.5 py-2 min-w-0">
+              <p className="text-[11px] text-[#111]/75 truncate">{l}</p>
               <p className="font-extrabold tabular-nums text-[15px] truncate">{list ? inr(v as number) : "…"}</p>
             </div>
           ))}
@@ -175,7 +175,7 @@ export default function OverviewTab({ period, setPeriod, onOpenTab, onPaid }: {
 
       {hasBudgets && (
         <Card className="flex flex-col gap-3">
-          <SectionTitle title={t("Budget this month")} action={<button onClick={() => onOpenTab("plan")} className="text-sm text-brand font-semibold min-h-11 px-1">{t("Edit")}</button>} />
+          <SectionTitle title={t("Budget this month")} action={<button onClick={() => onOpenTab("plan")} className="text-sm font-bold underline underline-offset-4 min-h-11 px-1">{t("Edit")}</button>} />
           {budget > 0 && (
             <div className="flex flex-col gap-1.5">
               <div className="flex justify-between text-sm"><span className="font-semibold">{t("Month")}</span>
@@ -203,13 +203,13 @@ export default function OverviewTab({ period, setPeriod, onOpenTab, onPaid }: {
 
       {bills.length > 0 && (
         <Card>
-          <SectionTitle title={t("Bills & repeating")} action={<button onClick={() => onOpenTab("plan")} className="text-sm text-brand font-semibold min-h-11 px-1">{t("All")}</button>} />
+          <SectionTitle title={t("Bills & repeating")} action={<button onClick={() => onOpenTab("plan")} className="text-sm font-bold underline underline-offset-4 min-h-11 px-1">{t("All")}</button>} />
           <ul>
             {bills.map((s) => {
               const late = s.next_on < today;
               return (
                 <li key={s.id} className="flex items-center gap-3 py-2 border-b border-line last:border-b-0 min-h-14">
-                  <span className="size-10 rounded-2xl bg-segment grid place-items-center text-lg shrink-0" aria-hidden="true">{m.catEmoji(s.kind, s.category)}</span>
+                  <span className="size-10 rounded-2xl bg-mustard/60 ring-2 ring-[color:var(--outline)] grid place-items-center text-lg shrink-0" aria-hidden="true">{m.catEmoji(s.kind, s.category)}</span>
                   <span className="flex-1 min-w-0">
                     <span className="block font-semibold truncate">{s.title}</span>
                     <span className={`block text-xs ${late ? "text-bad font-semibold" : "text-muted"}`}>
@@ -220,7 +220,7 @@ export default function OverviewTab({ period, setPeriod, onOpenTab, onPaid }: {
                   <span className={`font-bold tabular-nums shrink-0 ${s.kind === "income" ? "text-good-ink" : ""}`}>{inr2(s.amount)}</span>
                   {!s.auto && (
                     <button onClick={async () => { const e = await payBill(s); if (!e) { onPaid(t("{x} marked paid", { x: s.title })); m.reload(); } }}
-                      className="tap shrink-0 min-h-11 px-2.5 rounded-xl bg-brand-soft text-brand text-[13px] font-bold">{s.kind === "income" ? t("Got it") : t("Paid")}</button>
+                      className="tap shrink-0 min-h-11 px-2.5 rounded-xl bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] text-[13px] font-bold">{s.kind === "income" ? t("Got it") : t("Paid")}</button>
                   )}
                 </li>
               );
@@ -239,7 +239,7 @@ export default function OverviewTab({ period, setPeriod, onOpenTab, onPaid }: {
                   <span className="font-semibold truncate">{m.catEmoji("expense", c)} {m.catLabel("expense", c)}</span>
                   <span className="tabular-nums shrink-0"><b>{inr(v)}</b> <span className="text-muted">· {Math.round((v / spent) * 100)}%</span></span>
                 </div>
-                <div className="h-2 rounded-full bg-segment overflow-hidden"><div className="h-full rounded-full" style={{ width: `${(v / top[0][1]) * 100}%`, background: m.catColor("expense", c) }} /></div>
+                <div className="h-3 rounded-full bg-field ring-2 ring-[color:var(--outline)] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${(v / top[0][1]) * 100}%`, background: m.catColor("expense", c) }} /></div>
               </li>
             ))}
           </ul>
@@ -247,18 +247,18 @@ export default function OverviewTab({ period, setPeriod, onOpenTab, onPaid }: {
         {list && spent > 0 && daily.length > 1 && (
           <>
             <h3 className="text-sm font-bold text-muted pt-1">{t("Spending")}</h3>
-            <Bars label={t("Spending")} groups={daily} series={[{ name: t("Spent"), color: "var(--chart-out)" }]} />
+            <Bars label={t("Spending")} groups={daily} series={[{ name: t("Spent"), color: "#ff8a7a" }]} />
           </>
         )}
       </Card>
 
       <Card className="flex flex-col gap-2">
         <SectionTitle title={t("Income vs spending · 6 months")} />
-        <Bars label={t("Income vs spending · 6 months")} groups={months} series={[{ name: t("Income"), color: "var(--chart-in)" }, { name: t("Spent"), color: "var(--chart-out)" }]} />
+        <Bars label={t("Income vs spending · 6 months")} groups={months} series={[{ name: t("Income"), color: "#9be27a" }, { name: t("Spent"), color: "#ff8a7a" }]} />
       </Card>
 
       <Card>
-        <SectionTitle title={t("Accounts")} action={<button onClick={() => onOpenTab("accounts")} className="text-sm text-brand font-semibold min-h-11 px-1">{t("All")}</button>} />
+        <SectionTitle title={t("Accounts")} action={<button onClick={() => onOpenTab("accounts")} className="text-sm font-bold underline underline-offset-4 min-h-11 px-1">{t("All")}</button>} />
         <ul>
           {active.slice(0, 5).map((a) => {
             const b = m.balances[a.id]?.balance ?? a.opening;
