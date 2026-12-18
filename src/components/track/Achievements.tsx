@@ -11,37 +11,34 @@ import { useToast } from "@/components/Toast";
 import { t } from "@/lib/t";
 
 const SEEN = "mlp-badges";
+const HEX = "50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5";
 const H_COLS = ["log_date", ...METRICS.filter((m) => m.table === "health_logs").map((m) => m.field)].join(",");
 const G_COLS = ["log_date", "gratitude", ...METRICS.filter((m) => m.table === "growth_logs").map((m) => m.field)].join(",");
 
 /** A round medal: metal colours by level, the badge's emoji in the middle; grey with a progress ring while locked. */
 export function Medal({ emoji, level, pct = 0, size = 64, fresh = false }: { emoji: string; level: number; pct?: number; size?: number; fresh?: boolean }) {
   const metal = LEVEL_METAL[level];
-  const r = 46, c = 2 * Math.PI * r;
   return (
     <span className={`relative inline-grid place-items-center shrink-0 ${fresh ? "medal-new" : ""}`} style={{ width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 100 100" className="absolute inset-0 size-full">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible">
         {metal ? (
           <>
             <defs>
               <linearGradient id={`m${level}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={metal.from} /><stop offset="1" stopColor={metal.to} /></linearGradient>
             </defs>
-            <circle cx="50" cy="50" r="48" fill={`url(#m${level})`} />
-            <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="2" />
-            <circle cx="50" cy="50" r="36" fill="rgba(255,255,255,.22)" />
+            <polygon points={HEX} fill="var(--hard)" transform="translate(4 4)" />
+            <polygon points={HEX} fill={`url(#m${level})`} stroke="var(--outline)" strokeWidth="5" strokeLinejoin="round" />
+            <polygon points={HEX} fill="rgba(255,255,255,.22)" transform="translate(50 50) scale(.72) translate(-50 -50)" />
           </>
         ) : (
           <>
-            <circle cx="50" cy="50" r="48" fill="var(--segment)" />
-            <circle cx="50" cy="50" r={r} fill="none" stroke="color-mix(in srgb, var(--ink) 8%, transparent)" strokeWidth="4" />
-            {pct > 0 && <circle cx="50" cy="50" r={r} fill="none" stroke="var(--brand)" strokeWidth="4" strokeLinecap="round"
-              strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 50 50)" />}
+            <polygon points={HEX} fill="var(--field)" stroke="var(--outline)" strokeWidth="4" strokeDasharray="7 6" strokeLinejoin="round" />
+            {pct > 0 && <polygon points={HEX} fill="none" stroke="var(--good)" strokeWidth="5" strokeLinejoin="round" pathLength={100} strokeDasharray={`${pct} 100`} />}
           </>
         )}
       </svg>
-      {metal && <span className="absolute inset-0 rounded-full overflow-hidden"><span className="medal-shine" /></span>}
-      <span className={`relative leading-none ${metal ? "" : "grayscale opacity-40"}`} style={{ fontSize: size * 0.4 }}>{emoji}</span>
-      {!metal && <span className="absolute -bottom-0.5 -right-0.5 size-5 rounded-full bg-surface shadow-card grid place-items-center text-[10px]">🔒</span>}
+            <span className={`relative leading-none ${metal ? "" : "grayscale opacity-40"}`} style={{ fontSize: size * 0.4 }}>{emoji}</span>
+      {!metal && <span className="absolute -bottom-0.5 -right-0.5 size-5 rounded-full bg-mustard ring-2 ring-[color:var(--outline)] grid place-items-center text-[10px]">🔒</span>}
     </span>
   );
 }
@@ -49,18 +46,18 @@ export function Medal({ emoji, level, pct = 0, size = 64, fresh = false }: { emo
 /** Grade chip: metal medal + name + %. */
 function GradeCell({ label, pct }: { label: string; pct: number | null }) {
   if (pct === null) return (
-    <div className="rounded-2xl bg-segment p-3 flex flex-col gap-1 min-w-0"><p className="text-xs text-muted font-semibold">{label}</p><p className="text-sm text-muted">{t("No logs yet")}</p></div>
+    <div className="rounded-2xl bg-segment ring-2 ring-[color:var(--outline)]/40 p-3 flex flex-col gap-1 min-w-0"><p className="text-xs text-muted font-semibold">{label}</p><p className="text-sm text-muted">{t("No logs yet")}</p></div>
   );
   const g = gradeOf(pct), n = nextGrade(pct);
   return (
-    <div className="rounded-2xl p-3 flex flex-col gap-1.5 min-w-0" style={{ background: `color-mix(in srgb, ${g.to} 14%, var(--surface))` }}>
+    <div className="rounded-2xl p-3 flex flex-col gap-1.5 min-w-0 ring-[2.5px] ring-[color:var(--outline)] shadow-[3px_3px_0_var(--hard)]" style={{ background: `color-mix(in srgb, ${g.to} 22%, var(--surface))` }}>
       <p className="text-xs text-muted font-semibold">{label}</p>
       <div className="flex items-center gap-2">
-        <span className="size-9 rounded-full grid place-items-center text-lg shrink-0 shadow-card" style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})` }} aria-hidden="true">{g.emoji}</span>
+        <span className="size-9 rounded-full grid place-items-center text-lg shrink-0 ring-2 ring-[color:var(--outline)]" style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})` }} aria-hidden="true">{g.emoji}</span>
         <span className="min-w-0"><span className="block text-sm font-extrabold leading-tight [overflow-wrap:anywhere]" style={{ color: `color-mix(in srgb, ${g.ink} 70%, var(--ink))` }}>{t(g.label)}</span>
           <span className="block text-sm font-bold tabular-nums">{pct}%</span></span>
       </div>
-      <div className="h-1.5 rounded-full bg-[color-mix(in_srgb,var(--ink)_8%,transparent)] overflow-hidden">
+      <div className="h-2.5 rounded-full bg-field ring-2 ring-[color:var(--outline)] overflow-hidden">
         <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${g.from}, ${g.to})` }} />
       </div>
       <p className="text-[11px] text-muted leading-tight">{n ? t("{n}% more for {g}", { n: n.min - pct, g: t(n.label) }) : t("Top grade!")}</p>
@@ -162,19 +159,19 @@ export default function Achievements({ goal, version }: { goal: (m: Metric) => n
       <Card className="mb-5 flex flex-col gap-3">
         <SectionTitle title={t("Badge collection")} count={`${earned}/${total}`} />
         {next && (
-          <button onClick={() => setOpen(next)} className="tap flex items-center gap-3 rounded-2xl bg-brand-soft p-3 text-left">
+          <button onClick={() => setOpen(next)} className="tap flex items-center gap-3 rounded-2xl bg-mustard text-[#111] ring-[2.5px] ring-[color:var(--outline)] shadow-[4px_4px_0_var(--hard)] p-3 text-left">
             <Medal emoji={next.badge.emoji} level={0} pct={next.pct} size={52} />
             <span className="flex-1 min-w-0">
-              <span className="block text-xs font-bold text-brand uppercase tracking-wide">{t("Next badge")}</span>
+              <span className="block text-xs font-bold uppercase tracking-wide">{t("Next badge")}</span>
               <span className="block font-bold truncate">{t(next.badge.label)} · {t(LEVELS[next.level + 1])}</span>
               <span className="block text-xs text-muted">{t("{a} of {b} {u}", { a: next.count.toLocaleString("en-IN"), b: next.next!.toLocaleString("en-IN"), u: t(next.badge.unit) })} · {t("{n} to go", { n: (next.next! - next.count).toLocaleString("en-IN") })}</span>
             </span>
           </button>
         )}
-        <div role="tablist" aria-label={t("Badge collection")} className="grid grid-cols-2 bg-segment rounded-2xl p-1">
+        <div role="tablist" aria-label={t("Badge collection")} className="grid grid-cols-2 bg-surface shadow-card rounded-full p-1">
           {(["health", "growth"] as const).map((a) => (
             <button key={a} role="tab" aria-selected={area === a} onClick={() => setArea(a)}
-              className={`tap min-h-11 rounded-xl text-sm px-1 leading-tight ${area === a ? "bg-surface font-bold text-ink shadow-card" : "text-muted font-semibold"}`}>
+              className={`tap min-h-11 rounded-full text-sm px-1 leading-tight ${area === a ? "bg-mustard font-bold text-[#111] ring-2 ring-[#111]" : "font-semibold"}`}>
               {a === "health" ? `❤️ ${t("Health")}` : `🌱 ${t("Growth")}`} <span className="text-xs text-muted font-semibold tabular-nums">{states.filter((s) => s.badge.area === a && s.level > 0).length}/6</span>
             </button>
           ))}

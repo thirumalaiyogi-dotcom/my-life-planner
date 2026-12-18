@@ -43,7 +43,7 @@ export default function HealthPage() {
 
   return (
     <>
-      <PageHeader title={t("Habits")} />
+      <PageHeader avatar title={t("Habits")} />
       <SubTabs label={t("Habits")} current="/track" items={[["/habits", t("Daily habits")], ["/track", t("Health & growth")]]} />
       <div className="mb-3">
         <DayStepper label={isToday ? t("Today") : formatLong(date)} onPrev={() => setDate((d) => addDays(d, -1))} onNext={() => setDate((d) => addDays(d, 1))} nextDisabled={isToday}
@@ -62,7 +62,7 @@ export default function HealthPage() {
       {(["health_logs", "growth_logs"] as const).map((table) => (
         <section key={table} className="mb-5">
           <SectionTitle icon={table === "health_logs" ? "pulse" : "leaf"} title={table === "health_logs" ? t("Health") : t("Growth")} />
-          <div className="stagger grid grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="stagger grid grid-cols-2 lg:grid-cols-3 gap-3">
             {metrics(table).map((m) => (
               <RingTile key={m.key} m={m} value={value(m)} goal={goal(m)} onOpen={() => setOpen(m)} />
             ))}
@@ -71,16 +71,16 @@ export default function HealthPage() {
       ))}
 
       <Card className="mb-5 flex flex-col gap-2">
-        <label htmlFor="gratitude" className="card-title"><span className="size-7 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name="hands" size={16} stroke={2.2} /></span>{t("Gratitude journal")}</label>
+        <label htmlFor="gratitude" className="card-title"><span className="size-7 rounded-lg bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] grid place-items-center"><Icon name="hands" size={16} stroke={2.2} /></span>{t("Gratitude journal")}</label>
         <textarea id="gratitude" rows={2} defaultValue={gratitude} key={`g-${date}-${growth.loading}`} placeholder={t("3 things I'm grateful for today…")}
           onBlur={(e) => { if (e.target.value !== gratitude) growth.change({ gratitude: e.target.value }).then(() => setVersion((v) => v + 1)); }}
-          className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
+          className="w-full rounded-2xl p-3 resize-y" />
         {reflect || reflection ? (
           <>
-            <label htmlFor="reflection" className="card-title mt-2"><span className="size-7 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name="pen" size={16} stroke={2.2} /></span>{t("Daily reflection")}</label>
+            <label htmlFor="reflection" className="card-title mt-2"><span className="size-7 rounded-lg bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] grid place-items-center"><Icon name="pen" size={16} stroke={2.2} /></span>{t("Daily reflection")}</label>
             <textarea id="reflection" rows={2} defaultValue={reflection} key={`r-${date}-${growth.loading}`} placeholder={t("What went well? What can I improve tomorrow?")}
               onBlur={(e) => e.target.value !== reflection && growth.change({ reflection: e.target.value })}
-              className="w-full rounded-xl border border-line bg-surface p-3 resize-y outline-none focus:border-brand" />
+              className="w-full rounded-2xl p-3 resize-y" />
           </>
         ) : (
           <button onClick={() => setReflect(true)} className="self-start text-sm text-brand font-semibold min-h-12">+ {t("Daily reflection")}</button>
