@@ -45,13 +45,15 @@ export default function ProfilePage() {
   const { goals } = useGoals();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const s = createClient();
     s.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       setEmail(data.user.email ?? "");
-      const { data: p } = await s.from("profiles").select("full_name").eq("id", data.user.id).maybeSingle();
+      const { data: p } = await s.from("profiles").select("full_name,is_admin").eq("id", data.user.id).maybeSingle();
+      setIsAdmin(!!p?.is_admin);
       setName(p?.full_name || data.user.email?.split("@")[0] || "");
     });
   }, []);
@@ -93,6 +95,17 @@ export default function ProfilePage() {
           </div>
         ))}
       </dl>
+
+      {isAdmin && (
+        <Link href="/admin" className="tap mb-4 bg-[#a8dcff] text-[#111] shadow-card rounded-3xl p-4 flex items-center gap-3">
+          <span className="size-12 shrink-0 rounded-2xl bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center text-2xl" aria-hidden="true">📊</span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-display font-extrabold leading-snug">{t("Admin")}</span>
+            <span className="block text-sm font-semibold leading-snug">{t("Users, payments, money in")}</span>
+          </span>
+          <span className="size-9 shrink-0 rounded-full bg-[#fffaf0] ring-2 ring-[#111] grid place-items-center" aria-hidden="true"><Icon name="chevron" size={18} stroke={2.6} /></span>
+        </Link>
+      )}
 
       {!pro && (
         <Link href="/unlock?from=profile" className="tap mb-6 bg-mustard text-[#111] shadow-card rounded-3xl p-4 flex items-center gap-3">
