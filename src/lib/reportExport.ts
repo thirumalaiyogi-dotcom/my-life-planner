@@ -14,9 +14,16 @@ export type ReportSection =
 export type ReportDoc = { app: string; title: string; period: string; footer: string; sections: ReportSection[] };
 
 // Always the light palette, so a saved report looks the same whatever theme the phone uses.
-const C = { bg: "#F5F5F7", card: "#FFFFFF", ink: "#1D1D1F", muted: "#6E6E73", line: "#E8E8ED", soft: "#EDEDF0", brand: "#4F46E5", brandSoft: "#E9E8FD", check: "#C7C7CC" };
+// Neo Brutalism: mustard page, cream cards, thick black outlines and hard shadows.
+const C = { bg: "#FFC93C", card: "#FFF8E7", ink: "#111111", muted: "#4A4A4A", line: "#111111", soft: "#FFFFFF", brand: "#7CC8FF", brandSoft: "#FFE7A0", check: "#FFFFFF", dot: "#E0A800" };
 const W = 1080, PAD = 56, CARD_PAD = 40, GAP = 28;
 const INNER = W - PAD * 2 - CARD_PAD * 2;
+
+/** The bold number font (Archivo Black) the app uses, read from its CSS variable. */
+function numberFamily() {
+  if (typeof document === "undefined") return "sans-serif";
+  return getComputedStyle(document.documentElement).getPropertyValue("--font-number").trim() || fontFamily();
+}
 
 function fontFamily() {
   if (typeof document === "undefined") return "sans-serif";
@@ -49,6 +56,23 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   ctx.fill();
 }
 
+/** Outlined box with a hard offset shadow, the app's card look. */
+function box(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, lw = 4, off = 8) {
+  if (off) rr(ctx, x + off, y + off, w, h, r, "#111111");
+  rr(ctx, x, y, w, h, r, fill);
+  ctx.lineWidth = lw; ctx.strokeStyle = "#111111";
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  ctx.stroke();
+}
+
+/** Mustard page with a soft dot grid. */
+function dots(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = C.dot;
+  for (let y = 24; y < h; y += 36) for (let x = 24; x < w; x += 36) { ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill(); }
+}
+
 /** Lays out (and, when `draw` is true, paints) the report. Returns the height used. */
 function layout(ctx: CanvasRenderingContext2D, doc: ReportDoc, draw: boolean) {
   const ff = fontFamily();
@@ -61,15 +85,15 @@ function layout(ctx: CanvasRenderingContext2D, doc: ReportDoc, draw: boolean) {
   // Header band
   const headH = 250;
   if (draw) {
-    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, ctx.canvas.height);
-    ctx.fillStyle = C.brand; ctx.fillRect(0, 0, W, headH);
+    dots(ctx, W, ctx.canvas.height);
+    box(ctx, PAD, 36, W - PAD * 2, headH - 50, 32, C.card);
   }
-  font(26, 600); text(doc.app.toUpperCase(), PAD, 78, "rgba(255,255,255,0.75)");
-  font(56, 800); text(fit(ctx, doc.title, W - PAD * 2), PAD, 150, "#FFFFFF");
-  font(32, 500); text(fit(ctx, doc.period, W - PAD * 2), PAD, 204, "rgba(255,255,255,0.9)");
+  font(26, 700); text(doc.app.toUpperCase(), PAD + CARD_PAD, 96, C.muted);
+  font(56, 800); text(fit(ctx, doc.title, W - PAD * 2 - CARD_PAD * 2), PAD + CARD_PAD, 160, C.ink);
+  font(32, 600); text(fit(ctx, doc.period, W - PAD * 2 - CARD_PAD * 2), PAD + CARD_PAD, 208, C.ink);
 
   let y = headH + 40;
-  const card = (h: number) => { if (draw) rr(ctx, PAD, y, W - PAD * 2, h, 32, C.card); };
+  const card = (h: number) => { if (draw) box(ctx, PAD, y, W - PAD * 2, h, 32, C.card); };
   const x0 = PAD + CARD_PAD;
   const title = (s: string, top: number, right?: string) => {
     font(34, 700); text(fit(ctx, s, INNER - (right ? 260 : 0)), x0, top + 34, C.ink);
@@ -80,11 +104,12 @@ function layout(ctx: CanvasRenderingContext2D, doc: ReportDoc, draw: boolean) {
     if (s.type === "tiles") {
       const cols = 2, tileGap = 20, tw = (W - PAD * 2 - tileGap) / cols, th = 168;
       const rows = Math.ceil(s.items.length / cols);
+      const TILE = ["#FF8A7A", "#9BE27A", "#A8DCFF", "#D9C4FF"];
       s.items.forEach((it, i) => {
         const tx = PAD + (i % cols) * (tw + tileGap), ty = y + Math.floor(i / cols) * (th + tileGap);
-        if (draw) rr(ctx, tx, ty, tw, th, 28, C.card);
-        font(52, 800); text(fit(ctx, it.value, tw - 64), tx + 32, ty + 80, it.color ?? C.ink);
-        font(26, 500); text(fit(ctx, it.label, tw - 64), tx + 32, ty + 130, C.muted);
+        if (draw) box(ctx, tx, ty, tw - 8, th - 8, 28, TILE[i % TILE.length]);
+        ctx.font = `400 52px ${numberFamily()}`; text(fit(ctx, it.value, tw - 72), tx + 32, ty + 80, C.ink);
+        font(26, 700); text(fit(ctx, it.label, tw - 72), tx + 32, ty + 126, C.ink);
       });
       y += rows * th + (rows - 1) * tileGap + GAP;
     } else if (s.type === "chart") {
@@ -98,15 +123,15 @@ function layout(ctx: CanvasRenderingContext2D, doc: ReportDoc, draw: boolean) {
       s.bars.forEach((b, i) => {
         const bx = x0 + i * slot + (slot - bw) / 2;
         const hd = (b.done / max) * chartH, hp = (b.pending / max) * chartH;
-        if (draw && hp > 0) rr(ctx, bx, base - hd - hp, bw, hp, Math.min(10, bw / 2), C.check);
-        if (draw && hd > 0) rr(ctx, bx, base - hd, bw, hd, Math.min(10, bw / 2), C.brand);
+        if (draw && hp > 0) box(ctx, bx, base - hd - hp, bw, hp, Math.min(10, bw / 2), C.check, 3, 0);
+        if (draw && hd > 0) box(ctx, bx, base - hd, bw, hd, Math.min(10, bw / 2), C.brand, 3, 0);
         if (i % s.showEvery === 0) { font(22, 500); text(b.label, bx + bw / 2, base + 34, C.muted, "center"); }
       });
       const ly = base + 76;
-      if (draw) { rr(ctx, x0, ly - 18, 20, 20, 6, C.brand); }
+      if (draw) { box(ctx, x0, ly - 18, 20, 20, 6, C.brand, 2, 0); }
       font(24, 500); text(s.legend[0], x0 + 30, ly, C.muted);
       const lw = ctx.measureText(s.legend[0]).width;
-      if (draw) { rr(ctx, x0 + 60 + lw, ly - 18, 20, 20, 6, C.check); }
+      if (draw) { box(ctx, x0 + 60 + lw, ly - 18, 20, 20, 6, C.check, 2, 0); }
       text(s.legend[1], x0 + 90 + lw, ly, C.muted);
       y += h + GAP;
     } else if (s.type === "rows") {
@@ -121,7 +146,7 @@ function layout(ctx: CanvasRenderingContext2D, doc: ReportDoc, draw: boolean) {
         font(28, 600); const right = r.right; const rw = ctx.measureText(right).width;
         text(right, x0 + INNER, ry + 40, C.ink, "right");
         font(28, 500); text(fit(ctx, r.label, INNER - rw - 24), x0, ry + 40, C.ink);
-        if (draw) { rr(ctx, x0, ry + 56, INNER, 12, 6, C.soft); if (r.pct > 0) rr(ctx, x0, ry + 56, Math.max(12, (INNER * Math.min(100, r.pct)) / 100), 12, 6, r.color); }
+        if (draw) { box(ctx, x0, ry + 54, INNER, 16, 8, C.soft, 3, 0); if (r.pct > 0) box(ctx, x0, ry + 54, Math.max(16, (INNER * Math.min(100, r.pct)) / 100), 16, 8, r.color, 3, 0); }
       });
       y += h + GAP;
     } else if (s.type === "grid") {
@@ -135,7 +160,7 @@ function layout(ctx: CanvasRenderingContext2D, doc: ReportDoc, draw: boolean) {
       if (!s.items.length) { font(28, 400); text(s.empty, x0, top + 96, C.muted); }
       s.items.forEach((it, i) => {
         const gx = x0 + (i % cols) * (gw + gGap), gy = top + 60 + Math.floor(i / cols) * (gh + gGap);
-        if (draw) rr(ctx, gx, gy, gw, gh, 22, C.bg);
+        if (draw) box(ctx, gx, gy, gw, gh, 22, C.soft, 3, 0);
         font(36, 800); text(fit(ctx, it.value, gw - 48), gx + 24, gy + 52, C.ink);
         font(23, 500); text(fit(ctx, it.label, gw - 48), gx + 24, gy + 90, C.muted);
       });
@@ -154,7 +179,7 @@ function layout(ctx: CanvasRenderingContext2D, doc: ReportDoc, draw: boolean) {
     }
   }
 
-  font(22, 500); text(doc.footer, W / 2, y + 30, C.muted, "center");
+  font(22, 700); text(doc.footer, W / 2, y + 30, C.ink, "center");
   return y + 70;
 }
 
@@ -244,90 +269,96 @@ export type StoryDoc = {
 };
 
 const SW = 1080, SH = 1920;
-const STICKER_COLORS = ["#FFFFFF", "#D9F99D", "#FDE68A", "#FBCFE8"];
+const STICKER_COLORS = ["#FF8A7A", "#9BE27A", "#A8DCFF", "#D9C4FF"];
+
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement | null>((res) => {
+    const img = new Image();
+    img.onload = () => res(img); img.onerror = () => res(null);
+    img.src = src;
+  });
+}
 
 export async function renderStory(s: StoryDoc) {
   if (document.fonts?.ready) await document.fonts.ready;
-  const ff = fontFamily();
+  const ff = fontFamily(), nf = numberFamily();
+  const art = await loadImage(s.score >= 40 ? "/art/arun-fist.webp" : "/art/priya-coffee.webp");
   const canvas = document.createElement("canvas");
   canvas.width = SW; canvas.height = SH;
   const ctx = canvas.getContext("2d")!;
   const font = (size: number, weight = 800) => { ctx.font = `${weight} ${size}px ${ff}`; };
+  const num = (size: number) => { ctx.font = `400 ${size}px ${nf}`; };
 
-  // Background: bold gradient + soft glowing blobs.
-  const g = ctx.createLinearGradient(0, 0, SW, SH);
-  g.addColorStop(0, "#4F46E5"); g.addColorStop(0.55, "#9333EA"); g.addColorStop(1, "#EC4899");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
-  const blob = (x: number, y: number, r: number, c: string) => {
-    const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
-    rg.addColorStop(0, c); rg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = rg; ctx.fillRect(0, 0, SW, SH);
+  // Mustard dotted page, a few confetti shapes, one big cream card.
+  dots(ctx, SW, SH);
+  const tri = (x: number, y: number, r: number, rot: number, c: string) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.9, r * 0.6); ctx.lineTo(-r * 0.9, r * 0.6); ctx.closePath();
+    ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#111"; ctx.stroke(); ctx.restore();
   };
-  blob(920, 260, 520, "rgba(217,249,157,0.55)");
-  blob(80, 1500, 620, "rgba(251,146,60,0.45)");
-  blob(980, 1700, 420, "rgba(56,189,248,0.35)");
-  // Sparkles
-  ctx.fillStyle = "rgba(255,255,255,0.9)";
-  const star = (x: number, y: number, r: number) => {
-    ctx.beginPath();
-    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
-    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
-  };
-  star(150, 560, 26); star(950, 640, 18); star(880, 1180, 30); star(200, 1080, 14);
+  tri(90, 120, 38, -0.4, "#4CC35A"); tri(990, 110, 40, 0.5, "#B18CFF"); tri(60, 1500, 34, 0.9, "#3B9EFF"); tri(1010, 1380, 36, -0.3, "#FF6B5E");
+  const CX = 70, CW = SW - 140;
+  font(84, 900);
+  const lines = wrap(ctx, s.headline, CW - 112).slice(0, 3);
+  const n = Math.min(4, s.stickers.length);
+  // Card height: header 250 + headline + ring block 470 + stickers + padding; centred above the footer.
+  const CH = 250 + (lines.length - 1) * 96 + 470 + (n ? Math.ceil(n / 2) * 224 : 0) + 40;
+  const CY = Math.max(170, (SH - 260 - CH) / 2 + 40);
+  box(ctx, CX, CY, CW, CH, 56, "#FFF8E7", 7, 16);
 
-  // Top row: app tag pill + date sticker
-  font(30, 700);
-  const tagW = ctx.measureText(s.tag).width + 56;
-  rr(ctx, 64, 90, tagW, 70, 35, "rgba(255,255,255,0.18)");
-  ctx.fillStyle = "#FFFFFF"; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillText(s.tag, 92, 126);
-  ctx.save(); ctx.translate(SW - 150, 140); ctx.rotate(0.12);
-  rr(ctx, -92, -62, 184, 124, 28, "#D9F99D");
-  font(46, 900); ctx.fillStyle = "#1D1D1F"; ctx.textAlign = "center"; ctx.fillText(s.date, 0, 4);
+  // Kicker pill + date sticker
+  ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  font(32, 800);
+  const kw = ctx.measureText(s.kicker).width + 56;
+  box(ctx, CX + 56, CY + 56, kw, 70, 35, "#FFC93C", 4, 0);
+  ctx.fillStyle = "#111"; ctx.fillText(s.kicker, CX + 84, CY + 92);
+  ctx.save(); ctx.translate(CX + CW - 130, CY + 90); ctx.rotate(0.1);
+  box(ctx, -88, -50, 176, 100, 22, "#9BE27A", 4, 6);
+  num(44); ctx.fillStyle = "#111"; ctx.textAlign = "center"; ctx.fillText(s.date, 0, 4);
   ctx.restore();
 
-  // Kicker + headline
+  // Headline
   ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-  font(34, 800); ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.fillText(s.kicker, 64, 280);
-  font(92, 900);
-  const lines = wrap(ctx, s.headline, SW - 128).slice(0, 3);
-  ctx.fillStyle = "#FFFFFF";
-  lines.forEach((l, i) => ctx.fillText(l, 64, 384 + i * 104));
-  let y = 384 + (lines.length - 1) * 104;
+  font(84, 900);
+  ctx.fillStyle = "#111";
+  lines.forEach((l, i) => ctx.fillText(l, CX + 56, CY + 250 + i * 96));
+  let y = CY + 250 + (lines.length - 1) * 96;
+  ctx.lineCap = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#FFC93C";
+  ctx.beginPath(); ctx.moveTo(CX + 60, y + 40); ctx.quadraticCurveTo(CX + 300, y + 24, CX + 520, y + 36); ctx.stroke();
 
-  // Score ring
-  const cx = SW / 2, cy = y + 330, R = 210;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 44;
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = "#D9F99D";
+  // Score ring (left) + character (right)
+  const R = 170, cx = CX + 56 + R + 20, cy = y + 90 + R + 20;
+  ctx.lineCap = "butt";
+  ctx.lineWidth = 62; ctx.strokeStyle = "#111"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 48; ctx.strokeStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = s.score >= 70 ? "#4CC35A" : "#FFC93C";
   ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * Math.max(0.001, Math.min(100, s.score))) / 100); ctx.stroke();
-  ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
-  font(150, 900); ctx.textBaseline = "middle"; ctx.fillText(`${Math.round(s.score)}%`, cx, cy - 10);
-  font(32, 700); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillText(s.scoreLabel, cx, cy + 92);
-  y = cy + R + 90;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#111";
+  num(104); ctx.fillText(fit(ctx, `${Math.round(s.score)}%`, R * 1.6), cx, cy - 12);
+  font(22, 800); ctx.fillText(fit(ctx, s.scoreLabel, R * 1.45), cx, cy + 62);
+  if (art) {
+    const aw = 400, ah = (art.height / art.width) * aw;
+    ctx.drawImage(art, CX + CW - aw - 20, cy + R + 40 - ah, aw, ah);
+  }
+  y = cy + R + 80;
 
-  // Stickers: 2 columns, slightly tilted like real stickers.
-  const cols = 2, gap = 36, w = (SW - 128 - gap) / cols, h = 200;
+  // Stickers: 2 × 2 outlined tiles with hard shadows.
+  const cols = 2, gap = 34, w = (CW - 112 - gap) / cols, h = 190;
   s.stickers.slice(0, 4).forEach((st, i) => {
-    const x = 64 + (i % cols) * (w + gap), sy = y + Math.floor(i / cols) * (h + gap);
-    ctx.save();
-    ctx.translate(x + w / 2, sy + h / 2); ctx.rotate(i % 2 ? 0.035 : -0.035);
-    ctx.shadowColor = "rgba(0,0,0,0.18)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
-    rr(ctx, -w / 2, -h / 2, w, h, 40, STICKER_COLORS[i % STICKER_COLORS.length]);
-    ctx.shadowColor = "transparent";
-    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#1D1D1F";
-    font(56, 400); ctx.fillText(st.emoji, -w / 2 + 34, -h / 2 + 82);
-    font(64, 900); ctx.fillText(fit(ctx, st.value, w - 150), -w / 2 + 112, -h / 2 + 86);
-    font(30, 700); ctx.fillStyle = "#3A3A40"; ctx.fillText(fit(ctx, st.label, w - 68), -w / 2 + 34, -h / 2 + 152);
-    ctx.restore();
+    const x = CX + 56 + (i % cols) * (w + gap), sy = y + Math.floor(i / cols) * (h + gap);
+    box(ctx, x, sy, w - 8, h - 8, 34, STICKER_COLORS[i % STICKER_COLORS.length], 5, 8);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#111";
+    font(56, 400); ctx.fillText(st.emoji, x + 28, sy + 84);
+    num(58); ctx.fillText(fit(ctx, st.value, w - 150), x + 108, sy + 86);
+    font(30, 800); ctx.fillText(fit(ctx, st.label, w - 64), x + 28, sy + 148);
   });
 
-  // Footer pill + hashtag
+  // Footer: app name pill + hashtag
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  font(30, 800);
-  const fw = ctx.measureText(s.footer).width + 72;
-  rr(ctx, (SW - fw) / 2, SH - 210, fw, 76, 38, "#1D1D1F");
-  ctx.fillStyle = "#D9F99D"; ctx.fillText(s.footer, SW / 2, SH - 171);
-  font(30, 700); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillText(s.hashtag, SW / 2, SH - 90);
+  font(34, 900);
+  const fw = ctx.measureText(s.tag).width + 96;
+  box(ctx, (SW - fw) / 2, SH - 220, fw, 84, 42, "#FFF8E7", 5, 8);
+  ctx.fillStyle = "#111"; ctx.fillText(s.tag, SW / 2, SH - 177);
+  font(30, 800); ctx.fillText(`${s.footer}  ${s.hashtag}`, SW / 2, SH - 80);
   return canvas;
 }

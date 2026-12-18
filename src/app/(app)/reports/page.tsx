@@ -301,7 +301,7 @@ function buildDoc(mode: Mode, period: string, r: R): ReportDoc {
     sections.push({ type: "chart", title: t("Tasks completed"), bars: r.chart.map((c) => ({ label: c.day, done: c.Done, pending: c.Pending })), legend: [t("Done"), t("Pending")], showEvery: mode === "month" ? 5 : 1 });
   }
   sections.push({ type: "rows", title: t("Habit completion"), empty: t("No habits yet."),
-    rows: r.habitRows.map((h) => ({ label: h.name, right: mode === "day" ? (h.due ? (h.pct >= 100 ? "✓" : "–") : t("Rest day")) : `${h.pct}%`, pct: h.pct, color: h.pct >= 80 ? "#34C759" : "#4F46E5" })) });
+    rows: r.habitRows.map((h) => ({ label: h.name, right: mode === "day" ? (h.due ? (h.pct >= 100 ? "✓" : "–") : t("Rest day")) : `${h.pct}%`, pct: h.pct, color: h.pct >= 80 ? "#4CC35A" : "#FFC93C" })) });
   if (r.goalPeriods.length) {
     sections.push({ type: "grid", title: t("Goal achievement"), empty: "", items: r.goalPeriods.map((g) => ({
       value: `${t(({ year: "Yearly", month: "Monthly", week: "Weekly", day: "Daily" } as Record<string, string>)[g.p])}: ${t("{a} of {b}", { a: g.done, b: g.total })}`,
