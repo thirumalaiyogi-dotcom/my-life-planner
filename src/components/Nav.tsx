@@ -58,11 +58,11 @@ export default function Nav() {
       {/* Phone and tablet: bottom bar with a big add button in the middle. */}
       <nav aria-label={t("Main")}
         className="tabbar md:hidden fixed bottom-0 inset-x-0 z-20 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pointer-events-none">
-        <ul className="pointer-events-auto grid grid-cols-5 items-center gap-0.5 p-1.5 max-w-xl mx-auto bg-surface rounded-full shadow-card">
+        <ul className="pointer-events-auto grid grid-cols-[1fr_1fr_auto_1fr_1fr] items-center gap-1 p-1.5 max-w-xl mx-auto bg-surface rounded-full shadow-card">
           {LEFT.map((it) => <Tab key={it.href} it={it} active={isActive(it, false)} />)}
-          <li className="grid place-items-center">
+          <li className="relative z-10 grid place-items-center px-1">
             <button type="button" onClick={() => openAdd("menu")} aria-label={t("Add")} data-tour="add"
-              className="tap -mt-7 size-[4.25rem] rounded-full bg-mustard text-[#111] ring-[3px] ring-[#111] shadow-[3px_4px_0_#111] grid place-items-center">
+              className="tap -mt-7 size-[64px] rounded-full bg-mustard text-[#111] ring-[3px] ring-[#111] shadow-[3px_4px_0_#111] grid place-items-center">
               <Icon name="plus" size={34} stroke={3.2} />
             </button>
           </li>

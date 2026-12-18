@@ -46,7 +46,7 @@ export default function TrendChart({ goal, version }: { goal: (m: Metric) => num
     <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="card-title"><span className="size-7 rounded-lg bg-mustard text-[#111] ring-2 ring-[color:var(--outline)] grid place-items-center"><Icon name="trend" size={16} stroke={2.2} /></span>{t("Trends")}</h2>
-        <div className="ml-auto"><Segmented label={t("Period")} value={span} onChange={setSpan} options={[["7", t("Week")], ["30", t("Month")]]} /></div>
+        <div className="ml-auto w-40 max-w-full"><Segmented label={t("Period")} value={span} onChange={setSpan} options={[["7", t("Week")], ["30", t("Month")]]} /></div>
       </div>
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1.5 px-1.5 -my-1 py-1.5" role="tablist" aria-label={t("Metric")}>
         {METRICS.map((x) => (
@@ -56,8 +56,8 @@ export default function TrendChart({ goal, version }: { goal: (m: Metric) => num
       </div>
       <div className="h-52" role="img" aria-label={`${t(m.label)} · ${t("Average")} ${fmt(avg, m)}`}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
-            <XAxis dataKey="label" tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} interval={span === "30" ? 4 : 0} />
+          <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+            <XAxis dataKey="label" tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} interval={span === "30" ? 4 : "preserveStartEnd"} minTickGap={2} />
             <YAxis tick={{ fill: cssVar("--muted", "#5b5a6e") }} tickLine={false} axisLine={false} fontSize={11} width={44}
               tickFormatter={(v: number) => fmt(v, m)} />
             <Tooltip cursor={{ fill: cssVar("--segment", "#f6f5fb") }} formatter={(v) => [`${fmt(Number(v), m)} ${t(m.unit)}`, t(m.label)]}
