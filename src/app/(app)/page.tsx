@@ -127,9 +127,9 @@ export default function TodayPage() {
       <div className="grid grid-cols-2 gap-3 items-stretch">
         <Card className="!p-3 flex flex-col gap-1.5 min-w-0" tour="ring">
           <span className="text-[15px] font-bold font-display leading-tight">{t("Today's score")}</span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Ring pct={pct} />
-            <span className="font-bold leading-snug text-sm min-w-0 break-words">
+            <span className="font-bold leading-snug text-sm min-w-0 flex-1 basis-[6.5rem] break-words">
               {total === 0 ? t("Tap + Add to plan your day") : allDone ? t("All done! Great job") : t("{a} of {b} done", { a: doneTasks + doneHabits, b: total })}
             </span>
           </div>
@@ -138,7 +138,7 @@ export default function TodayPage() {
         <Card className="!p-3 flex flex-col min-w-0">
           <span className="font-bold font-display text-[15px] leading-tight flex items-center gap-1.5"><span aria-hidden="true">⭐</span>{t("Top 3 today")}</span>
           {top3.length === 0 ? (
-            <button type="button" onClick={() => window.dispatchEvent(new Event("mlp-quickadd"))} className="tap mt-2 flex-1 rounded-2xl border-2 border-dashed border-[var(--muted)] text-sm font-semibold text-muted px-2 py-3">{t("Tap + Add to add anything you need to do today.")}</button>
+            <button type="button" onClick={() => window.dispatchEvent(new Event("mlp-quickadd"))} className="tap mt-2 flex-1 rounded-2xl border-2 border-dashed border-[var(--muted)] text-[13px] leading-snug font-semibold text-muted px-1.5 py-3 break-words min-w-0">{t("Tap + Add to add anything you need to do today.")}</button>
           ) : (
             <ul className="mt-1.5 flex flex-col">
               {top3.map((task) => (
