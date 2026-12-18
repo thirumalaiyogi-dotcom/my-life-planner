@@ -36,8 +36,8 @@ export function AccountPills({ value, onChange, label, exclude }: { value: strin
  * Add or change an entry. New entries are fast: type the amount, tap a category, done
  * (account, payment method, today's date and the time are filled in). "More details" adds the rest.
  */
-export default function TxSheet({ tx, startType = "expense", onClose, onSaved }: {
-  tx?: Tx; startType?: TxType; onClose: () => void; onSaved: (tx: Omit<Tx, "id">, isNew: boolean) => void;
+export default function TxSheet({ tx, startType = "expense", startCat, onClose, onSaved }: {
+  tx?: Tx; startType?: TxType; /** Pre-picked category (Home chips): type the amount and save. */ startCat?: string; onClose: () => void; onSaved: (tx: Omit<Tx, "id">, isNew: boolean) => void;
 }) {
   const m = useMoney();
   const confirm = useConfirm();
@@ -47,7 +47,7 @@ export default function TxSheet({ tx, startType = "expense", onClose, onSaved }:
   const [amount, setAmount] = useState(tx ? String(tx.amount) : "");
   const [acc, setAcc] = useState<string | null>(firstAcc);
   const [toAcc, setToAcc] = useState<string | null>(tx?.to_account ?? active.find((a) => a.id !== firstAcc)?.id ?? null);
-  const [cat, setCat] = useState<string | null>(tx?.category ?? null);
+  const [cat, setCat] = useState<string | null>(tx?.category ?? startCat ?? null);
   const [sub, setSub] = useState<string | null>(tx?.subcategory ?? null);
   const [method, setMethod] = useState<string>(tx?.method ?? defaultMethod(m.account(firstAcc)?.kind));
   const [date, setDate] = useState(tx?.date ?? todayISO());
@@ -211,7 +211,7 @@ export default function TxSheet({ tx, startType = "expense", onClose, onSaved }:
         )}
 
         {err && <p role="alert" className="text-sm text-bad font-semibold">{err}</p>}
-        {(!quick || (cat && subs.length > 0)) && (
+        {(!quick || (cat && (subs.length > 0 || cat === startCat))) && (
           <div className={`grid gap-2 ${tx ? "grid-cols-[auto_1fr]" : ""}`}>
             {tx && <button type="button" onClick={remove} className="tap h-12 px-4 rounded-2xl bg-bad-soft text-bad font-bold">{t("Delete")}</button>}
             <button type="button" onClick={() => save()} disabled={busy} className="tap h-12 rounded-2xl bg-brand font-bold disabled:opacity-60">

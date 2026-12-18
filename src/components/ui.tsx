@@ -5,7 +5,6 @@ import { t } from "@/lib/t";
 import Icon, { type IconName } from "@/components/Icon";
 import HelpButton from "@/components/HelpButton";
 import { Art, Avatar, type ArtName } from "@/components/art/Art";
-import { useAppMode } from "@/lib/mode";
 
 export function Card({ children, className = "", tour }: { children: React.ReactNode; className?: string; tour?: string }) {
   return <div data-tour={tour} className={`bg-surface rounded-3xl p-4 shadow-card ${className}`}>{children}</div>;
@@ -21,9 +20,8 @@ export function ProgressBar({ value, color = "bg-brand", label }: { value: numbe
 }
 
 export function PageHeader({ title, sub, action, back, fit, avatar }: { title: string; sub?: string; action?: React.ReactNode; back?: string; /** Shrink a long title on narrow phones so it never runs under the buttons. */ fit?: boolean; /** Show the person's avatar (links to Profile) before the title. */ avatar?: boolean }) {
-  // In simple mode these screens open from Profile, so "back" goes there.
-  const simple = useAppMode() === "simple";
-  const to = simple && back === "/progress" ? "/profile" : back;
+  // Goals, Reports and the weekly review open from Profile, so "back" goes there.
+  const to = back === "/progress" ? "/profile" : back;
   return (
     <header className="flex items-center justify-between gap-2 mb-5">
       <div className="flex items-center gap-2 min-w-0">

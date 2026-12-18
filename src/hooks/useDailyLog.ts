@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useOnChange } from "@/lib/events";
 
 /** One row per user per day (health_logs / growth_logs). Saves are upserts on (user_id, log_date). */
 export function useDailyLog<T extends Record<string, unknown>>(table: "health_logs" | "growth_logs", date: string, empty: T) {
@@ -10,6 +11,9 @@ export function useDailyLog<T extends Record<string, unknown>>(table: "health_lo
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const emptyRef = useRef(empty);
   const rowRef = useRef(empty);
+  const [ver, setVer] = useState(0);
+  const bump = useCallback(() => setVer((v) => v + 1), []);
+  useOnChange("health", bump);
 
   useEffect(() => {
     let alive = true;
@@ -23,7 +27,7 @@ export function useDailyLog<T extends Record<string, unknown>>(table: "health_lo
       setStatus("idle");
     });
     return () => { alive = false; };
-  }, [table, date]);
+  }, [table, date, ver]);
 
   /** Change fields locally; pass save=true to also write to the database. */
   const change = useCallback(async (patch: Partial<T>, save = true) => {

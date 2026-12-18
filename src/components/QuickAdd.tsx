@@ -2,13 +2,11 @@
 
 import { withinFreeLimit } from "@/lib/pro";
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, todayISO } from "@/lib/dates";
 import Sheet, { Pills, field, labelCls } from "./Sheet";
 import HabitSheet, { type HabitDraft } from "./HabitSheet";
 import { Segmented } from "./ui";
-import Icon from "./Icon";
 import { useToast } from "./Toast";
 import { haptic } from "@/lib/haptic";
 import { t } from "@/lib/t";
@@ -19,7 +17,10 @@ import { TASK_EXAMPLE, TASK_IDEAS, useRole } from "@/lib/role";
 
 type When = "today" | "tomorrow" | "pick";
 
-/** The big "+ Add" button on Home: opens a simple sheet to add a task or a habit. */
+/**
+ * The add-a-task / add-a-habit sheets. Mounted once for the whole app (see AddMenu): open with the
+ * "mlp-quickadd" event (detail "habit" opens the habit sheet) or press N on a keyboard.
+ */
 export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: () => void; onHabitAdded: () => void }) {
   const [mode, setMode] = useState<"closed" | "task" | "habit">("closed");
   const [title, setTitle] = useState("");
@@ -47,7 +48,7 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
 
   // Other parts of the page (e.g. the quick-add bar on Home) can open this sheet.
   useEffect(() => {
-    const h = () => open();
+    const h = (e: Event) => { if ((e as CustomEvent).detail === "habit") { haptic("tap"); setMode("habit"); } else open(); };
     window.addEventListener("mlp-quickadd", h);
     return () => window.removeEventListener("mlp-quickadd", h);
   });
@@ -98,20 +99,6 @@ export default function QuickAdd({ onTaskAdded, onHabitAdded }: { onTaskAdded: (
 
   return (
     <>
-      {/* Desktop: a normal button in the page header. */}
-      <button onClick={open} aria-label={t("Add a task or habit")} data-tour="add" title={t("Add (shortcut: N)")}
-        className="tap hidden md:flex shrink-0 h-12 pl-5 pr-6 rounded-full bg-brand text-white font-bold text-base shadow-card items-center gap-2">
-        <Icon name="plus" size={24} stroke={2.6} />{t("Add")}
-      </button>
-      {/* Phone: floating button. Portalled to <body> so page animations can't move it. */}
-      {createPortal(
-        <button onClick={open} aria-label={t("Add a task or habit")} data-tour="add"
-          className="tap md:hidden fixed z-30 right-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] size-16 rounded-full bg-brand grid place-items-center">
-          <Icon name="plus" size={32} stroke={3} />
-        </button>,
-        document.body,
-      )}
-
       <Sheet open={mode === "task"} title={t("Add")} onClose={() => setMode("closed")}>
         {switcher("task")}
         <form onSubmit={saveTask} noValidate className="flex flex-col gap-4">

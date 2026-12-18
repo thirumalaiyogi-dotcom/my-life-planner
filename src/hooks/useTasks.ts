@@ -6,6 +6,7 @@ import type { Priority, Repeat, Task, TaskCategory } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { t as tr } from "@/lib/t";
 import { addDays, toISODate, todayISO } from "@/lib/dates";
+import { useOnChange } from "@/lib/events";
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
 export const TASK_FIELDS = "id,title,priority,task_date,start_time,done,repeat,remind_before,duration_min,starred,focus_min,category,subtasks";
@@ -98,6 +99,7 @@ export function useTasks(date: string) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- data load on date change
     load();
   }, [load]);
+  useOnChange("tasks", load);
 
   const update = useCallback(async (id: string, patch: Partial<Task>) => {
     const before = tasks.find((x) => x.id === id);

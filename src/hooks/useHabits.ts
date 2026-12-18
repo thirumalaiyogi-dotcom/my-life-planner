@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { addDays, currentStreakOn, longestStreakOn, todayISO } from "@/lib/dates";
 import { inRow } from "@/lib/habitStats";
 import { setFrozenDays } from "@/lib/freeze";
+import { useOnChange } from "@/lib/events";
 import type { Habit, HabitLog } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { t } from "@/lib/t";
@@ -41,6 +42,8 @@ export function useHabits() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load
     load();
   }, [load]);
+
+  useOnChange("habits", load);
 
   const valueOn = useCallback(
     (habitId: string, date: string) => logs.find((l) => l.habit_id === habitId && l.log_date === date)?.value ?? 0,
